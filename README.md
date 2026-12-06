@@ -41,20 +41,21 @@ xcrun safari-web-extension-converter .output/safari-mv3 \
 
 ## 安装到 Safari
 
-1. 在 Xcode 中选择「Product」→「Archive」，归档完成后在 Organizer 里选择「Distribute App」→「Custom」→「Copy App」，导出 app。
-2. 把导出的 `Read Frog.app` 拖进「应用程序」文件夹，打开一次。打开后的窗口里有按钮可以直接跳到 Safari 的扩展设置，之后可以关掉这个窗口。
-3. 在 Safari 设置的「扩展」中勾选 Read Frog，并允许它访问网站。
+1. 在 Xcode 顶部选择「Read Frog」和「My Mac」，然后选择「Product」→「Build」（⌘B）。
+2. 选择「Product」→「Show Build Folder in Finder」，打开 `Products/Debug`，把里面的 `Read Frog.app` 复制到「应用程序」文件夹。放在「应用程序」里，清理 Xcode 缓存时就不会把它一起删掉。
+3. 打开「应用程序」里的 Read Frog。打开后的窗口里有按钮可以直接跳到 Safari 的扩展设置，之后可以关掉这个窗口。
+4. 在 Safari 设置的「扩展」中勾选 Read Frog，并允许它访问网站。按 ⌘Q 完全退出 Safari 再打开，扩展仍然是启用状态。
 
 ## 更新
 
 改动代码后：
 
 1. 用上面的命令重新构建扩展。
-2. 在 Xcode 中重新归档并导出，用新的 app 覆盖「应用程序」里的旧 app。只在 Xcode 里构建不会更新已经安装的 app。
+2. 在 Xcode 中重新构建（⌘B），再把 `Products/Debug` 里新的 `Read Frog.app` 复制到「应用程序」，覆盖旧的 app。只在 Xcode 里构建、不覆盖，已经安装的 app 不会更新。
 
-如果构建后 `.output/safari-mv3` 里多出了新的顶层文件或文件夹，要把它们拖进 Xcode 工程，并勾选「Read Frog Extension」target，否则打包时会漏掉。
+如果构建后 `.output/safari-mv3` 里多出了新的顶层文件或文件夹，要把它们拖进 Xcode 工程，并勾选「Read Frog Extension」target，否则构建时会漏掉。
 
-免费 Apple ID 的开发签名有效期有限。如果扩展某天加载不了，重新归档、覆盖安装一次即可。
+免费 Apple ID 的开发签名有效期有限。如果扩展某天加载不了，在 Xcode 中重新构建、覆盖安装一次即可。
 
 翻译时，文本会发送到所选服务。使用本地模型时，在 API 服务设置中填写本机端点并选择相应模型。
 
