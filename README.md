@@ -1,10 +1,10 @@
 # Read Frog for Mac Safari
 
-这个 fork 将陪读蛙作为 macOS Safari 临时扩展运行。默认通过 Microsoft Translator 翻译网页、选区、输入和已有的视频字幕。模型功能可在设置的 API 服务页面配置自己的密钥或本地模型。设置和词表保存在设备上，可通过文件导入导出。
+这个 fork 将陪读蛙打包成 macOS app，用个人 Apple ID 免费签名后作为 Safari 扩展使用：不需要开启「允许未签名的扩展」，退出 Safari 后扩展也不会消失。默认通过 Microsoft Translator 翻译网页、选区、输入和已有的视频字幕。模型功能可在设置的 API 服务页面配置自己的密钥或本地模型。设置和词表保存在设备上，可通过文件导入导出。
 
-## 构建
+## 构建扩展
 
-在仓库根目录运行以下命令。Corepack 使用项目固定的 pnpm，pnpm 按锁文件下载 Node。以下设置仅在子 shell 内生效，下载缓存位于项目的 `.local-build`。
+在仓库根目录运行以下命令。Corepack 使用项目固定的 pnpm，pnpm 按锁文件下载 Node。以下设置仅在子 shell 内生效，下载和缓存都在项目的 `.local-build` 里。
 
 ```sh
 (
@@ -17,13 +17,43 @@
 )
 ```
 
-生产扩展目录为 `.output/safari-mv3`。同一环境里运行 `pnpm dev` 会监视源码并输出到 `.output/safari-mv3-dev`，`pnpm zip` 可生成分发用的 ZIP。
+扩展文件输出到 `.output/safari-mv3`。Git 钩子（提交和推送前的检查）也使用同样的项目内环境，见 `scripts/hook-env.sh`。
 
-## 在 Mac Safari 中加载
+## 生成 Xcode 工程
 
-1. 在 Safari 设置的「高级」中启用开发者功能。
-2. 在「开发者」中选择「添加临时扩展」。按 ⌘⇧G，输入构建目录的绝对路径。
-3. 在测试网页上允许扩展访问网站，然后点击扩展按钮翻译。改动代码后，在 Safari 扩展设置中重新加载。
+只需做一次。在仓库根目录运行，工程会生成在仓库旁边的 `../Read Frog`：
+
+```sh
+xcrun safari-web-extension-converter .output/safari-mv3 \
+  --project-location .. --app-name "Read Frog" \
+  --bundle-identifier com.example.read-frog \
+  --macos-only --swift --no-prompt
+```
+
+把 `com.example.read-frog` 换成你自己的标识。工程不复制扩展文件，而是直接引用 `.output/safari-mv3` 里的文件，所以重新构建扩展后不用再生成工程。
+
+在 Xcode 中：
+
+1. 在 Xcode 设置的「Accounts」里登录你的 Apple ID。
+2. 分别选中「Read Frog」和「Read Frog Extension」两个 target，在「Signing & Capabilities」里把 Team 设为你的个人团队（Personal Team）。
+3. 可选：在 Xcode 设置的「Locations」里把 Derived Data 设为「Relative」，构建缓存就会放在工程目录里，而不是 `~/Library/Developer/Xcode/DerivedData`。
+
+## 安装到 Safari
+
+1. 在 Xcode 中选择「Product」→「Archive」，归档完成后在 Organizer 里选择「Distribute App」→「Custom」→「Copy App」，导出 app。
+2. 把导出的 `Read Frog.app` 拖进「应用程序」文件夹，打开一次。
+3. 在 Safari 设置的「扩展」中勾选 Read Frog，并允许它访问网站。
+
+## 更新
+
+改动代码后：
+
+1. 用上面的命令重新构建扩展。
+2. 在 Xcode 中重新归档并导出，用新的 app 覆盖「应用程序」里的旧 app。只在 Xcode 里构建不会更新已经安装的 app。
+
+如果构建后 `.output/safari-mv3` 里多出了新的顶层文件或文件夹，要把它们拖进 Xcode 工程，并勾选「Read Frog Extension」target，否则打包时会漏掉。
+
+免费 Apple ID 的开发签名有效期有限。如果扩展某天加载不了，重新归档、覆盖安装一次即可。
 
 翻译时，文本会发送到所选服务。使用本地模型时，在 API 服务设置中填写本机端点并选择相应模型。
 
