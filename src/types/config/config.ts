@@ -143,7 +143,7 @@ const difficultWordsSchema = z
   .object({
     // Shows the ways to start marking: the popup, the floating button, the key.
     enabled: z.boolean(),
-    // Missing means the default key (see getDifficultWordsShortcut); empty
+    // Missing means the default key (DEFAULT_DIFFICULT_WORDS_SHORTCUT_KEY); empty
     // means the user cleared it. Optional rather than defaulted, for the
     // reason given on the speak feature's key.
     shortcut: shortcutSchema.optional(),

@@ -1,15 +1,6 @@
 name: 陪讀蛙
-extName: "陪讀蛙 - AI 雙語翻譯、影片字幕與背單字"
-extDescription: "用 AI 雙語對照翻譯網頁，以及 YouTube、Netflix、X 的影片字幕。遇到生字一鍵儲存，用閃卡複習。"
-uninstallSurveyUrl: https://tally.so/r/3E9XDL
-account:
-  login: 登入
-  webApp: 網頁應用程式
-  logout: 退出登入
-  logoutError: 退出登入失敗，請重試
-  grantAccess: 授予存取權限
-  grantAccessHint: 需要存取 readfrog.app
-  grantAccessError: 授予存取權限失敗，請重試
+extName: "陪讀蛙 · Safari 雙語翻譯"
+extDescription: "在 Safari 翻譯網頁、選取文字與影片字幕。支援免登入翻譯、自訂 API 與本機模型。"
 dataTypes:
   string: 文字
   number: 數字
@@ -18,12 +9,7 @@ contextMenu:
   translateSelection: 翻譯「%s」
   readAloudSelection: 朗讀「%s」
   showOriginal: 顯示原文
-sidePanel:
-  firefoxUserActionHint: 在 Firefox 中，請從瀏覽器側邊欄開啟陪讀蛙。
-  firefoxUserActionHelpText: 檢視 Firefox 側邊欄說明
-  firefoxUserActionHelpUrl: https://support.mozilla.org/zh-TW/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
-  theme: 主題
   autoLang: 自動偵測
   sourceLang: 來源語言
   targetLang: 目標語言
@@ -34,7 +20,6 @@ popup:
   translate: 翻譯
   showOriginal: 顯示原文
   enabledFloatingButton: 啟用懸浮按鈕
-  enabledSelectionToolbar: 啟用選取工具列
   alwaysTranslate: 總是翻譯這個網站
   addToWhitelist: 在此網站啟用擴充功能
   addToBlacklist: 在此網站停用擴充功能
@@ -51,28 +36,8 @@ popup:
         action: 點選切換為雙語對照
   hub:
     tooltip: 一次使用多個翻譯模型翻譯文字
-  blog:
-    notification: 陪讀蛙更新動態
   aiSmartContext: AI 智慧上下文
   aiSmartContextDescription: 結合網頁前後文提升翻譯品質。需要使用 LLM 提供者。
-  storeReview:
-    title: 用得還順手嗎？
-    description: 到商店留個評價，能幫助更多人發現陪讀蛙。
-    action: 去評價
-    dismiss: 關閉
-  more:
-    title: 更多
-    help: 說明
-    tutorial: 使用教學
-    emailUs: 電子郵件聯絡
-    featureRequest: 功能建議
-    bugReport: 回報問題
-    diagnosePage: "診斷此頁面"
-    community: 社群
-    joinDiscord: 加入 Discord
-    joinWechat: 加入微信群
-    starGithub: 在 GitHub 加星
-    rateUs: 給予好評
 errorRecovery:
   title: 應用程式發生異常
   description: 已進入復原模式。可先匯出目前設定作為備份，重設設定後再重試。
@@ -111,125 +76,15 @@ options:
     settings: 設定
     features: 功能
     translation: 翻譯
-    product: 產品
-  pdf:
-    title: "PDF"
-    pageDescription: "在陪讀蛙網站上翻譯 PDF，或用陪讀蛙的工具閱讀 PDF。"
-    demoImageAlt: "瀏覽器內建的 PDF 閱讀器，右上角有「在陪讀蛙開啟」按鈕"
-    open: "開啟"
-    translate:
-      title: "翻譯 PDF"
-      description: "整份翻譯，公式、表格和圖片留在原位，線上左右對照閱讀。"
-    read:
-      title: "閱讀 PDF"
-      description: "在陪讀蛙 PDF 閱讀器裡開啟電腦上的 PDF，選取文字就能翻譯。PDF 只保存在你的瀏覽器裡，不會上傳。"
-      viewerButton:
-        title: "在瀏覽器內建的 PDF 閱讀器裡顯示「在陪讀蛙開啟」按鈕"
-        description: "擴充功能無法在瀏覽器內建的 PDF 閱讀器裡運作。點這個按鈕，會在陪讀蛙 PDF 閱讀器裡開啟同一份 PDF。"
   tools:
     translationHub: 翻譯中心
-  helpAndCommunity:
-    title: 說明與社群
-    pageDescription: 了解怎麼使用陪讀蛙、向團隊尋求協助，或加入社群和其他使用者交流。
-    help:
-      title: 說明
-    tutorial:
-      title: 使用教學
-      description: 閱讀文件，了解怎麼使用陪讀蛙
-    email:
-      title: 電子郵件聯絡
-      description: 透過 support@readfrog.app 直接聯絡團隊
-    featureRequest:
-      title: 功能建議
-      description: 提出想法，並為團隊接下來要做的功能投票
-    roadmap:
-      title: 產品路線圖
-      description: 看看團隊正在做什麼、接下來要做什麼
-    bugReport:
-      title: 回報問題
-      description: 建立支援工單，並追蹤到問題解決為止
-    troubleshooting:
-      title: "疑難排解"
-    diagnostics:
-      title: "匯出診斷資訊"
-      description: "儲存最近的日誌和設定（不含 API 金鑰），附在問題回報中"
-      exportSuccess: "診斷資訊已儲存"
-      exportFailed: "無法匯出診斷資訊"
-    community:
-      title: 社群
-    discord:
-      title: Discord
-      description: 與團隊和其他使用者即時交流
-    wechat:
-      title: 微信群
-      description: 掃描 QR code 進入微信討論群
-      qrCodeAlt: 微信 QR code
-  usage:
-    title: 用量
-    pageDescription: 查看你的會員和 AI 額度。
-    notSignedIn: 未登入
-    guest: 訪客
-    manageSubscription: 管理訂閱
-    logInToView: 登入後查看
-    footer:
-      logIn: 登入後每週送免費 AI 額度
-      upgrade: 升級 Pro 解鎖 AI 字幕和更多內建 AI 額度
-      upgradeAction: 升級會員
-    signedInBrowsers:
-      title: 已登入的瀏覽器
-      description: "一個帳號最多同時在 $1 個瀏覽器登入，超過後最早登入的會自動登出。"
-      current: 目前
-      lastActive: "$1活躍"
-      today: "今天"
-      yesterday: "昨天"
-      daysAgo: "$1天前"
-      signedInOn: "$1登入"
-      signOut: 登出
-      signOutLabel: "登出 $1"
-      signOutOthers: 登出其他瀏覽器
-      unknownBrowser: 未知瀏覽器
-      loadError: 無法載入已登入的瀏覽器。
   apiProviders:
     title: API 提供者
     pageDescription: 使用 Read Frog 內建模型或接入第三方 AI 服務，並為每項功能指定使用哪一個。
     description: 使用 Read Frog 內建模型，或新增第三方提供者。已預設 20 多個常見提供者，也可以新增相容 Chat Completions 的自訂 API 和 Open Responses 自訂 API。
     configTitle: 提供者設定
     addProvider: 新增提供者
-    builtInProvider: 內建模型
     thirdPartyProviders: 第三方提供者
-    builtInModel:
-      reasoningDescription: "$1 回答前思考的程度。檔位越高，越能處理艱深的文字，但回答較慢，消耗的額度也較多。"
-      reasoningDefault: "預設"
-      reasoningLevels:
-        none: "關閉"
-        minimal: "極低"
-        low: "低"
-        medium: "中"
-        high: "高"
-        xhigh: "超高"
-      unavailableTitle:
-        temporary: "$1 暫時無法使用"
-        removed: "$1 已不再提供"
-      unavailableDescription: "在它無法執行期間，使用它的功能會出錯。如需繼續使用，請將這些功能改用 $1。"
-      unavailableDescriptionNoAlternatives: "在它無法執行期間，使用它的功能會出錯。如需繼續使用，請將這些功能改用其他提供者。"
-    builtInAiUsage:
-      title: 內建 AI 額度
-      remaining: "剩餘 $1%"
-      supportedFeatures: "支援 $1 項功能"
-      resetsAt: "$1 重置"
-      daily: 每日額度
-      weekly: 每週額度
-      oneTime: 贈送額度
-      expiresAt: "$1 到期"
-      features:
-        pageTranslation: 網頁翻譯
-        customAction: 自訂 AI 指令
-        noteSuggestion: 猜你想存
-        selectionTranslation: 選取文字翻譯
-        videoSubtitles: 影片字幕
-        inputTranslation: 輸入翻譯
-        languageDetection: 語言偵測
-        pdfTranslation: PDF 翻譯
     sponsorCta: 取得高速高性價比 AI
     sponsorCtaJalapenoCloud: "黑色星期五，DS4.1 Flash 五折"
     sponsorCtaIfapi: 首儲加贈 10%，優惠碼 READFROG
@@ -256,7 +111,6 @@ options:
       fields:
         name: 名稱
         description: 描述
-        apiKey: API 金鑰
         baseURL: Base URL
         url: URL
         optional: 可選
@@ -271,12 +125,8 @@ options:
       featureWouldLoseProvider: "無法刪除：「$1」將沒有任何可以執行它的提供者。"
       providerInUseCannotDisable: 無法停用「$1」，因為 $2 個功能正在使用它。
       duplicateProviderName: 重複的提供者名稱「$1」
-      defaultProvider:
-        translate: 設為預設翻譯提供者
       models:
         translate:
-          title: 翻譯模型
-          customTitle: 自訂翻譯模型
           placeholder: 選擇一個模型
         fetchModels: 取得可用模型
         fetchError: 取得模型失敗
@@ -316,9 +166,6 @@ options:
       name:
         customChatComplete: 自訂 Chat Complete
         customResponses: 自訂 Responses
-      attribution:
-        builtInAi: 由 Read Frog 託管的標準模型，登入後即可免費使用，消耗每週額度。
-        builtInAiAdvance: 由 Read Frog 託管的進階模型，Ultra 會員專屬，額度消耗比標準模型更快。
       description:
         openai: OpenAI 官方 API，提供 GPT 系列模型
         azure: 透過 Azure 部署使用 OpenAI 模型
@@ -440,83 +287,6 @@ options:
         urlPattern: URL 模式
     config:
       title: 設定
-      googleDrive:
-        title: Google Drive 雲端同步
-        description: 遠端設定較新時下載，本機設定較新時上傳；術語庫走單獨一個檔案，逐條合併而不是整份覆蓋。
-        sync: 同步到 Google Drive
-        syncing: 同步中…
-        syncSuccess:
-          uploaded: 本機設定已上傳至雲端
-          downloaded: 已套用遠端設定
-          sameChanges: 兩端設定變更相同，已同步
-          noChange: 設定已是最新狀態
-          unresolved: 設定衝突已解決並同步
-        syncError: 設定同步失敗，請重試
-        accountChangedError: 對話框開啟期間登入的 Google 帳號發生變化，未上傳任何內容，請重新同步。
-        metadataCorrupted: 同步資料損壞，已自動套用遠端設定
-        lastSyncTime: 最後同步時間
-        logout: 登出帳號
-        logoutSuccess: 已登出 Google 帳號
-        unsupported: 此瀏覽器暫不支援 Google Drive 同步
-        unresolved:
-          title: 設定同步解決
-          description: 本機與雲端設定存在差異，請選擇每個欄位要保留的版本。
-          resolved: 已解決
-          unresolved: 未解決
-          localValue: 本機值
-          remoteValue: 遠端值
-          useLocal: 使用本機
-          useRemote: 使用遠端
-          useAllLocal: 全選本機
-          useAllRemote: 全選遠端
-          reset: 撤銷選擇
-          progress: 已解決 $1/$2 個變更
-          confirm: 確認同步
-          cancel: 取消
-          hasUnresolvedInChildren: ⚠ 包含待解決項
-          item: 項
-          items: 項
-          unresolvedPrompt: "[待解決 - 請選擇]"
-          localLatest: 本機最新
-          remoteLatest: 遠端最新
-          bothChanged: 雙方已變更
-          localChanged: 本機已變更
-          remoteChanged: 遠端已變更
-          configValid: 設定有效
-          configInvalid: 設定無效
-          resolveToContinue: 解決衝突後繼續
-          validationAlert:
-            title: 合併後的設定存在驗證錯誤
-            description: 請調整下方差異以修復：
-          moreErrors: …還有 $1 個錯誤
-        glossary:
-          thisDevice: 本機
-          cloud: 雲端
-          deleted: 已刪除
-          disabled: 已停用
-          upToDate: 術語庫已是最新
-          uploaded: 術語庫已上傳到雲端
-          merged: "詞彙庫已同步：新增 $1，更新 $2，刪除 $3"
-          undo: 復原
-          undone: 術語庫已還原成同步前的樣子
-          undoUnavailable: 該復原已失效 — 之後詞彙庫已發生變化。
-          retry: 同步期間術語庫有變動，請再執行一次。
-          accountChangedRetry: 對話框開啟期間登入的 Google 帳號發生變化，未上傳任何內容，請重新同步。
-          busy: 另一個分頁正在同步你的術語庫。
-          malformed: 雲端的術語庫檔案無法讀取，本次未做任何變更。
-          versionTooNew: 該術語庫檔案由較新版本的 Read Frog 寫入，請先更新擴充功能。
-          duplicateFiles: 你的雲端有多個術語庫檔案，本次未做任何變更，請先刪除多餘的那個。
-          capExceeded: "合併後會超出術語庫上限 $1 筆，本次未做任何變更。"
-          failed: 術語庫同步失敗
-          review:
-            title: 確認這次術語庫同步
-            description: 兩邊不一致的地方，請選擇要保留哪一個。
-            firstSync: "本機首次同步：從雲端接收 $1 筆，上傳 $2 筆。"
-            accountChanged: "目前登入的是 $1，和這台裝置上次同步的帳號不是同一個。本機的 $2 筆術語庫資料會被上傳到這個帳號。如果只想要這個帳號的術語庫，請取消、先把本機的刪掉，再同步一次。"
-            destructive: "這次同步會刪除本機 $2 筆術語庫資料中的 $1 筆。"
-            moreConflicts: "另有 $1 處差異未列出，均按合併結果處理。"
-            confirm: 同步
-            cancel: 取消
       manualSync:
         title: 手動設定同步
         description: 手動匯入匯出你的設定，術語庫也一併帶走
@@ -583,10 +353,6 @@ options:
       beta:
         title: Beta 體驗
         description: 開啟可能還不穩定的實驗性功能
-      analytics:
-        title: 幫助改進使用者體驗
-        tooltip: 開啟後，陪讀蛙會傳送匿名的產品使用訊號，用於發現 bug、驗證功能是否穩定、最佳化效能與互動細節，並協助決定接下來優先投入的方向。
-        description: 透過協助我們定位 bug、最佳化介面配置等改善陪讀蛙
   shortcuts:
     title: 快速鍵
     pageDescription: 設定閱讀時觸發翻譯、朗讀和 AI 指令的按鍵。
@@ -597,9 +363,6 @@ options:
     translationMode:
       title: 翻譯模式
       description: 在雙語對照和僅顯示翻譯之間切換。
-    difficultWords:
-      title: 掃描難詞
-      description: 標出目前頁面上你可能不認識的詞，再按一次清除
     selectionTranslation:
       title: 選取文字翻譯
       description: 翻譯選取的文字。
@@ -679,11 +442,6 @@ options:
         description: 設定需要停用懸浮按鈕的網站
         enterUrlPattern: 輸入網址模式
         urlPattern: URL 模式
-    clickAction:
-      title: 點選行為
-      description: 選擇點選懸浮按鈕時執行的操作
-      panel: 開啟側邊欄
-      translate: 切換頁面翻譯
     closeMenu:
       title: 隱藏懸浮按鈕
     pageTranslationOff: "網頁翻譯已在簡潔模式中關閉"
@@ -711,12 +469,6 @@ options:
         description: 在工具列中顯示翻譯按鈕
       speak:
         description: 在工具列中顯示朗讀按鈕，用於朗讀選取的文字
-      noteSuggestion:
-        description: 使用 AI 供應商進行劃詞翻譯後，推薦可存入筆記庫的詞條
-        action: 指令
-        actionDescription: 用於產生「猜你想存」的指令
-        provider: 提供者
-        providerDescription: 用於產生「猜你想存」的 AI 提供者
     display:
       title: 顯示
       visible:
@@ -750,9 +502,6 @@ options:
       pageDescription: 撰寫自己的提示詞，從劃詞工具列對選取的文字執行。指令產生結果的資料、樣式和互動都可以自訂。
       description: 為選取文字新增自訂的結構化 AI 指令
       configTitle: 指令設定
-      introVideo:
-        trigger: "觀看影片"
-        title: "30 秒了解自訂 AI 指令"
       builtIn: 內建
       badges:
         new: 新增
@@ -763,12 +512,6 @@ options:
       edit: 編輯 AI 指令
       empty: 目前沒有自訂 AI 指令
       noEnabledLlmProvider: 請先啟用至少一個 LLM 提供者後再建立自訂 AI 指令
-      tabs:
-        config: 設定
-        notebase: 筆記庫
-        hasErrors: 有錯誤
-        connected: 已連線
-        needsAttention: 需要處理
       form:
         name: 名稱
         customize: 自訂
@@ -887,51 +630,6 @@ options:
             tooLong: 版面超過 $1 個字元，無法儲存。
             fieldNotShown: 「$1」未在此版面中顯示。
             reservedFieldName: 欄位名稱「$1」是版面保留名稱，請重新命名該欄位。
-        notebase:
-          title: 筆記庫連線
-          description: 將這個指令的結構化結果儲存到遠端筆記庫。
-          loginRequiredTitle: 登入後才能設定筆記庫
-          loginRequiredDescription: 先到 readfrog.app 登入，再選擇筆記庫與編輯對應。
-          loginRequiredConnectedDescription: 這個連線來自下方帳號。如果登入原帳號，會恢復欄位對應；如果登入其他帳號，建立或連線筆記庫時會清除先前的欄位對應。
-          loginAction: 前往登入
-          connectedAccountLabel: 已連線帳號
-          currentAccountLabel: 目前帳號
-          unknownConnectedAccount: 未知帳號
-          tableLabel: 筆記庫
-          tablePlaceholder: 選擇一個筆記庫
-          tableClearOption: 不連線筆記庫
-          clearConnectionAction: 清空連線
-          refreshAction: 重新整理
-          emptyTitle: 還沒有筆記庫
-          emptyDescription: 先到 readfrog.app 建立一個筆記庫，再回來對應欄位。
-          openNotebaseAction: 開啟筆記庫
-          accessDeniedTitle: 無法存取筆記庫
-          accessDeniedDescription: 目前帳號沒有權限載入筆記庫資料。
-          listErrorTitle: 載入筆記庫失敗
-          listErrorDescription: 請稍後再試一次。
-          accountMismatchTitle: 筆記庫連線屬於其他帳號
-          accountMismatchDescription: 目前連線綁定到下方已連線帳號。可清除連線，或選擇目前帳號可存取的筆記庫。
-          tableUnavailableTitle: 所選筆記庫已無法使用
-          tableUnavailableDescription: 這個筆記庫不存在，或目前帳號無法開啟。可以清空連線，或重新選擇一個筆記庫。
-          tableUnavailableOption: 無法使用
-          schemaErrorTitle: 載入筆記庫 schema 失敗
-          schemaErrorDescription: 請稍後再試一次重新整理。
-          schemaLoading: 正在載入筆記庫 schema…
-          mappingsLabel: 欄位對應
-          localFieldLabel: 指令欄位
-          remoteFieldLabel: 筆記庫欄位
-          columnUnavailableOption: 已刪除
-          invalidMappingsTitle: 有些對應需要處理
-          invalidMappingsDescription: 無效對應會被保留。儲存到筆記庫前請先修復它們。
-          noFieldSavedTitle: "沒有欄位會存進這個筆記庫"
-          noFieldSavedDescription: "至少為一個欄位選擇筆記庫欄位，才能儲存筆記。"
-          mappingSummary: "存 $1 · 不存 $2 · 待定 $3"
-          skipFieldOption: "不儲存"
-          undecidedFieldPlaceholder: "選擇筆記庫欄位或不儲存"
-          mappingMissingLocal: 對應的指令欄位已不存在。
-          mappingMissingRemote: 對應的筆記庫欄位已不存在。
-          mappingMissingSchema: 重新整理筆記庫 schema 後才能驗證這個對應。
-          mappingIncompatible: 欄位類型已不相容。
         tokens:
           selection: 選取的文字內容
           paragraphs: 與選取範圍相交的段落內容，會以空行串接，傳給自訂 AI 指令時會截斷到前 2000 個字元
@@ -1147,7 +845,6 @@ options:
         duplicateFieldKey: 欄位名稱不能重複
   advanced:
     title: 進階
-    pageDescription: 不屬於日常路徑的強大設定。
     glossary:
       title: 術語庫
       pageDescription: 為你在意的詞語指定固定的譯文，並決定每份清單在哪些網站生效。
@@ -1254,24 +951,6 @@ options:
           confirm: 確認
           cancel: 取消
           description: "全部 $1 筆術語將被永久刪除。此操作無法復原。"
-  difficultWords:
-    title: 難詞掃描
-    pageDescription: 在網頁上標出你可能不認識的詞。點一下看釋義；認識的詞點「認識」，以後就不再標。
-    enable:
-      title: 啟用難詞掃描
-      description: 在彈出視窗和懸浮按鈕上顯示「掃描難詞」，並啟用它的快速鍵
-    usage:
-      title: 使用
-    lookupAction:
-      title: 點開難詞時執行
-      description: 點開標出的詞時開啟的 AI 指令，預設是內建的字典
-    levels:
-      title: 我的閱讀程度
-      description: 每種語言分開計算。第一次掃描某種語言的頁面時會問你，之後根據你標「認識」的詞自動調整。
-      empty: 還沒有。第一次掃描某種語言的頁面時，會先問你在這種語言裡的程度。
-      known: 大約認識最常用的 $1 個詞
-      loginRequired: 登入後可以查看和修改各語言的程度
-      loadError: 沒能讀取你的閱讀程度，請稍後再試
   contextMenu:
     title: 右鍵選單
     pageDescription: 控制瀏覽器右鍵選單裡的 Read Frog 選項。
@@ -1493,8 +1172,6 @@ options:
       title: 語音
       selectPlaceholder: 請選擇一個語音
       noVoicesFound: 找不到語音
-      readFrog:
-        title: 使用 Read Frog 語音
       language:
         title: 語言語音
         description: 先選擇一種語言，再挑選朗讀它時使用的語音。重設會換回陪讀蛙為該語言選定的語音。
@@ -1536,18 +1213,6 @@ options:
       pauseOnHover:
         title: 懸停暫停
         description: 滑鼠在字幕上停留片刻時暫停影片，移開後繼續播放。點擊單字查詢時一律會暫停。
-    aiQuota:
-      title: AI 字幕額度
-      description: AI 利用語音轉文字技術取得任何影片的準確字幕
-      upgradeRequired: AI 字幕需要 Pro 或 Ultra 訂閱
-      pools:
-        subscription: 每月額度
-        launchBonus: 上線贈送
-      resetsOn: $1 重置
-      expiresOn: $1 過期
-      loadError: 無法載入額度，請稍後重試。
-      remainingOf: 剩餘 $1 / $2 分鐘
-      used: 已用 $1 分鐘
     style:
       title: 字幕樣式
       description: 顯示模式、位置、字型、顏色和背景，都對著預覽調
@@ -1648,11 +1313,6 @@ options:
     title: "簡潔模式"
     pageDescription: "關掉的功能就像沒裝：網頁上不出現，快速鍵也不回應。它的設定會保留，重新開啟後一切照舊。"
     drawerDescription: "關掉的功能不會出現在任何地方，設定會保留"
-    tips:
-      title: "提示"
-      siteIntros:
-        title: "在網站上介紹功能"
-        description: "在 ChatGPT、Claude 和論文、電子書、字典網站上，用一張卡片介紹陪讀蛙在那裡能做什麼。每週最多一張。"
     features:
       title: "功能"
       customActions:
@@ -1697,72 +1357,13 @@ options:
       glossary:
         title: "術語庫"
         description: "讓你在意的詞語按你定的譯法翻譯"
-  gift:
-    title: "送朋友 Pro"
-    pageDescription: "送朋友一個月 Pro 試用。朋友試用期過後付款，你得到 1000 萬 token。"
-    createInvite: "產生邀請連結"
-    createInviteError: "沒能產生邀請連結"
-    loadError: "無法讀取送朋友的名額，請稍後再試"
-    slotsLeft: "還能送 $1 個，共 $2 個"
-    slotsUsedUp: "今年的 $1 個都送出去了"
-    nextSlots: "$1起開放新一年的名額"
-    dialog:
-      title: "送朋友一個月 Pro"
-      description: "你是年付會員，今年能送 $1 位朋友。"
-      friendLabel: "朋友"
-      friendValue: "免費用 1 個月 Pro 試用"
-      friendNote: "領取時綁一張卡"
-      youLabel: "你"
-      youValue: "1000 萬 token"
-      youNote: "朋友試用期過後付款後"
-      later: "以後再說"
-      go: "去送朋友"
-    album:
-      title: "陪讀蛙集郵冊"
-      count: "$1 枚"
-      stampValue: "1 個月"
-      slot:
-        next: "送給朋友"
-        empty: "空位"
-        pending: "等領取"
-        trialing: "試用中"
-        paid: "+1000 萬"
-        canceled: "取消了"
-    sent:
-      title: "已送出"
-      pendingTitle: "等朋友領取"
-      pendingExpires: "$1前有效"
-      trialing: "試用中 · $1到期"
-      trialingNoDate: "試用中"
-      paid: "已付款 · 你得到了 1000 萬 token"
-      canceled: "試用期取消了 · 名額不退回"
-      friendDeleted: "已註銷的帳號"
-      copy: "複製連結"
-      copied: "已複製"
-    how:
-      title: "朋友怎麼領"
-      step1: "打開你發的連結，登入陪讀蛙"
-      step2: "綁一張卡，開始一個月免費 Pro 試用"
-      step3: "到期前取消不扣錢，到期付款則贈送你 1000 萬 token 額度"
-      eligibility: "只限沒訂閱過 Pro 或 Ultra 的帳號"
-  whatsNew:
-    title: 最近更新
-    postType:
-      promotion: 優惠
-      update: 更新
-  rateUs:
-    title: 給予好評
   configMigration:
     versionTooNew: 匯入的設定版本較新，請將陪讀蛙升級到最新版本
     validationError: 設定驗證失敗
 side:
   sourceLang: 來源語言
   targetLang: 目標語言
-  fileExport: 檔案匯出
 translateService:
-  title: 翻譯服務
-  description: 僅用於翻譯網頁內容
-  builtInModels: 內建模型
   llmModels: 第三方模型
   normalTranslator: 一般翻譯
   selectServices: 選擇服務
@@ -1771,11 +1372,6 @@ translateService:
 translatePrompt:
   title: AI 翻譯風格
   description: 選擇在翻譯時使用的提示詞。可在選項頁面新增或修改自訂提示詞
-languageLevel: 來源語言程度
-languageLevels:
-  beginner: 初級
-  intermediate: 中級
-  advanced: 進階
 noAPIKeyConfig:
   warning: 請先在選項頁面為此提供者設定 API 金鑰
   warningWithLink:
@@ -1788,9 +1384,7 @@ languageDetection:
   llmFailed: LLM 語言偵測失敗，已改用基礎偵測
 translation:
   sameLanguage: 來源語言和目標語言必須不同
-  autoModeSameLanguage: 偵測到的語言「$1」與目標語言相同
   extensionContextInvalidated: 擴充功能已更新，請重新整理此頁面後再試一次。
-  inputTranslationFailed: "輸入翻譯失敗"
 pageDiagnosis:
   title: "頁面診斷"
   summary: "已翻譯 $1 段，未翻譯 $2 段"
@@ -1799,7 +1393,6 @@ pageDiagnosis:
   framesNotIncluded: "嵌入框架（iframe）中的文字不在此統計範圍內。"
   hint: "點選原因，在頁面上框出對應段落。"
   close: "關閉"
-  unavailable: "陪讀蛙無法在此頁面執行"
   reasons:
     noProse: "沒有可翻譯的文字"
     tooShort: "太短，不翻譯"
@@ -1826,47 +1419,10 @@ speak:
   languageDetectionFallback: 已改用本機語言偵測
   languageDetectionSettingsHint: 可在設定中更換可用的大型語言模型，或選擇本機偵測。
   fetchingAudio: 正在取得音訊…
-  playingAudio: 正在播放音訊…
   failedToGenerateSpeech: 語音產生失敗
   failedToPlaySound: 無法播放聲音
   playbackBlocked: Safari 只在點擊頁面後的片刻內允許播放聲音，請再試一次。
-  useReadFrogVoice: 改用 Read Frog 語音
-  readFrogVoiceDailyLimit: Read Frog 語音今天的朗讀次數已用完。請稍後再試，或在「文字轉語音」設定中關閉它。
-  readFrogVoiceUnavailable: Read Frog 語音暫時無法使用。請重試，或在「文字轉語音」設定中關閉它。
   noTextSelected: 未選取文字
-  openaiNotConfigured: 尚未設定或啟用 OpenAI 提供者
-  openaiApiKeyNotConfigured: 尚未設定 OpenAI API 金鑰
-pdfViewerButton:
-  open: "在陪讀蛙開啟"
-  opening: "正在開啟…"
-  hide: "在此頁隱藏"
-  openReader: "開啟 PDF 閱讀器"
-  readerHint: "在陪讀蛙 PDF 閱讀器裡，選取文字就能翻譯、查字典、做長難句分析、朗讀。"
-  failed: "無法在這裡讀取這個 PDF。請先下載，再到 PDF 閱讀器裡開啟。"
-  tooLarge: "這個 PDF 超過 100 MB。請先下載，再到 PDF 閱讀器裡開啟。"
-siteIntro:
-  close: "關閉"
-  neverShow: "不再提示"
-  mcpChatgpt:
-    title: "讓 ChatGPT 幫你管生詞本"
-    description: "連線陪讀蛙後，ChatGPT 能讀寫你的筆記庫：整理生詞、出題、做成閃卡。"
-    action: "在 ChatGPT 中連線"
-  mcpClaude:
-    title: "讓 Claude 幫你管生詞本"
-    description: "連線陪讀蛙後，Claude 能讀寫你的筆記庫：整理生詞、出題、做成閃卡。"
-    action: "在 Claude 中連線"
-  paper:
-    title: "論文 PDF，可以整份翻譯"
-    description: "公式、表格和圖片都留在原位，譯文和原文左右對照著讀。"
-    action: "翻譯 PDF"
-  ebook:
-    title: "下載的電子書，可以雙語讀"
-    description: "在陪讀蛙閱讀器裡開啟 EPUB，逐段對照翻譯，選取就能查詞。"
-    action: "開啟 EPUB 閱讀器"
-  dictionary:
-    title: "查過的詞，連同原句存下來"
-    description: "在網頁上選取就能查詞並存進筆記庫，FSRS 在你快忘的時候提醒複習。"
-    action: "了解筆記庫"
 hideMenu:
   untilReload: 直到重新整理頁面
   onSite: 在 $1 上
@@ -1879,42 +1435,6 @@ action:
   viewContextDetails: 前後文
   customizeCustomAction: 自訂「$1」動作
   customActionLayoutFallback: 此結果無法依版面顯示，目前為簡化顯示。
-  saveToNotebase: 儲存到筆記庫
-  saveToNotebaseSaving: 儲存中…
-  saveToNotebaseSuccess: 已儲存到筆記庫
-  saveToNotebaseFailed: 儲存到筆記庫失敗
-  saveToNotebaseLoginRequired: 請先到 readfrog.app 登入後再儲存到筆記庫
-  saveToNotebaseAccessDenied: 目前帳號無法存取所選筆記庫
-  saveToNotebaseLimitExceeded: 需要升級後才能儲存更多筆記庫內容
-  saveToNotebaseTableUnavailable: 所選筆記庫已無法使用
-  saveToNotebaseConnectionInvalid: 目前的筆記庫連線已過期，請到自訂 AI 指令重新整理並修復對應
-  saveToNotebaseInvalidContent: "AI 回傳的內容格式不對，沒有儲存。請重新執行一次再儲存。"
-  saveToNotebaseNoFieldSaved: "沒有儲存：這個指令沒有要存進筆記庫的欄位，請在設定中至少選一個。"
-  saveToNotebaseUndecidedTitle: "已儲存。這些欄位還沒決定存不存"
-  saveToNotebaseSkipUndecided: "都不儲存"
-  saveToNotebaseNoMappings: 至少新增一個有效對應後才能儲存
-  saveToNotebaseCreateTitle: 建立筆記庫？
-  saveToNotebaseCreateDescription: 建立一個筆記庫，欄位會對應此自訂 AI 指令的輸出欄位，並將目前結果儲存為第一則筆記。
-  saveToNotebaseCreateAndSave: 直接建立並儲存
-  saveToNotebaseCreateAndSaveShort: 建立並儲存
-  saveToNotebaseLoginAndCreate: 登入並自動建立
-  saveToNotebaseLoginAndSave: 登入並儲存
-  saveToNotebaseConnectExisting: 連線現有筆記庫
-  saveToNotebaseGoConfigure: 前往設定
-  saveToNotebaseLoginConnectedTitle: 登入後繼續儲存？
-  saveToNotebaseLoginConnectedDescription: 這個自訂 AI 指令已連線到下方帳號。登入後，如果可以使用原筆記庫會直接儲存；如果目前帳號無法使用它，會建立新的筆記庫並儲存。
-  saveToNotebaseConnectionUnavailableTitle: 筆記庫連線目前無法使用
-  saveToNotebaseMissingNotebaseDescription: 舊筆記庫不存在，或目前帳號無法開啟。可以建立新的筆記庫並儲存目前結果，或到自訂 AI 指令連線既有筆記庫。
-  saveToNotebaseAccountUnavailableDescription: 目前登入帳號和下方已連線帳號不同。選擇建立並儲存會替換先前的連線設定和欄位對應；也可以到自訂 AI 指令連線既有筆記庫。
-  saveToNotebasePendingLogin: 登入後繼續儲存
-  saveToNotebasePendingLoginDescription: 登入完成後，陪讀蛙會自動建立筆記庫並儲存目前結果。
-  saveToNotebasePendingConnectedLoginDescription: 登入完成後，陪讀蛙會優先儲存到已連線的筆記庫；如果目前帳號無法使用它，會建立新的筆記庫並儲存目前結果。
-  upgrade: 升級
-  updatePayment: 更新付款方式
-  openCustomActions: 開啟自訂 AI 指令
-  openNotebase: 開啟筆記庫
-  reviewDueOne: "$1 張卡片需複習"
-  reviewDueOther: "$1 張卡片需複習"
   contextDetailsTitleLabel: 標題
   contextDetailsParagraphsLabel: 段落內容
   translation: 翻譯
@@ -1925,13 +1445,6 @@ action:
   unpinFromToolbar: 從工具列取消釘選
   dragToReorder: 拖曳以排序
   addCustomAction: 新增自訂 AI 指令
-noteSuggestion:
-  title: 猜你想存
-  description: 選擇要存入筆記庫的詞，將來隨時複習
-  save: 儲存
-  saved: 已儲存
-  staleSuggestion: 該建議已過期
-  toggleLabel: 顯示猜你想存
 thinking:
   label: 思考中
   complete: 思考完成
@@ -1947,7 +1460,6 @@ subtitles:
       label: 學習
     summary:
       tab: AI 總結
-      generating: 正在產生總結…
       failedTitle: 產生失敗
       retry: 重試
       needsModel: 請先為影片字幕選擇一個 LLM 模型，才能總結這部影片。
@@ -1958,10 +1470,6 @@ subtitles:
       retry: 重試
       emptyTitle: 沒有可顯示的字幕
       backToCurrent: 回到目前
-  loadingAiSubtitles: 正在載入 AI 字幕（預計 3 分鐘）
-  aiSubtitlesHint: 透過先進 AI 辨識語音生成準確字幕，無官方字幕時依然可用。
-  requestAiSubtitles: 請求 AI 字幕
-  usingAiSubtitles: 正在使用 AI 字幕
   settings: 字幕設定
   autoStartOnPlatform: "在 $1 上自動開啟"
   toggle:
@@ -1985,9 +1493,7 @@ subtitles:
     http500: 500 YouTube 伺服器錯誤
     httpUnknown: HTTP 錯誤 $1
     invalidResponse: YouTube 字幕回應格式無效
-    networkError: 取得字幕時發生網路錯誤
     fetchSubTimeout: 取得字幕逾時
-    buttonNotFound: 找不到字幕按鈕
     noSubtitlesFound: 這部影片沒有字幕
     trackFileNotLoaded: 字幕載入失敗，請重新整理頁面後再試一次
     videoNotFound: 找不到影片元素
@@ -1995,60 +1501,12 @@ subtitles:
     aiRateLimited: 請求過於頻繁，請稍後再試
     aiAuthFailed: API 認證失敗，請檢查 API 金鑰
     aiServiceUnavailable: 翻譯服務暫時無法使用
-    aiQuotaExceeded: 本月 AI 字幕額度已用完
-    aiQuotaExceededWithReset: 本月 AI 字幕額度已用完，$1 重置
-    aiLoginRequired: 登入後查看你的 AI 字幕額度
-    aiSubscriptionRequired: AI 字幕需要 Pro 或 Ultra 訂閱
-    aiPaymentRequired: 請更新付款方式後繼續產生 AI 字幕
-    aiVideoTooLong: 影片過長，暫不支援產生 AI 字幕
-    aiVideoMismatch: 影片與所在貼文不相符，請開啟貼文頁面後重試
-    aiLiveReplayUnsupported: 暫不支援為直播及直播回放產生 AI 字幕
     aiLiveStreamUnsupported: 直播進行中暫不支援 AI 字幕，回放上線後再請求
-    aiStillProcessing: 轉錄仍在進行中，幾分鐘後再點一次即可繼續取得
     aiRequestFailed: AI 字幕請求失敗，請稍後重試
     aiNoResponse: AI 服務未回應，使用原文顯示
     translatedExportFailed: 產生翻譯字幕失敗
     translatedExportIncomplete: 未能翻譯所有字幕行
     translatedExportSameLanguage: 來源語言和目標語言相同
-hostedAi:
-  planBadge:
-    pro: 需開通 Pro 或 Ultra 方案 · 點擊徽章獲取方案
-    ultra: 需開通 Ultra 方案 · 點擊徽章獲取方案
-  availability:
-    authenticationRequired: 登入後可使用
-    ultraRequired: 需要 Ultra 方案
-    proRequired: 需要 Pro 或 Ultra 方案
-    quotaExhausted: 額度已用完
-    serviceUnavailable: 暫時無法使用
-    usedPercent: "額度已使用 $1%"
-    resetsAt: "$1 重置"
-  requestId:
-    label: "請求 ID："
-    copy: "複製請求 ID"
-  errors:
-    rateLimited: 請求過於頻繁，請稍後再試
-    guestRateLimited: 訪客請求過於頻繁，請稍後再試
-    userRateLimited: 請求過於頻繁，請稍後再試
-    modelUnavailable: "$1 暫時無法使用，可改用 $2"
-    modelUnavailableNoAlternatives: "$1 暫時無法使用，目前也沒有其他可用的內建 AI 模型，請稍後再試"
-    modelBusy: "$1 目前忙碌中，請稍後再試，或改用 $2"
-    modelBusyNoAlternatives: "$1 目前忙碌中，請稍後再試"
-  unavailable:
-    temporary: "$1 暫時無法使用，可改用 $2"
-    temporaryNoAlternatives: "$1 暫時無法使用，請稍後再試"
-    removed: "$1 已不再提供，可改用 $2"
-    removedNoAlternatives: "$1 已不再提供，請改用其他提供者"
-  actions:
-    chooseModel: "選擇模型"
-  builtInAiPrompt:
-    logInTitle: "登入後使用內建 AI"
-    logInDescription: "登入後即可免費使用內建 AI，每週約 12 萬 token。"
-    upgradeTitle: "本週的內建 AI 額度用完了"
-    upgradeDescription: "Pro 每月約可翻譯 3,000 個網頁，Ultra 約 10,000 個。"
-    upgradeDescriptionPro: "Ultra 每月約可翻譯 10,000 個網頁。"
-    useMachineTranslation: "改用機器翻譯"
-    switched: "$1已改用 $2"
-    switchFailed: "無法切換到機器翻譯，請再試一次"
 hotkey:
   control: Ctrl
   alt: Option
@@ -2077,46 +1535,3 @@ translationHub:
   translationFailed: 翻譯失敗
   translationFailedFallback: 翻譯失敗
   retryTranslation: 重試翻譯
-difficultWords:
-  name: 難詞掃描
-  scan: 掃描難詞
-  clear: 清除難詞
-  clearCount: 清除難詞 $1
-  scanTooltip: 標出這頁上你可能不認識的詞
-  clearTooltip: 清除這頁上標出的難詞
-  translationOnlyUnavailable: 「僅顯示翻譯」模式下頁面上沒有原文，無法掃描難詞
-  unavailableHere: 陪讀蛙在這個頁面上沒有啟用
-  unavailableHereHint: 如果這個頁面是在安裝或更新陪讀蛙之前開啟的，請重新整理後再試。
-  known: 認識
-  knownDescription: 標為認識：這頁和其他頁都不再標出這個詞
-  markKnown: 認識這個詞
-  markedKnown: 已記為認識
-  undo: 復原
-  offline: 暫時連不上伺服器，恢復後自動繼續
-  empty: 這頁沒有可以掃描的段落
-  signInRequired: 登入後才能掃描難詞
-  restricted: 難詞掃描還在 Beta 測試，暫未對你的帳號開放
-  dailyLimit: 今天的難詞掃描額度用完了，$1 恢復
-  unsupportedBrowser: 目前的瀏覽器無法在頁面上標出單字，請更新瀏覽器後再使用難詞掃描
-  spotCheck:
-    title: 認識這個詞嗎？
-    known: 認識
-    unknown: 不認識
-    note: 回答此題，下次難詞會標得更準
-    dismiss: 不答了
-    progress: 第 $1 個，共 $2 個
-  level:
-    title: 你的$1閱讀程度大概是？
-    description: 選最接近的一項，用來決定一開始標出哪些詞
-    footer: 之後會根據你的點擊自動調整
-    later: 以後再說
-    unsure: 不確定
-    saveFailed: 沒能儲存程度，請稍後再試
-    descriptions:
-      A1: 熟悉的名字、單字和很簡單的句子，例如告示、海報、目錄上的
-      A2: 很短、很簡單的文字；能在廣告、菜單、時刻表裡找到需要的資訊；簡短的私人信件
-      B1: 以常用詞為主的文字，例如日常生活和工作相關的；私人信件裡對事情、感受、願望的描述
-      B2: 討論當代問題的文章和報導，作者有明確的立場和觀點；當代文學散文
-      C1: 較長、較複雜的事實性和文學性文字，能體會風格的差別；非自己領域的專業文章和較長的技術說明
-      C2: 幾乎所有形式的書面語，包括抽象的、結構和語言都很複雜的文字，例如說明書、專業文章、文學作品
-      unsure: 按 A2 算。寧可偏低：標多了，點「認識」很快就能調上去；標少了，沒有東西可點，很難發現

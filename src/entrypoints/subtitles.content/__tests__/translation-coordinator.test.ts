@@ -9,7 +9,6 @@ import {
   PLAY_RETRY_SETTLE_MS,
   SEEK_SETTLE_MS,
 } from "@/utils/constants/subtitles"
-import { HostedAiProviderUnavailableError } from "@/utils/providers/provider-ref"
 import { TranslationCoordinator } from "../translation-coordinator"
 
 describe("translation coordinator loading state", () => {
@@ -90,48 +89,6 @@ describe("translation coordinator loading state", () => {
     ;(coordinator as any).failedCues.clear()
     ;(coordinator as any).updateLoadingStateAt(3500, fragments)
     expect(onStateChange).toHaveBeenLastCalledWith("idle")
-  })
-
-  it("shows the id of the Built-in AI call the cue on screen failed in", () => {
-    const onStateChange = vi.fn<(...args: any[]) => any>()
-    const fragments = [
-      { text: "hello", start: 0, end: 1000 },
-      { text: "world", start: 2000, end: 3000 },
-    ]
-    const coordinator = new TranslationCoordinator({
-      getFragments: () => fragments,
-      getVideoElement: () => ({ currentTime: 0.5 }) as HTMLVideoElement,
-      getCurrentState: () => "idle",
-      segmentationPipeline: null,
-      onTranslated: vi.fn<(...args: any[]) => any>(),
-      onStateChange,
-    })
-    // Two batches failing the same way, each worded by translateSubtitles over the
-    // background's tagged error.
-    const failedBatch = (requestId: string) =>
-      new Error("Built-in AI: Internal server error", {
-        cause: Object.assign(new Error("Internal server error"), { builtInAiRequestId: requestId }),
-      })
-    const first = "123e4567-e89b-42d3-a456-426614174000"
-    const second = "0b9a1c52-6f1e-4d1f-9a54-1f7e9c2d3b4a"
-    ;(coordinator as any).failedCues = new Map([
-      [0, { error: failedBatch(first), waiting: true }],
-      [2000, { error: failedBatch(second), waiting: true }],
-    ])
-
-    ;(coordinator as any).updateLoadingStateAt(500, fragments)
-    ;(coordinator as any).updateLoadingStateAt(2500, fragments)
-
-    expect(onStateChange.mock.calls).toEqual([
-      [
-        "error",
-        { message: "Built-in AI: Internal server error", requestId: first, persistent: true },
-      ],
-      [
-        "error",
-        { message: "Built-in AI: Internal server error", requestId: second, persistent: true },
-      ],
-    ])
   })
 
   it("clears adapter loading during a music intro with no active cue", () => {
@@ -507,13 +464,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-/** The server's refusal, relayed from the background inside translateSubtitles' error. */
-function spentPoolError() {
-  return new Error("Built-in AI quota used up", {
-    cause: Object.assign(new Error("x"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-  })
-}
-
 /** OpenAI's answer for an account with no balance, relayed from the background. */
 function noBalanceError() {
   return new Error("You exceeded your current quota", {
@@ -523,17 +473,6 @@ function noBalanceError() {
       responseBody: JSON.stringify({
         error: { type: "insufficient_quota", code: "insufficient_quota" },
       }),
-    }),
-  })
-}
-
-/** Built-in AI's server refusing a plan the model is not on, kind and all, as relayed. */
-function planDeniedError() {
-  return new Error("Ultra required", {
-    cause: Object.assign(new Error("Ultra required"), {
-      code: "HOSTED_AI_TIER_RESTRICTED",
-      kind: "access-denied",
-      isRetryable: false,
     }),
   })
 }
@@ -586,12 +525,11 @@ async function setup({ trackState = false, machinePlaceholder = false, lineCount
   const translator = await import("@/utils/subtitles/processor/translator")
   const translateSpy = vi
     .spyOn(translator, "translateSubtitles")
-    .mockRejectedValue(spentPoolError())
+    .mockRejectedValue(relayedStatusError(401, "Incorrect API key provided"))
   const machineSpy = vi
     .spyOn(translator, "translateSubtitleWithMachine")
     .mockImplementation(async (text) => `mt:${text}`)
   const video = createVideo()
-  const onBuiltInAiRefused = vi.fn<(error: unknown) => void>()
   const onTranslated = vi.fn<(fragments: SubtitlesFragment[]) => void>()
   const onMachineTranslationsDropped = vi.fn<() => void>()
   let state: SubtitlesState = "idle"
@@ -607,7 +545,6 @@ async function setup({ trackState = false, machinePlaceholder = false, lineCount
     segmentationPipeline: null,
     onTranslated,
     onStateChange,
-    onBuiltInAiRefused,
     onMachineTranslationsDropped,
     machinePlaceholder,
     batchLimits: { maxItemsPerBatch: 2, maxCharactersPerBatch: 1000 },
@@ -622,12 +559,21 @@ async function setup({ trackState = false, machinePlaceholder = false, lineCount
     video,
     translateSpy,
     machineSpy,
-    onBuiltInAiRefused,
     onTranslated,
     onMachineTranslationsDropped,
     onStateChange,
     getState: () => state,
   }
+}
+
+/** Waits for translation to hold, its error up in place of the captions. */
+async function waitForHold(onStateChange: { mock: { calls: unknown[][] } }) {
+  await vi.waitFor(() =>
+    expect(onStateChange.mock.calls).toContainEqual([
+      "error",
+      expect.objectContaining({ persistent: true }),
+    ]),
+  )
 }
 
 /** Every batch sent so far, in order. */
@@ -636,11 +582,11 @@ function sentBatches(translateSpy: { mock: { calls: unknown[][] } }) {
 }
 
 describe("translation coordinator when batches fail", () => {
-  it("holds translation after a refusal instead of sending batch after batch", async () => {
-    const { coordinator, video, translateSpy, onBuiltInAiRefused, onStateChange } = await setup()
+  it("holds translation after a failure every batch would repeat, instead of sending batch after batch", async () => {
+    const { coordinator, video, translateSpy, onStateChange } = await setup()
 
     coordinator.start()
-    await vi.waitFor(() => expect(onBuiltInAiRefused).toHaveBeenCalledOnce())
+    await waitForHold(onStateChange)
     await flush()
     const sent = translateSpy.mock.calls.length
     for (let seconds = 1; seconds <= 10; seconds += 1) {
@@ -650,18 +596,16 @@ describe("translation coordinator when batches fail", () => {
     }
 
     expect(translateSpy).toHaveBeenCalledTimes(sent)
-    // Every batch of the window was refused, and the reader is asked once.
-    expect(onBuiltInAiRefused).toHaveBeenCalledOnce()
     // Held, no cue is on its way: the player shows no endless spinner.
     const states = onStateChange.mock.calls.map(([state]) => state)
     expect(states.slice(states.indexOf("error"))).not.toContain("loading")
   })
 
-  it("translates the refused cues again on retry, as after switching to machine translation", async () => {
-    const { coordinator, translateSpy, onBuiltInAiRefused } = await setup()
+  it("translates the held cues again on retry", async () => {
+    const { coordinator, translateSpy, onStateChange } = await setup()
 
     coordinator.start()
-    await vi.waitFor(() => expect(onBuiltInAiRefused).toHaveBeenCalledOnce())
+    await waitForHold(onStateChange)
     await flush()
     const refused = sentBatches(translateSpy)
 
@@ -672,13 +616,13 @@ describe("translation coordinator when batches fail", () => {
     expect(sentBatches(translateSpy).slice(refused.length)).toEqual(refused)
   })
 
-  it("retries at once when the reader switches while the refusal's error still shows", async () => {
-    const { coordinator, translateSpy, onBuiltInAiRefused, getState } = await setup({
+  it("retries at once when the reader switches while the error still shows", async () => {
+    const { coordinator, translateSpy, getState, onStateChange } = await setup({
       trackState: true,
     })
 
     coordinator.start()
-    await vi.waitFor(() => expect(onBuiltInAiRefused).toHaveBeenCalledOnce())
+    await waitForHold(onStateChange)
     await vi.waitFor(() => expect(getState()).toBe("error"))
 
     // The video is paused: no timeupdate comes along to pick the retry up later.
@@ -692,10 +636,10 @@ describe("translation coordinator when batches fail", () => {
   it("tries the held cues again when the reader comes back to the tab", async () => {
     const page = Object.assign(new EventTarget(), { visibilityState: "visible" })
     vi.stubGlobal("document", page)
-    const { coordinator, translateSpy, onBuiltInAiRefused } = await setup()
+    const { coordinator, translateSpy, onStateChange } = await setup()
 
     coordinator.start()
-    await vi.waitFor(() => expect(onBuiltInAiRefused).toHaveBeenCalledOnce())
+    await waitForHold(onStateChange)
     await flush()
     const refused = sentBatches(translateSpy)
 
@@ -720,12 +664,12 @@ describe("translation coordinator when batches fail", () => {
     expect(translateSpy).toHaveBeenCalledTimes(calls)
   })
 
-  it("translates the refused cues again when the subtitles provider changes", async () => {
+  it("translates the held cues again when the subtitles provider changes", async () => {
     await storage.setItem(`local:${CONFIG_STORAGE_KEY}`, DEFAULT_CONFIG)
-    const { coordinator, translateSpy, onBuiltInAiRefused } = await setup()
+    const { coordinator, translateSpy, onStateChange } = await setup()
 
     coordinator.start()
-    await vi.waitFor(() => expect(onBuiltInAiRefused).toHaveBeenCalledOnce())
+    await waitForHold(onStateChange)
     await flush()
     const sent = translateSpy.mock.calls.length
 
@@ -747,43 +691,6 @@ describe("translation coordinator when batches fail", () => {
         ...DEFAULT_CONFIG.videoSubtitles,
         providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
       },
-    })
-
-    await vi.waitFor(() => expect(translateSpy.mock.calls.length).toBeGreaterThan(sent))
-  })
-
-  it("translates the held cues again when the reader picks another Built-in AI model", async () => {
-    const luna = { ...DEFAULT_CONFIG.videoSubtitles, providerId: "read-frog-ai:gpt-6-luna" }
-    await storage.setItem(`local:${CONFIG_STORAGE_KEY}`, {
-      ...DEFAULT_CONFIG,
-      videoSubtitles: luna,
-    })
-    const { coordinator, translateSpy, onStateChange } = await setup()
-    // The model the server cannot run right now, as the background relays it.
-    translateSpy.mockRejectedValue(
-      new Error("GPT-6 Luna can't run right now. Try Claude Haiku instead.", {
-        cause: Object.assign(new Error("x"), {
-          code: "HOSTED_AI_MODEL_UNAVAILABLE",
-          kind: "access-denied",
-        }),
-      }),
-    )
-
-    coordinator.start()
-    await vi.waitFor(() =>
-      expect(onStateChange).toHaveBeenCalledWith(
-        "error",
-        expect.objectContaining({ persistent: true }),
-      ),
-    )
-    await flush()
-    const sent = translateSpy.mock.calls.length
-
-    // The model is part of the provider id, so another model is another provider.
-    translateSpy.mockImplementation((batch: any) => Promise.resolve(batch))
-    await storage.setItem(`local:${CONFIG_STORAGE_KEY}`, {
-      ...DEFAULT_CONFIG,
-      videoSubtitles: { ...luna, providerId: "read-frog-ai:claude-haiku-5-5" },
     })
 
     await vi.waitFor(() => expect(translateSpy.mock.calls.length).toBeGreaterThan(sent))
@@ -812,7 +719,7 @@ describe("translation coordinator when batches fail", () => {
   })
 
   it("shows the error while the cue on screen has failed, and goes on as playback moves", async () => {
-    const { coordinator, video, translateSpy, onBuiltInAiRefused, onStateChange } = await setup()
+    const { coordinator, video, translateSpy, onStateChange } = await setup()
     translateSpy.mockRejectedValue(new Error("Insufficient Balance"))
 
     coordinator.start()
@@ -834,14 +741,12 @@ describe("translation coordinator when batches fail", () => {
         .slice(sent)
         .map((batch) => batch[0]!.start),
     ).toEqual([32_000, 36_000])
-    expect(onBuiltInAiRefused).not.toHaveBeenCalled()
     // The cue on screen then has failed too: the error stays up, shown once.
     expect(onStateChange.mock.calls.filter(([state]) => state === "error")).toHaveLength(1)
   })
 
   it.each([
     ["an OpenAI account with no balance", noBalanceError(), "You exceeded your current quota"],
-    ["Built-in AI refusing the plan", planDeniedError(), "Ultra required"],
     [
       "a wrong key",
       relayedStatusError(401, "Incorrect API key provided"),
@@ -861,7 +766,7 @@ describe("translation coordinator when batches fail", () => {
   ])(
     "holds at the first failure every later batch would repeat: %s",
     async (_case, error, message) => {
-      const { coordinator, translateSpy, onBuiltInAiRefused, onStateChange } = await setup()
+      const { coordinator, translateSpy, onStateChange } = await setup()
       // The first batch fails while the others are still on their way.
       translateSpy.mockImplementation((batch: any) =>
         batch[0].start === 0 ? Promise.reject(error) : new Promise(() => {}),
@@ -872,8 +777,6 @@ describe("translation coordinator when batches fail", () => {
       await vi.waitFor(() =>
         expect(onStateChange).toHaveBeenCalledWith("error", { message, persistent: true }),
       )
-      // None of them asks the reader to log in or upgrade.
-      expect(onBuiltInAiRefused).not.toHaveBeenCalled()
     },
   )
 
@@ -886,7 +789,7 @@ describe("translation coordinator when batches fail", () => {
     "shows an error a later batch may get past on the cue on screen, and tries again 10 s on: %s",
     async (_case, error, message) => {
       vi.useFakeTimers({ now: 0 })
-      const { coordinator, translateSpy, onBuiltInAiRefused, onStateChange } = await setup()
+      const { coordinator, translateSpy, onStateChange } = await setup()
       let failed = false
       translateSpy.mockImplementation((batch: any) => {
         if (batch[0].start === 0 && !failed) {
@@ -906,8 +809,6 @@ describe("translation coordinator when batches fail", () => {
       expect(sendsOfFirst()).toBe(1)
       await vi.advanceTimersByTimeAsync(1)
       expect(sendsOfFirst()).toBe(2)
-      // Not held: nothing asks the reader to act.
-      expect(onBuiltInAiRefused).not.toHaveBeenCalled()
     },
   )
 
@@ -1230,22 +1131,9 @@ describe("translation coordinator through an outage", () => {
   })
 })
 
-/** The server turning down a model that can't run right now, as the background relays it. */
+/** The provider turning down a model it doesn't serve, as the background relays it. */
 function modelUnavailableError() {
-  return new Error("GPT-6.2 Sol can't run right now. Try Claude Haiku 5.5 instead.", {
-    cause: Object.assign(new Error("x"), {
-      code: "HOSTED_AI_MODEL_UNAVAILABLE",
-      kind: "access-denied",
-    }),
-  })
-}
-
-/** Built-in AI's status saying the same before anything is sent (`available: false`). */
-function statusModelUnavailableError() {
-  return new HostedAiProviderUnavailableError(
-    { kind: "system", id: "read-frog-ai:gpt-6.2-sol", name: "GPT-6.2 Sol", model: "gpt-6.2-sol" },
-    "GPT-6.2 Sol can't run right now. Try Claude Haiku 5.5 instead.",
-  )
+  return relayedStatusError(404, "The model does not exist")
 }
 
 function translateAll(batch: SubtitlesFragment[]) {
@@ -1257,46 +1145,40 @@ describe("translation coordinator when the video plays on", () => {
     vi.useRealTimers()
   })
 
-  it.each([
-    ["the server says", modelUnavailableError],
-    ["Built-in AI's status says", statusModelUnavailableError],
-  ])(
-    "tries the cues held as %s the model can't run again once the video plays on",
-    async (_, error) => {
-      vi.useFakeTimers({ now: 0 })
-      const { coordinator, video, translateSpy, onTranslated, onBuiltInAiRefused, getState } =
-        await setup({ trackState: true })
-      translateSpy.mockRejectedValue(error())
+  it("tries the held cues again once the video plays on", async () => {
+    vi.useFakeTimers({ now: 0 })
+    const { coordinator, video, translateSpy, onTranslated, getState } = await setup({
+      trackState: true,
+    })
+    translateSpy.mockRejectedValue(modelUnavailableError())
 
-      coordinator.start()
-      await vi.advanceTimersByTimeAsync(0)
-      // Held: the error stands in for the captions, and the cues are not taken as translated.
-      expect(getState()).toBe("error")
-      expect(onTranslated).not.toHaveBeenCalled()
-      expect(onBuiltInAiRefused).not.toHaveBeenCalled()
-      const held = sentBatches(translateSpy)
+    coordinator.start()
+    await vi.advanceTimersByTimeAsync(0)
+    // Held: the error stands in for the captions, and the cues are not taken as translated.
+    expect(getState()).toBe("error")
+    expect(onTranslated).not.toHaveBeenCalled()
+    const held = sentBatches(translateSpy)
 
-      // Paused over the error: nothing more goes out, however long.
-      video.paused = true
-      await vi.advanceTimersByTimeAsync(60_000)
-      expect(translateSpy).toHaveBeenCalledTimes(held.length)
+    // Paused over the error: nothing more goes out, however long.
+    video.paused = true
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(translateSpy).toHaveBeenCalledTimes(held.length)
 
-      // The model is back, and the reader plays on.
-      translateSpy.mockImplementation(translateAll)
-      video.paused = false
-      videoListeners(video).onPlay()
-      await vi.advanceTimersByTimeAsync(PLAY_RETRY_SETTLE_MS - 1)
-      expect(translateSpy).toHaveBeenCalledTimes(held.length)
-      await vi.advanceTimersByTimeAsync(1)
+    // The model is back, and the reader plays on.
+    translateSpy.mockImplementation(translateAll)
+    video.paused = false
+    videoListeners(video).onPlay()
+    await vi.advanceTimersByTimeAsync(PLAY_RETRY_SETTLE_MS - 1)
+    expect(translateSpy).toHaveBeenCalledTimes(held.length)
+    await vi.advanceTimersByTimeAsync(1)
 
-      expect(sentBatches(translateSpy).slice(held.length)).toEqual(held)
-      expect(onTranslated).toHaveBeenCalledWith([
-        expect.objectContaining({ start: 0, translation: "t:line 0" }),
-        expect.objectContaining({ start: 2000, translation: "t:line 1" }),
-      ])
-      expect(getState()).toBe("idle")
-    },
-  )
+    expect(sentBatches(translateSpy).slice(held.length)).toEqual(held)
+    expect(onTranslated).toHaveBeenCalledWith([
+      expect.objectContaining({ start: 0, translation: "t:line 0" }),
+      expect.objectContaining({ start: 2000, translation: "t:line 1" }),
+    ])
+    expect(getState()).toBe("idle")
+  })
 
   it("holds again when the retry fails the same way, and sends nothing until the next play", async () => {
     vi.useFakeTimers({ now: 0 })

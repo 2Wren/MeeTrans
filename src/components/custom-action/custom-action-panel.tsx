@@ -1,13 +1,8 @@
-import type { NoteOriginInput } from "@read-frog/definitions"
 import type { PrimitiveAtom } from "jotai"
 import type { ReactNode } from "react"
 import type { CustomActionRequest } from "./atoms"
-import type { SaveToNotebaseOutcome } from "./use-save-to-notebase"
-import type { ProviderSelectorOption } from "@/utils/providers/provider-display"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { createContext, use, useEffect, useMemo, useRef } from "react"
-import { useBuiltInAiModels } from "@/components/llm-providers/use-built-in-ai-models"
-import { useHostedAiProviderOptions } from "@/components/llm-providers/use-hosted-ai-provider-options"
+import { createContext, use, useMemo, useRef } from "react"
 import { SelectionPopover } from "@/components/ui/selection-popover"
 import { SelectionToolbarErrorAlert } from "@/components/ui/selection-popover/selection-toolbar-error-alert"
 import {
@@ -15,9 +10,6 @@ import {
   SelectionToolbarProviderSelect,
 } from "@/components/ui/selection-popover/selection-toolbar-footer-content"
 import { SelectionToolbarTitleContent } from "@/components/ui/selection-popover/selection-toolbar-title-content"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext, trackFeatureUsed } from "@/utils/analytics"
-import { classifyResolvedProvider } from "@/utils/analytics-provider"
 import { configFieldsAtomMap, writeConfigAtom } from "@/utils/atoms/config"
 import { getSourceDocumentTitle } from "@/utils/content/document-title"
 import { findSelectionToolbarAction, patchSelectionToolbarAction } from "@/utils/custom-actions"
@@ -28,7 +20,6 @@ import {
 import { customActionRequestAtom } from "./atoms"
 import { CustomActionContent } from "./custom-action-content"
 import { CustomActionToolButton } from "./custom-action-tool-button"
-import { SaveToNotebaseButton } from "./save-to-notebase-button"
 import {
   buildCustomActionExecutionPlan,
   useCustomActionExecution,
@@ -57,7 +48,6 @@ function useCustomActionPanelState(requestAtom: PrimitiveAtom<CustomActionReques
   const selectionToolbarConfig = useAtomValue(configFieldsAtomMap.selectionToolbar)
   const providersConfig = useAtomValue(configFieldsAtomMap.providersConfig)
   const setConfig = useSetAtom(writeConfigAtom)
-  const trackedFailureKeyRef = useRef<string | null>(null)
   const open = request !== null
   const actionId = request?.actionId ?? null
   const cleanSelection = request?.cleanSelection ?? ""
@@ -66,27 +56,14 @@ function useCustomActionPanelState(requestAtom: PrimitiveAtom<CustomActionReques
     const found = actionId && findSelectionToolbarAction(selectionToolbarConfig, actionId)
     return found && found.enabled !== false ? found : null
   }, [actionId, selectionToolbarConfig])
-  const { models: builtInAiModels } = useBuiltInAiModels()
   const provider = useMemo(
     () =>
-      action &&
-      resolveProviderRefForCapability(
-        "customAction",
-        providersConfig,
-        action.providerId,
-        builtInAiModels,
-      ),
-    [action, providersConfig, builtInAiModels],
+      action && resolveProviderRefForCapability("customAction", providersConfig, action.providerId),
+    [action, providersConfig],
   )
   const providers = useMemo(
-    () =>
-      getSelectableProvidersForCapability(
-        "customAction",
-        providersConfig,
-        builtInAiModels,
-        action ? [action.providerId] : [],
-      ),
-    [providersConfig, builtInAiModels, action],
+    () => getSelectableProvidersForCapability("customAction", providersConfig),
+    [providersConfig],
   )
 
   const webPageContext = useCustomActionWebPageContext(open, request?.sessionKey ?? 0)
@@ -102,38 +79,11 @@ function useCustomActionPanelState(requestAtom: PrimitiveAtom<CustomActionReques
   )
   const execution = useCustomActionExecution({
     bodyRef,
-    analyticsSurface: request?.surface ?? ANALYTICS_SURFACE.SELECTION_TOOLBAR,
     executionContext,
     open,
     popoverSessionKey: request?.sessionKey ?? 0,
     rerunNonce: request?.rerunNonce ?? 0,
   })
-
-  useEffect(() => {
-    if (!request || !precheckError) {
-      return
-    }
-
-    const failureKey = JSON.stringify({
-      actionId: request.actionId,
-      description: precheckError.description,
-      sessionKey: request.sessionKey,
-      surface: request.surface,
-    })
-    if (trackedFailureKeyRef.current === failureKey) {
-      return
-    }
-    trackedFailureKeyRef.current = failureKey
-
-    void trackFeatureUsed({
-      ...createFeatureUsageContext(ANALYTICS_FEATURE.CUSTOM_AI_ACTION, request.surface),
-      action_id: request.actionId,
-      ...(action ? { action_name: action.name } : {}),
-      ...classifyResolvedProvider(provider),
-      outcome: "failure",
-      failure_reason: "precheck",
-    })
-  }, [action, precheckError, provider, request])
 
   if (!request) {
     return null
@@ -154,12 +104,6 @@ function useCustomActionPanelState(requestAtom: PrimitiveAtom<CustomActionReques
     isRunning,
     status: isRunning ? ("streaming" as const) : error ? ("error" as const) : ("done" as const),
     titleText: (webPageContext?.webTitle ?? getSourceDocumentTitle()) || null,
-    // Speech and Notebase saves count the card by where it sits: on video
-    // subtitles, or by text on a page, however the card was opened.
-    cardSurface:
-      request.surface === ANALYTICS_SURFACE.VIDEO_SUBTITLES
-        ? ANALYTICS_SURFACE.VIDEO_SUBTITLES
-        : ANALYTICS_SURFACE.SELECTION_TOOLBAR,
     changeProvider: (providerId: string) => {
       void setConfig({
         selectionToolbar: patchSelectionToolbarAction(selectionToolbarConfig, request.actionId, {
@@ -213,7 +157,7 @@ function Header() {
 }
 
 function Body() {
-  const { action, bodyRef, cardSurface, error, request, result, status, targetCode, thinking } =
+  const { action, bodyRef, error, request, result, status, targetCode, thinking } =
     useCustomActionPanel()
   return (
     <SelectionPopover.Body key={`${request.sessionKey}:${request.selectionText}`} ref={bodyRef}>
@@ -225,7 +169,6 @@ function Body() {
         selectionContent={request.selectionText}
         value={result}
         thinking={thinking}
-        speakSurface={cardSurface}
       />
       <SelectionToolbarErrorAlert error={error} />
     </SelectionPopover.Body>
@@ -233,21 +176,8 @@ function Body() {
 }
 
 /** The footer: `children` on the left, the card's own buttons on the right. */
-function Footer({
-  children,
-  getNoteOrigin,
-  onSave,
-}: {
-  children?: ReactNode
-  /**
-   * Where a note saved from the card comes from, read when the save starts, in
-   * place of the request's. The card on video subtitles reads the video here.
-   */
-  getNoteOrigin?: () => NoteOriginInput | null
-  onSave?: (outcome: SaveToNotebaseOutcome) => void
-}) {
-  const { action, cardSurface, error, isRunning, regenerate, request, result, titleText } =
-    useCustomActionPanel()
+function Footer({ children }: { children?: ReactNode }) {
+  const { action, regenerate, request, titleText } = useCustomActionPanel()
   return (
     <SelectionToolbarFooterContent
       start={children}
@@ -257,15 +187,6 @@ function Footer({
     >
       {action && (
         <>
-          <SaveToNotebaseButton
-            action={action}
-            failed={!!error}
-            isRunning={isRunning}
-            result={result}
-            surface={cardSurface}
-            getNoteOrigin={getNoteOrigin ?? (() => request.noteOrigin)}
-            onSave={onSave}
-          />
           <CustomActionToolButton action={action} />
         </>
       )}
@@ -273,18 +194,12 @@ function Footer({
   )
 }
 
-/**
- * Picks the action's provider. The hosted-status hook lives here, inside
- * SelectionPopover.Content, which stays unmounted until the popover first
- * opens — the selection app mounts on every page, and merely loading a page
- * must not fire hosted-AI session/status requests.
- */
+/** Picks the action's provider. */
 function ProviderSelect() {
   const { changeProvider, providerId, providers } = useCustomActionPanel()
-  const options: ProviderSelectorOption[] = useHostedAiProviderOptions("customAction", providers)
   return (
     <SelectionToolbarProviderSelect
-      providers={options}
+      providers={providers}
       value={providerId}
       onChange={changeProvider}
     />

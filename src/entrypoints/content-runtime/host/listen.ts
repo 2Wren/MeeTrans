@@ -84,17 +84,13 @@ export function setupUrlChangeListener(signal?: AbortSignal): () => void {
     }
   }
 
-  /* ---------- 4. Fallback polling (Firefox/Safari only) ---------- */
-  let intervalId: ReturnType<typeof setInterval> | null = null
-  if (!["chrome", "edge"].includes(import.meta.env.BROWSER)) {
-    intervalId = setInterval(() => {
-      const now = location.href
-      if (now !== prev) {
-        fire(prev, now, "interval")
-        prev = now
-      }
-    }, 1000)
-  }
+  const intervalId = setInterval(() => {
+    const now = location.href
+    if (now !== prev) {
+      fire(prev, now, "interval")
+      prev = now
+    }
+  }, 1000)
 
   /* ---------- Cleanup ---------- */
   return () => {
@@ -109,9 +105,6 @@ export function setupUrlChangeListener(signal?: AbortSignal): () => void {
     window.removeEventListener("hashchange", onHashChange)
     removeNavigateListener?.()
 
-    if (intervalId !== null) {
-      clearInterval(intervalId)
-      intervalId = null
-    }
+    clearInterval(intervalId)
   }
 }

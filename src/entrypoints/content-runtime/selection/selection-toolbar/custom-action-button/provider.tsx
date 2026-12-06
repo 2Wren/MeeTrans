@@ -1,28 +1,18 @@
 import type { ReactNode } from "react"
 import type { SelectionSession } from "../atoms"
-import type { ContextMenuSelection } from "../use-selection-open-request"
 import type { SelectionPopoverActions } from "@/components/ui/selection-popover"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { customActionRequestAtom } from "@/components/custom-action/atoms"
 import { CustomActionPanel } from "@/components/custom-action/custom-action-panel"
-import { isSaveToNotebaseDialogOpenAtom } from "@/components/custom-action/save-to-notebase-dialog-atom"
-import { SaveToNotebaseDialogHost } from "@/components/custom-action/save-to-notebase-dialog-host"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { SelectionPopover } from "@/components/ui/selection-popover"
 import { createSelectionToolbarPrecheckError } from "@/components/ui/selection-popover/inline-error"
-import { ReviewDueTab } from "@/components/ui/selection-popover/review-due-tab"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext, trackFeatureUsed } from "@/utils/analytics"
-import { classifyResolvedProvider, UNKNOWN_FEATURE_PROVIDER } from "@/utils/analytics-provider"
-import { configAtom, configFieldsAtomMap } from "@/utils/atoms/config"
+import { configAtom } from "@/utils/atoms/config"
 import { findSelectionToolbarAction } from "@/utils/custom-actions"
 import { onMessage } from "@/utils/message"
-import { getPageNoteOrigin } from "@/utils/note-origin"
-import { resolveProviderRefForCapability } from "@/utils/providers/provider-registry"
 import { ShadowWrapperContext } from "@/utils/react-shadow-host/create-shadow-host"
 import { getSelectionToolbarItems } from "@/utils/selection-toolbar-items"
-import { notifySelectionLookup } from "../../selection-lookups"
 import { normalizeSelectedText } from "../../utils"
 import {
   contextAtom,
@@ -33,16 +23,10 @@ import {
 import { useSelectionOpenRequestResolver } from "../use-selection-open-request"
 import { useSelectionShortcuts } from "../use-selection-shortcuts"
 
-type SelectionCustomActionSurface =
-  | typeof ANALYTICS_SURFACE.SELECTION_TOOLBAR
-  | typeof ANALYTICS_SURFACE.CONTEXT_MENU
-  | typeof ANALYTICS_SURFACE.SHORTCUT
-
 interface SelectionCustomActionPendingOpenRequest {
   actionId: string
   anchor?: { x: number; y: number }
   session: SelectionSession | null
-  surface: SelectionCustomActionSurface
 }
 
 interface SelectionCustomActionContextValue {
@@ -73,10 +57,8 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
   const context = useAtomValue(contextAtom)
   const config = useAtomValue(configAtom)
   const selectionToolbarConfig = config.selectionToolbar
-  const providersConfig = useAtomValue(configFieldsAtomMap.providersConfig)
   const [customActionRequest, setCustomActionRequest] = useAtom(customActionRequestAtom)
   const setIsSelectionToolbarOpen = useSetAtom(isSelectionToolbarOpenAtom)
-  const isSaveToNotebaseDialogOpen = useAtomValue(isSaveToNotebaseDialogOpenAtom)
   const shadowWrapper = use(ShadowWrapperContext)
   const pendingOpenRequestRef = useRef<SelectionCustomActionPendingOpenRequest | null>(null)
   const popoverActionsRef = useRef<SelectionPopoverActions | null>(null)
@@ -99,8 +81,6 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
       const cleanSelection = normalizeSelectedText(selectionText)
 
       if (mode === "open") sessionKeyRef.current += 1
-      // A pinned card run on a new selection looks that one up too.
-      if (pendingRequest) notifySelectionLookup(session)
 
       setCustomActionRequest((previous) =>
         pendingRequest
@@ -109,8 +89,6 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
               selectionText,
               cleanSelection,
               contextText: cleanSelection ? session?.contextSnapshot.text || cleanSelection : "",
-              surface: pendingRequest.surface,
-              noteOrigin: session?.noteOrigin ?? null,
               sessionKey: sessionKeyRef.current,
               // A reuse forces a rerun even when the retriggered request
               // resolves to an identical execution key.
@@ -162,7 +140,6 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
       openActionRequest({
         actionId,
         anchor: { x: rect.left, y: rect.top },
-        surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
         session:
           selectionSession ??
           (selection
@@ -174,7 +151,6 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
                   text: "",
                   paragraphs: [],
                 },
-                noteOrigin: getPageNoteOrigin(),
               }
             : null),
       })
@@ -183,40 +159,17 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
   )
 
   const openContextMenuCustomAction = useCallback(
-    (actionId: string, menu: ContextMenuSelection) => {
+    (actionId: string) => {
       const action = findSelectionToolbarAction(selectionToolbarConfig, actionId)
       if (!action || action.enabled === false) {
         const nextError = createSelectionToolbarPrecheckError("customAction", "actionUnavailable")
-        void trackFeatureUsed({
-          ...createFeatureUsageContext(
-            ANALYTICS_FEATURE.CUSTOM_AI_ACTION,
-            ANALYTICS_SURFACE.CONTEXT_MENU,
-          ),
-          action_id: actionId,
-          ...UNKNOWN_FEATURE_PROVIDER,
-          outcome: "failure",
-          failure_reason: "precheck",
-        })
         toastManager.add({ type: "error", title: nextError.description })
         return
       }
 
-      const request = resolveContextMenuOpenRequest(menu)
+      const request = resolveContextMenuOpenRequest()
       if (!request) {
         const nextError = createSelectionToolbarPrecheckError("customAction", "missingSelection")
-        void trackFeatureUsed({
-          ...createFeatureUsageContext(
-            ANALYTICS_FEATURE.CUSTOM_AI_ACTION,
-            ANALYTICS_SURFACE.CONTEXT_MENU,
-          ),
-          action_id: action.id,
-          action_name: action.name,
-          ...classifyResolvedProvider(
-            resolveProviderRefForCapability("customAction", providersConfig, action.providerId),
-          ),
-          outcome: "failure",
-          failure_reason: "precheck",
-        })
         toastManager.add({ type: "error", title: nextError.description })
         return
       }
@@ -225,10 +178,9 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
         actionId: action.id,
         anchor: request.anchor,
         session: request.session,
-        surface: ANALYTICS_SURFACE.CONTEXT_MENU,
       })
     },
-    [openActionRequest, providersConfig, resolveContextMenuOpenRequest, selectionToolbarConfig],
+    [openActionRequest, resolveContextMenuOpenRequest, selectionToolbarConfig],
   )
 
   // An action's key goes with its toolbar item: an action switched off has none, whatever it was
@@ -252,14 +204,13 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
       actionId,
       anchor: request.anchor,
       session: request.session,
-      surface: ANALYTICS_SURFACE.SHORTCUT,
     })
     return true
   })
 
   useEffect(() => {
     return onMessage("openSelectionCustomActionFromContextMenu", (message) => {
-      openContextMenuCustomAction(message.data.actionId, message.data)
+      openContextMenuCustomAction(message.data.actionId)
     })
   }, [openContextMenuCustomAction])
 
@@ -280,7 +231,6 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
         onAnchorChange={setAnchor}
         actionsRef={popoverActionsRef}
         onReuseRequest={handleReuseRequest}
-        disablePointerDismissal={isSaveToNotebaseDialogOpen}
       >
         <SelectionPopover.Content
           key={customActionRequest?.sessionKey ?? 0}
@@ -289,14 +239,12 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
           <CustomActionPanel.Root>
             <CustomActionPanel.Header />
             <CustomActionPanel.Body />
-            <ReviewDueTab source="extension_custom_ai_action" />
             <CustomActionPanel.Footer>
               <CustomActionPanel.ProviderSelect />
             </CustomActionPanel.Footer>
           </CustomActionPanel.Root>
         </SelectionPopover.Content>
       </SelectionPopover.Root>
-      <SaveToNotebaseDialogHost />
     </SelectionCustomActionContext>
   )
 }

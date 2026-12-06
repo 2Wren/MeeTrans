@@ -146,21 +146,6 @@ describe("browser action icon", () => {
     expect(setIconMock).not.toHaveBeenCalled()
   })
 
-  it("restores every tab's icon on startup", async () => {
-    vi.stubEnv("BROWSER", "chrome")
-    tabsQueryMock.mockResolvedValue([{ id: 42 }, { id: 7 }])
-    storageGetItemMock.mockImplementation(async (key: string) =>
-      key === getTranslationStateKey(42) ? { enabled: true, origin: "https://example.com" } : null,
-    )
-    const { initializeActionIcons } = await import("../browser-action-icon")
-
-    await initializeActionIcons()
-
-    expect(tabsQueryMock).toHaveBeenCalledExactlyOnceWith({})
-    expect(setIconMock).toHaveBeenCalledWith({ tabId: 42, path: ACTIVE_ACTION_ICON_PATHS })
-    expect(setIconMock).toHaveBeenCalledWith({ tabId: 7, path: DEFAULT_ACTION_ICON_PATHS })
-  })
-
   // Asking about every open tab would put Safari's website access dialog up on
   // startup.
   it("in Safari, restores icons on startup only for tabs on sites it may access", async () => {

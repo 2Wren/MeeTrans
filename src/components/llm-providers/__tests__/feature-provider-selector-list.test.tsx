@@ -48,7 +48,7 @@ function renderWithConfig(config: Config) {
 }
 
 describe("featureProviderSelectorList feature rows", () => {
-  it("renders one provider row per feature key, including note suggestion", () => {
+  it("renders one provider row per feature that is on, leaving out note suggestion", () => {
     renderWithConfig(cloneConfig(DEFAULT_CONFIG))
 
     // The test i18n facade resolves keys to themselves, so the row labels are
@@ -58,12 +58,15 @@ describe("featureProviderSelectorList feature rows", () => {
       "videoSubtitles",
       "selectionTranslation",
       "inputTranslation",
-      "noteSuggestion",
     ]) {
       expect(
         screen.getByText(`options.apiProviders.featureProviders.features.${featureKey}`),
       ).toBeInTheDocument()
     }
+    // Note suggestions save to the Notebase, which this build leaves out.
+    expect(
+      screen.queryByText("options.apiProviders.featureProviders.features.noteSuggestion"),
+    ).not.toBeInTheDocument()
   })
 })
 

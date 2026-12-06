@@ -12,7 +12,7 @@ export const BUILT_IN_SENTENCE_ANALYSIS_ACTION_ID = "default-sentence-analysis"
 export const BUILT_IN_IMPROVE_WRITING_ACTION_ID = "default-improve-writing"
 
 // The code-owned actions, by id → their key in `selectionToolbar.builtInActions`,
-// which persists only their enabled/provider/Notebase state. Listed in the
+// which persists only their enabled/provider/shortcut state. Listed in the
 // order they appear in, ahead of the user's own actions.
 export const BUILT_IN_ACTION_KEYS = {
   [BUILT_IN_DICTIONARY_ACTION_ID]: "dictionary",

@@ -9,9 +9,6 @@ import { switchedOffFeature } from "@/utils/features"
 import { getRouteFeature, ROUTE_DEFS } from "./app-sidebar/nav-items"
 import { buildSimpleModeRowLink } from "./pages/advanced/simple-mode/links"
 
-const UsagePage = lazy(() =>
-  import("./pages/usage").then((module) => ({ default: module.UsagePage })),
-)
 const PreferencePage = lazy(() =>
   import("./pages/preference").then((module) => ({ default: module.PreferencePage })),
 )
@@ -30,7 +27,6 @@ const TranslationPage = lazy(() =>
 const VideoSubtitlesPage = lazy(() =>
   import("./pages/video-subtitles").then((module) => ({ default: module.VideoSubtitlesPage })),
 )
-const PdfPage = lazy(() => import("./pages/pdf").then((module) => ({ default: module.PdfPage })))
 const FloatingButtonPage = lazy(() =>
   import("./pages/floating-button").then((module) => ({ default: module.FloatingButtonPage })),
 )
@@ -45,9 +41,6 @@ const InputTranslationPage = lazy(() =>
 )
 const TextToSpeechPage = lazy(() =>
   import("./pages/text-to-speech").then((module) => ({ default: module.TextToSpeechPage })),
-)
-const DifficultWordsPage = lazy(() =>
-  import("./pages/difficult-words").then((module) => ({ default: module.DifficultWordsPage })),
 )
 const GlossaryPage = lazy(() =>
   import("./pages/advanced/glossary").then((module) => ({ default: module.GlossaryPage })),
@@ -68,10 +61,6 @@ const SimpleModePage = lazy(() =>
 function AdvancedRedirect() {
   return <Navigate to="/advanced/glossary" replace />
 }
-const GiftPage = lazy(() => import("./pages/gift").then((module) => ({ default: module.GiftPage })))
-const HelpAndCommunityPage = lazy(() =>
-  import("./pages/help-and-community").then((module) => ({ default: module.HelpAndCommunityPage })),
-)
 const CustomCssPage = lazy(() =>
   import("./pages/translation/translation-style/custom-css").then((module) => ({
     default: module.CustomCssPage,
@@ -145,7 +134,6 @@ const SubtitlesQueuePage = lazy(() =>
 
 const ROUTE_COMPONENTS: Record<RoutePath, ComponentType> = {
   "/": PreferencePage,
-  "/usage": UsagePage,
   "/preference": PreferencePage,
   "/shortcuts": ShortcutsPage,
   "/api-providers": ApiProvidersPage,
@@ -156,12 +144,8 @@ const ROUTE_COMPONENTS: Record<RoutePath, ComponentType> = {
   "/selection-toolbar": SelectionToolbarPage,
   "/context-menu": ContextMenuPage,
   "/input-translation": InputTranslationPage,
-  "/pdf": PdfPage,
   "/tts": TextToSpeechPage,
-  "/difficult-words": DifficultWordsPage,
   "/advanced": AdvancedRedirect,
-  "/help-and-community": HelpAndCommunityPage,
-  "/gift": GiftPage,
   "/advanced/glossary": GlossaryPage,
   "/advanced/glossary/:glossaryId": GlossaryEditorPage,
   "/advanced/simple-mode": SimpleModePage,

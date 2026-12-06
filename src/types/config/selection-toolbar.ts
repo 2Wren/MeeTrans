@@ -36,8 +36,8 @@ export const selectionToolbarCustomActionOutputFieldSchema = z.object({
   type: selectionToolbarCustomActionOutputTypeSchema,
   description: z.string(),
   // Where the value comes from: the model, unless this is "selection", the
-  // text the reader selected, which then rides along with the answer (so
-  // "save to notebase" keeps it next to what the model wrote about it). A
+  // text the reader selected, which then rides along with the answer (so a
+  // card can show it next to what the model wrote about it). A
   // selection field is never asked of the model; it is always text. Added in
   // v111, which older builds refuse rather than drop it and turn the field
   // into one the model writes.
@@ -54,6 +54,8 @@ export const selectionToolbarCustomActionSampleDataSchema = z.object({
   values: z.record(z.string(), z.string().max(MAX_CUSTOM_ACTION_SAMPLE_TEXT_LENGTH)),
 })
 
+// Notebase connections belong to the removed cloud notes. The v141 migration
+// drops them; the shape stays so a config written before it still parses.
 export const selectionToolbarCustomActionNotebaseMappingSchema = z.object({
   id: z.string().nonempty(),
   localFieldId: z.string().nonempty(),

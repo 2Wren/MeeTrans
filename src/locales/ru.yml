@@ -1,15 +1,6 @@
 name: Read Frog
-extName: "Read Frog - ИИ-перевод и карточки"
-extDescription: "Двуязычный ИИ-перевод веб-страниц и субтитров YouTube, Netflix и X. Сохраняйте новые слова и повторяйте их на карточках."
-uninstallSurveyUrl: https://tally.so/r/nPK6Ob
-account:
-  login: Войти
-  webApp: Веб-приложение
-  logout: Выйти
-  logoutError: Не удалось выйти. Попробуйте ещё раз.
-  grantAccess: Предоставить доступ
-  grantAccessHint: Нужен доступ к readfrog.app
-  grantAccessError: Не удалось предоставить доступ. Попробуйте ещё раз.
+extName: "Read Frog for Safari"
+extDescription: "Двуязычный ИИ-перевод веб-страниц и субтитров YouTube, Netflix и X."
 dataTypes:
   string: Текст
   number: Число
@@ -18,12 +9,7 @@ contextMenu:
   translateSelection: Перевести "%s"
   readAloudSelection: Прочитать вслух "%s"
   showOriginal: Показать оригинал
-sidePanel:
-  firefoxUserActionHint: В Firefox откройте Read Frog из боковой панели браузера.
-  firefoxUserActionHelpText: Как открыть боковую панель Firefox
-  firefoxUserActionHelpUrl: https://support.mozilla.org/ru/kb/ispolzovanije-bokovoi-paneli-dostup-instrumenty-i-vertikalnyje-vkladki
 popup:
-  theme: Тема
   autoLang: Авто
   sourceLang: Исходный
   targetLang: Целевой
@@ -34,7 +20,6 @@ popup:
   translate: Перевести
   showOriginal: Показать оригинал
   enabledFloatingButton: Включить плавающую кнопку
-  enabledSelectionToolbar: Включить панель выделения
   alwaysTranslate: Всегда переводить этот сайт
   addToWhitelist: Включить расширение на этом сайте
   addToBlacklist: Отключить расширение на этом сайте
@@ -51,28 +36,8 @@ popup:
         action: Нажмите, чтобы переключиться на двуязычный
   hub:
     tooltip: Переводите текст несколькими моделями одновременно
-  blog:
-    notification: Что нового в Read Frog
   aiSmartContext: Умный контекст ИИ
   aiSmartContextDescription: Использует контекст веб-страницы для улучшения качества перевода. Требуется LLM-провайдер.
-  storeReview:
-    title: Нравится Read Frog?
-    description: Отзыв в магазине поможет другим читателям найти расширение.
-    action: Оставить отзыв
-    dismiss: Закрыть
-  more:
-    title: Ещё
-    help: Помощь
-    tutorial: Руководство
-    emailUs: Написать нам
-    featureRequest: Предложить функцию
-    bugReport: Сообщить об ошибке
-    diagnosePage: "Диагностика страницы"
-    community: Сообщество
-    joinDiscord: Присоединиться к Discord
-    joinWechat: Присоединиться к группе WeChat
-    starGithub: Поставить звезду на Github
-    rateUs: Оценить нас
 errorRecovery:
   title: Что-то пошло не так
   description: Активирован режим восстановления. Вы можете экспортировать текущие настройки как резервную копию, затем сбросить настройки и попробовать снова.
@@ -111,125 +76,15 @@ options:
     settings: Настройки
     features: Функции
     translation: Перевод
-    product: Продукт
-  pdf:
-    title: "PDF"
-    pageDescription: "Переводите PDF или читайте их с инструментами Read Frog на сайте Read Frog."
-    demoImageAlt: "Встроенный PDF-просмотрщик браузера с кнопкой «Открыть в Read Frog» справа вверху"
-    open: "Открыть"
-    translate:
-      title: "Перевести PDF"
-      description: "PDF переводится целиком, формулы, таблицы и изображения остаются на месте; читайте онлайн рядом с оригиналом."
-    read:
-      title: "Читать PDF"
-      description: "Откройте PDF с компьютера в PDF-читалке Read Frog: выделенный текст переводится. PDF остаётся в браузере и никуда не загружается."
-      viewerButton:
-        title: "Показывать «Открыть в Read Frog» во встроенном PDF-просмотрщике браузера"
-        description: "Расширение не работает во встроенном PDF-просмотрщике браузера. Эта кнопка открывает тот же PDF в PDF-читалке Read Frog."
   tools:
     translationHub: Центр переводов
-  helpAndCommunity:
-    title: Помощь и сообщество
-    pageDescription: Узнайте, как пользоваться Read Frog, обратитесь за помощью к команде или присоединяйтесь к сообществу.
-    help:
-      title: Помощь
-    tutorial:
-      title: Руководство
-      description: Прочитайте документацию и узнайте, как пользоваться Read Frog
-    email:
-      title: Написать нам
-      description: Свяжитесь с командой напрямую по адресу support@readfrog.app
-    featureRequest:
-      title: Предложить функцию
-      description: Предложите идею и голосуйте за то, что команда сделает дальше
-    roadmap:
-      title: Дорожная карта
-      description: Узнайте, над чем команда работает сейчас и что будет дальше
-    bugReport:
-      title: Сообщить об ошибке
-      description: Создайте обращение в поддержку и следите за ним до решения
-    troubleshooting:
-      title: "Устранение неполадок"
-    diagnostics:
-      title: "Экспорт диагностики"
-      description: "Сохраните недавние журналы и настройки (без ключей API), чтобы приложить их к сообщению об ошибке"
-      exportSuccess: "Диагностика сохранена"
-      exportFailed: "Не удалось экспортировать диагностику"
-    community:
-      title: Сообщество
-    discord:
-      title: Discord
-      description: Общайтесь с командой и другими пользователями в реальном времени
-    wechat:
-      title: Группа в WeChat
-      description: Отсканируйте QR-код, чтобы вступить в группу обсуждения в WeChat
-      qrCodeAlt: QR-код WeChat
-  usage:
-    title: Использование
-    pageDescription: Ваш тариф и остаток квоты ИИ.
-    notSignedIn: Вход не выполнен
-    guest: Гость
-    manageSubscription: Управлять подпиской
-    logInToView: Войдите, чтобы посмотреть
-    footer:
-      logIn: Войдите и получайте бесплатную квоту ИИ каждую неделю
-      upgrade: Перейдите на Pro, чтобы открыть ИИ-субтитры и получить больше квоты встроенного ИИ
-      upgradeAction: Перейти на Pro
-    signedInBrowsers:
-      title: Браузеры, где выполнен вход
-      description: "В аккаунт можно одновременно войти не более чем в $1 браузерах. При входе ещё в один выход выполняется в том браузере, где вход был выполнен раньше всех."
-      current: Текущий
-      lastActive: "Активность: $1"
-      today: "сегодня"
-      yesterday: "вчера"
-      daysAgo: "$1 дн. назад"
-      signedInOn: "Вход: $1"
-      signOut: Выйти
-      signOutLabel: "Выйти: $1"
-      signOutOthers: Выйти в других браузерах
-      unknownBrowser: Неизвестный браузер
-      loadError: Не удалось загрузить список браузеров.
   apiProviders:
     title: API-провайдеры
     pageDescription: Используйте встроенные модели Read Frog или подключите сторонние ИИ-сервисы и выберите провайдера для каждой функции.
     description: Используйте встроенные модели Read Frog или добавляйте сторонних провайдеров. Более 20 провайдеров предустановлено; также можно добавить пользовательские API, совместимые с Chat Completions, и API Open Responses.
     configTitle: Настройка провайдеров
     addProvider: Добавить провайдера
-    builtInProvider: Встроенные модели
     thirdPartyProviders: Сторонние провайдеры
-    builtInModel:
-      reasoningDescription: "Сколько модель $1 размышляет перед ответом. Более высокие уровни лучше справляются со сложным текстом, но отвечают медленнее и расходуют больше квоты."
-      reasoningDefault: "По умолчанию"
-      reasoningLevels:
-        none: "Выкл."
-        minimal: "Минимальный"
-        low: "Низкий"
-        medium: "Средний"
-        high: "Высокий"
-        xhigh: "Очень высокий"
-      unavailableTitle:
-        temporary: "Модель $1 временно недоступна"
-        removed: "Модель $1 больше не предоставляется"
-      unavailableDescription: "Пока модель не может работать, функции, которые её используют, выдают ошибку. Чтобы продолжить, переключите их на $1."
-      unavailableDescriptionNoAlternatives: "Пока модель не может работать, функции, которые её используют, выдают ошибку. Чтобы продолжить, переключите их на другого провайдера."
-    builtInAiUsage:
-      title: Квота встроенного ИИ
-      remaining: "Осталось $1%"
-      supportedFeatures: "Поддерживает функций: $1"
-      resetsAt: "Сброс: $1"
-      daily: Дневная квота
-      weekly: Недельная квота
-      oneTime: Бонусная квота
-      expiresAt: "Истекает: $1"
-      features:
-        pageTranslation: Перевод страницы
-        customAction: Пользовательские AI-действия
-        noteSuggestion: Подсказки для заметок
-        selectionTranslation: Перевод выделения
-        videoSubtitles: Субтитры видео
-        inputTranslation: Перевод ввода
-        languageDetection: Определение языка
-        pdfTranslation: Перевод PDF
     sponsorCta: Получить быстрый и выгодный ИИ
     sponsorCtaJalapenoCloud: "Чёрная пятница, DS4.1 Flash −50%"
     sponsorCtaIfapi: "+10% к балансу с кодом READFROG"
@@ -256,7 +111,6 @@ options:
       fields:
         name: Название
         description: Описание
-        apiKey: API-ключ
         baseURL: Base URL
         url: URL
         optional: Необязательно
@@ -270,12 +124,8 @@ options:
       atLeastOneLLMProvider: Требуется как минимум один LLM-провайдер перевода.
       featureWouldLoseProvider: "Невозможно удалить: у функции «$1» не останется ни одного работающего провайдера."
       duplicateProviderName: 'Дублирующееся имя провайдера "$1"'
-      defaultProvider:
-        translate: Установить как провайдер перевода по умолчанию
       models:
         translate:
-          title: Модель перевода
-          customTitle: Пользовательская модель перевода
           placeholder: Выберите модель
         fetchModels: Получить доступные модели
         fetchError: Не удалось получить модели
@@ -315,9 +165,6 @@ options:
       name:
         customChatComplete: Пользовательский Chat Complete
         customResponses: Пользовательский Responses
-      attribution:
-        builtInAi: Стандартная модель, размещённая Read Frog. Доступна бесплатно после входа в рамках недельной квоты.
-        builtInAiAdvance: Продвинутая модель, размещённая Read Frog, — только для подписчиков Ultra. Расходует квоту быстрее, чем стандартные модели.
       description:
         openai: Официальный API OpenAI для моделей GPT
         azure: Модели OpenAI в Azure через ваши развертывания
@@ -439,83 +286,6 @@ options:
         urlPattern: Шаблон URL
     config:
       title: Конфигурация
-      googleDrive:
-        title: Облачная синхронизация Google Drive
-        description: Загружает, когда удалённая версия новее, выгружает, когда локальная версия новее. Глоссарии передаются отдельным файлом и сливаются по терминам, а не заменяются целиком.
-        sync: Синхронизировать с Google Drive
-        syncing: Синхронизация...
-        syncSuccess:
-          uploaded: Локальная конфигурация загружена в облако
-          downloaded: Удалённая конфигурация применена
-          sameChanges: Одинаковые изменения настроек с обеих сторон, синхронизировано
-          noChange: Настройки уже синхронизированы
-          unresolved: Конфликты настроек разрешены и синхронизированы
-        syncError: Не удалось синхронизировать настройки, попробуйте снова
-        accountChangedError: Пока диалог был открыт, сменился вошедший аккаунт Google. Ничего не загружено — синхронизируйте ещё раз.
-        metadataCorrupted: Метаданные синхронизации повреждены, применена удалённая конфигурация
-        lastSyncTime: Последняя синхронизация
-        logout: Выйти
-        logoutSuccess: Выполнен выход из аккаунта Google
-        unsupported: Синхронизация с Google Drive пока недоступна в этом браузере
-        unresolved:
-          title: Разрешение синхронизации конфигурации
-          description: Локальная и удалённая конфигурации отличаются. Пожалуйста, выберите, какую версию сохранить для каждого поля.
-          resolved: Разрешено
-          unresolved: Не разрешено
-          localValue: Локальное значение
-          remoteValue: Удалённое значение
-          useLocal: Использовать локальное
-          useRemote: Использовать удалённое
-          useAllLocal: Использовать всё локальное
-          useAllRemote: Использовать всё удалённое
-          reset: Сбросить выбор
-          progress: Разрешено $1/$2 изменений
-          confirm: Подтвердить синхронизацию
-          cancel: Отмена
-          hasUnresolvedInChildren: ⚠ Содержит неразрешённые изменения
-          item: элемент
-          items: элементов
-          unresolvedPrompt: "[Не разрешено - Выберите]"
-          localLatest: Локальная последняя
-          remoteLatest: Удалённая последняя
-          bothChanged: Оба изменены
-          localChanged: Локальное изменено
-          remoteChanged: Удалённое изменено
-          configValid: Конфигурация действительна
-          configInvalid: Конфигурация недействительна
-          resolveToContinue: Разрешите конфликты для продолжения
-          validationAlert:
-            title: Объединённая конфигурация содержит ошибки валидации
-            description: "Настройте различия ниже для исправления:"
-          moreErrors: ...и ещё $1 ошибок
-        glossary:
-          thisDevice: Это устройство
-          cloud: Облако
-          deleted: Удалено
-          disabled: выключено
-          upToDate: Глоссарии уже синхронизированы
-          uploaded: Глоссарии загружены в облако
-          merged: "Глоссарии синхронизированы: добавлено $1, обновлено $2, удалено $3"
-          undo: Отменить
-          undone: Глоссарии восстановлены в состояние до синхронизации
-          undoUnavailable: Отмена больше недоступна — глоссарии успели измениться.
-          retry: Глоссарий изменился во время синхронизации. Запустите её ещё раз.
-          accountChangedRetry: Пока диалог был открыт, сменился вошедший аккаунт Google. Ничего не загружено — синхронизируйте ещё раз.
-          busy: Другая вкладка сейчас синхронизирует ваши глоссарии.
-          malformed: Файл глоссариев в Drive не удалось прочитать, поэтому ничего не изменено.
-          versionTooNew: Этот файл глоссариев записан более новой версией Read Frog. Сначала обновите расширение.
-          duplicateFiles: В вашем Drive больше одного файла глоссариев. Ничего не изменено — удалите лишний.
-          capExceeded: "Слияние превысило бы лимит глоссария на $1. Ничего не изменено."
-          failed: Не удалось синхронизировать глоссарии
-          review:
-            title: Проверьте эту синхронизацию глоссариев
-            description: Выберите, что оставить там, где две копии расходятся.
-            firstSync: "Первая синхронизация на этом устройстве: $1 из облака, $2 наверх."
-            accountChanged: "Вы вошли как $1 — не та учётная запись, с которой это устройство синхронизировалось в прошлый раз. Его $2 строк глоссария будут выгружены в эту учётную запись. Чтобы оставить только глоссарии этой записи, отмените, удалите здешние и синхронизируйте снова."
-            destructive: "Эта синхронизация удалит $1 из $2 строк глоссария на этом устройстве."
-            moreConflicts: "Ещё $1 различий не показаны. Для каждого сохраняется выбор слияния."
-            confirm: Синхронизировать
-            cancel: Отмена
       manualSync:
         title: Ручная синхронизация конфигурации
         description: Импорт и экспорт настроек вручную — вместе с глоссариями
@@ -582,10 +352,6 @@ options:
       beta:
         title: Бета-функции
         description: Включить экспериментальные функции, которые могут быть нестабильны
-      analytics:
-        title: Помочь улучшить пользовательский опыт
-        tooltip: Когда параметр включен, Read Frog отправляет анонимные сигналы об использовании продукта, чтобы мы могли находить ошибки, проверять надежность функций, улучшать производительность и UX-детали, а также понимать, что развивать дальше в первую очередь.
-        description: Улучшайте Read Frog, помогая находить ошибки, дорабатывать интерфейс и не только
   shortcuts:
     title: Горячие клавиши
     pageDescription: Задайте клавиши, которые запускают перевод, озвучивание и AI-действия во время чтения.
@@ -596,9 +362,6 @@ options:
     translationMode:
       title: Режим перевода
       description: Переключение между двуязычным режимом и только переводом.
-    difficultWords:
-      title: Найти сложные слова
-      description: Выделяет на странице слова, которые вы, вероятно, не знаете. Нажмите ещё раз, чтобы убрать их.
     selectionTranslation:
       title: Перевод выделения
       description: Перевести выделенный текст.
@@ -678,11 +441,6 @@ options:
         description: Настройте веб-сайты, где плавающая кнопка должна быть отключена
         enterUrlPattern: Введите URL-шаблон
         urlPattern: URL-шаблон
-    clickAction:
-      title: Действие по клику
-      description: Выберите действие при нажатии на плавающую кнопку
-      panel: Открыть боковую панель
-      translate: Переключить перевод страницы
     closeMenu:
       title: Скрыть плавающую кнопку
     pageTranslationOff: "Перевод страниц отключён в простом режиме"
@@ -710,12 +468,6 @@ options:
         description: Показывать кнопку перевода на панели
       speak:
         description: Показывать кнопку озвучивания, которая читает выделенный текст вслух
-      noteSuggestion:
-        description: После перевода выделенного текста с помощью ИИ-провайдера предлагать слова для сохранения в Notebase
-        action: Действие
-        actionDescription: Действие, которое формирует предложение
-        provider: Провайдер
-        providerDescription: ИИ-провайдер, который формирует предложение
     display:
       title: Отображение
       visible:
@@ -749,20 +501,11 @@ options:
       pageDescription: Создавайте свои промпты и запускайте их для выделенного текста с панели выделения. Данные, оформление и взаимодействие с результатом каждого действия полностью настраиваются.
       description: Добавляйте собственные структурированные AI-действия для выделенного текста
       configTitle: Настройка действий
-      introVideo:
-        trigger: "Смотреть видео"
-        title: "Пользовательские AI-действия за 30 секунд"
       builtIn: Встроенное
       add: Добавить AI-действие
       edit: Редактировать AI-действие
       empty: Пока нет пользовательских AI-действий
       noEnabledLlmProvider: Включите хотя бы одного LLM-провайдера перед созданием пользовательских AI-действий
-      tabs:
-        config: Настройка
-        notebase: Notebase
-        hasErrors: Есть ошибки
-        connected: Подключено
-        needsAttention: Требует внимания
       form:
         name: Название
         customize: Настроить
@@ -881,51 +624,6 @@ options:
             tooLong: Макет длиннее $1 символов и не может быть сохранён.
             fieldNotShown: «$1» не показывается в этом макете.
             reservedFieldName: Имя поля «$1» зарезервировано в макетах. Переименуйте поле.
-        notebase:
-          title: Подключение Notebase
-          description: Сохранить структурированные результаты этого действия в удалённую Notebase.
-          loginRequiredTitle: Войдите, чтобы настроить Notebase
-          loginRequiredDescription: Войдите на readfrog.app, прежде чем выбирать notebase или редактировать сопоставления.
-          loginRequiredConnectedDescription: Это подключение создано аккаунтом ниже. Если войти в тот же аккаунт, сопоставления полей будут восстановлены. Если войти в другой аккаунт, прежние сопоставления будут очищены при создании или подключении Notebase.
-          loginAction: Войти
-          connectedAccountLabel: Подключённый аккаунт
-          currentAccountLabel: Текущий аккаунт
-          unknownConnectedAccount: Неизвестный аккаунт
-          tableLabel: Notebase
-          tablePlaceholder: Выберите notebase
-          tableClearOption: Не подключать notebase
-          clearConnectionAction: Очистить подключение
-          refreshAction: Обновить
-          emptyTitle: Notebase пока нет
-          emptyDescription: Создайте notebase на readfrog.app, затем вернитесь сюда и сопоставьте поля.
-          openNotebaseAction: Открыть Notebase
-          accessDeniedTitle: Нет доступа к Notebase
-          accessDeniedDescription: У этого аккаунта нет разрешения на загрузку данных Notebase.
-          listErrorTitle: Не удалось загрузить список Notebase
-          listErrorDescription: Попробуйте обновить список Notebase чуть позже.
-          accountMismatchTitle: Подключение Notebase принадлежит другому аккаунту
-          accountMismatchDescription: Это подключение связано с аккаунтом ниже. Очистите его или выберите Notebase, доступную текущему аккаунту.
-          tableUnavailableTitle: Выбранная notebase больше недоступна
-          tableUnavailableDescription: Эта Notebase больше не существует или не открывается. Очистите подключение или выберите другую Notebase.
-          tableUnavailableOption: недоступно
-          schemaErrorTitle: Не удалось загрузить схему notebase
-          schemaErrorDescription: Попробуйте обновить схему ещё раз чуть позже.
-          schemaLoading: Загрузка схемы notebase...
-          mappingsLabel: Сопоставления полей
-          localFieldLabel: Поле действия
-          remoteFieldLabel: Поле Notebase
-          columnUnavailableOption: удалено
-          invalidMappingsTitle: Некоторые сопоставления требуют внимания
-          invalidMappingsDescription: Некорректные сопоставления сохранены. Исправьте их перед сохранением в Notebase.
-          noFieldSavedTitle: "В этот Notebase не сохраняется ни одно поле"
-          noFieldSavedDescription: "Чтобы сохранять заметки, выберите поле Notebase хотя бы для одного поля."
-          mappingSummary: "Сохраняются: $1 · Пропущены: $2 · Не решено: $3"
-          skipFieldOption: "Не сохранять"
-          undecidedFieldPlaceholder: "Выберите поле Notebase или не сохраняйте"
-          mappingMissingLocal: Сопоставленное поле действия больше не существует.
-          mappingMissingRemote: Сопоставленное поле notebase больше не существует.
-          mappingMissingSchema: Обновите схему notebase, чтобы проверить это сопоставление.
-          mappingIncompatible: Типы полей больше не совпадают.
         tokens:
           selection: Содержимое выделенного текста
           paragraphs: Текст абзацев, пересекающихся с выделением, объединённый пустыми строками; при отправке в пользовательские AI-действия обрезается до первых 2000 символов
@@ -1137,7 +835,6 @@ options:
         duplicateFieldKey: Имена полей должны быть уникальными
   advanced:
     title: Дополнительно
-    pageDescription: Мощные настройки, которые нужны не каждый день.
     glossary:
       title: Глоссарий
       pageDescription: Задайте важным для вас словам постоянный перевод и выберите, где применяется каждый список.
@@ -1244,24 +941,6 @@ options:
           confirm: Подтвердить
           cancel: Отмена
           description: "Все термины будут удалены безвозвратно. Всего: $1. Это действие нельзя отменить."
-  difficultWords:
-    title: Сложные слова
-    pageDescription: Выделяет на странице слова, которые вы, вероятно, не знаете. Нажмите на слово, чтобы посмотреть его значение, и отмечайте знакомые, чтобы они больше не выделялись.
-    enable:
-      title: Включить сложные слова
-      description: Показывает кнопку поиска во всплывающем окне и на плавающей кнопке и включает горячую клавишу
-    usage:
-      title: Использование
-    lookupAction:
-      title: По нажатию на слово запускается
-      description: AI-действие, которое открывается по нажатию на выделенное слово. Встроенный Словарь, если не выбрать другое.
-    levels:
-      title: Ваш уровень чтения
-      description: У каждого языка свой. О нём спрашивают, когда вы впервые ищете слова на странице на этом языке, а затем он подстраивается, когда вы отмечаете знакомые слова.
-      empty: Пока нет. Когда вы впервые будете искать слова на странице на каком-либо языке, вас спросят о вашем уровне в нём.
-      known: Вы, вероятно, знаете $1 самых частых слов
-      loginRequired: Войдите, чтобы видеть и менять уровень для каждого языка
-      loadError: Не удалось загрузить уровни чтения. Попробуйте позже.
   contextMenu:
     title: Контекстное меню
     pageDescription: Управляйте пунктами Read Frog в контекстном меню браузера.
@@ -1483,8 +1162,6 @@ options:
       title: Голос
       selectPlaceholder: Выберите голос
       noVoicesFound: Голоса не найдены
-      readFrog:
-        title: Использовать голос Read Frog
       language:
         title: Голос для языка
         description: Выберите язык, а затем голос, которым он будет читаться. Сброс вернёт голос, который Read Frog подбирает для этого языка.
@@ -1526,18 +1203,6 @@ options:
       pauseOnHover:
         title: Пауза при наведении
         description: Ставит видео на паузу, пока указатель задерживается на субтитрах, и продолжает воспроизведение, когда он уходит. Нажатие на слово для поиска всегда ставит паузу.
-    aiQuota:
-      title: Лимит ИИ-субтитров
-      description: ИИ распознаёт речь и создаёт точные субтитры для любого видео
-      upgradeRequired: Для ИИ-субтитров нужна подписка Pro или Ultra
-      pools:
-        subscription: Месячная квота
-        launchBonus: Подарок к запуску
-      resetsOn: Сброс $1
-      expiresOn: Истекает $1
-      loadError: Не удалось загрузить лимит. Повторите попытку позже.
-      remainingOf: Осталось $1 / $2 мин
-      used: Использовано $1 мин
     style:
       title: Стиль субтитров
       description: Режим отображения, положение, шрифты, цвета и фон — всё настраивается по живому предпросмотру
@@ -1638,11 +1303,6 @@ options:
     title: "Простой режим"
     pageDescription: "Выключенная функция ведёт себя так, будто её нет: она не появляется на веб-страницах, и её сочетания клавиш не работают. Настройки сохраняются, так что после включения всё будет как прежде."
     drawerDescription: "Выключенные функции нигде не показываются. Их настройки сохраняются"
-    tips:
-      title: "Подсказки"
-      siteIntros:
-        title: "Подсказки о функциях на сайтах"
-        description: "В ChatGPT, Claude и на сайтах статей, электронных книг и словарей карточка расскажет, что там умеет Read Frog. Не чаще раза в неделю."
     features:
       title: "Функции"
       customActions:
@@ -1687,72 +1347,13 @@ options:
       glossary:
         title: "Глоссарий"
         description: "Переводит важные для вас слова так, как вы задали"
-  gift:
-    title: "Подарить Pro"
-    pageDescription: "Подарите друзьям месяц Pro на пробу. Когда друг оплатит после пробного периода, вы получите 10 млн токенов."
-    createInvite: "Создать ссылку-приглашение"
-    createInviteError: "Не удалось создать ссылку-приглашение"
-    loadError: "Не удалось загрузить подарки. Попробуйте позже."
-    slotsLeft: "Осталось $1 из $2"
-    slotsUsedUp: "Все $1 в этом году подарены"
-    nextSlots: "Места на следующий год откроются $1"
-    dialog:
-      title: "Подарите друзьям месяц Pro"
-      description: "Вы на годовой подписке и в этом году можете подарить $1 друзьям."
-      friendLabel: "Друг"
-      friendValue: "Месяц Pro бесплатно"
-      friendNote: "Привязывает карту при получении"
-      youLabel: "Вы"
-      youValue: "10 млн токенов"
-      youNote: "Когда друг оплатит после пробного периода"
-      later: "Не сейчас"
-      go: "Подарить"
-    album:
-      title: "Альбом марок Read Frog"
-      count: "Марок: $1"
-      stampValue: "1 месяц"
-      slot:
-        next: "Подарить другу"
-        empty: "Пусто"
-        pending: "Ждёт"
-        trialing: "Пробный период"
-        paid: "+10 млн"
-        canceled: "Отменено"
-    sent:
-      title: "Отправлено"
-      pendingTitle: "Ждём, пока друг получит"
-      pendingExpires: "Действует до $1"
-      trialing: "Пробный период · до $1"
-      trialingNoDate: "Пробный период"
-      paid: "Оплачено · вы получили 10 млн токенов"
-      canceled: "Отменено в пробный период · место не возвращается"
-      friendDeleted: "Удалённый аккаунт"
-      copy: "Копировать ссылку"
-      copied: "Скопировано"
-    how:
-      title: "Как друг получает подарок"
-      step1: "Открыть вашу ссылку и войти в Read Frog"
-      step2: "Привязать карту и начать бесплатный месяц Pro"
-      step3: "Отмена до конца — без оплаты; после оплаты вы получите 10 млн токенов"
-      eligibility: "Только для аккаунтов, у которых не было Pro или Ultra"
-  whatsNew:
-    title: Что нового
-    postType:
-      promotion: Акция
-      update: Обновление
-  rateUs:
-    title: Оцените нас
   configMigration:
     versionTooNew: Версия импортированной конфигурации новее, пожалуйста, обновите Read Frog до последней версии
     validationError: Ошибка валидации конфигурации
 side:
   sourceLang: Исходный язык
   targetLang: Целевой язык
-  fileExport: Экспорт файла
 translateService:
-  title: Сервис перевода
-  description: Только для перевода веб-страницы
-  builtInModels: Встроенные модели
   llmModels: Сторонние модели
   normalTranslator: Обычный переводчик
   selectServices: Выберите сервисы
@@ -1761,11 +1362,6 @@ translateService:
 translatePrompt:
   title: Стиль ИИ-перевода
   description: Выберите промпт для использования во время перевода. Добавляйте или изменяйте пользовательские промпты на странице настроек.
-languageLevel: Ваш уровень исходного языка
-languageLevels:
-  beginner: Начинающий
-  intermediate: Средний
-  advanced: Продвинутый
 noAPIKeyConfig:
   warning: Сначала укажите API-ключ для этого провайдера на странице настроек
   warningWithLink:
@@ -1778,9 +1374,7 @@ languageDetection:
   llmFailed: Определение языка через LLM не удалось, выполнен откат к базовому определению
 translation:
   sameLanguage: Исходный и целевой языки должны различаться
-  autoModeSameLanguage: Обнаруженный язык '$1' совпадает с целевым языком
   extensionContextInvalidated: Расширение обновлено. Обновите эту страницу и повторите попытку.
-  inputTranslationFailed: "Ошибка перевода ввода"
 pageDiagnosis:
   title: "Диагностика страницы"
   summary: "Переведено: $1, не переведено: $2"
@@ -1789,7 +1383,6 @@ pageDiagnosis:
   framesNotIncluded: "Текст во встроенных фреймах здесь не учитывается."
   hint: "Нажмите на причину, чтобы выделить её абзацы на странице."
   close: "Закрыть"
-  unavailable: "Read Frog не может работать на этой странице"
   reasons:
     noProse: "Нет слов для перевода"
     tooShort: "Слишком коротко для перевода"
@@ -1816,47 +1409,10 @@ speak:
   languageDetectionFallback: Используется локальное определение языка
   languageDetectionSettingsHint: В настройках выберите доступную LLM или локальное определение.
   fetchingAudio: Генерация аудио...
-  playingAudio: Воспроизведение аудио...
   failedToGenerateSpeech: Не удалось сгенерировать речь
   failedToPlaySound: Не удалось воспроизвести звук
   playbackBlocked: Safari воспроизводит звук только сразу после щелчка на странице. Попробуйте ещё раз.
-  useReadFrogVoice: Перейти на голос Read Frog
-  readFrogVoiceDailyLimit: Дневной лимит голоса Read Frog исчерпан. Попробуйте позже или отключите его в настройках «Синтез речи».
-  readFrogVoiceUnavailable: Голос Read Frog сейчас недоступен. Попробуйте ещё раз или отключите его в настройках «Синтез речи».
   noTextSelected: Текст не выделен
-  openaiNotConfigured: Провайдер OpenAI не настроен или не включён
-  openaiApiKeyNotConfigured: API-ключ OpenAI не настроен
-pdfViewerButton:
-  open: "Открыть в Read Frog"
-  opening: "Открываем…"
-  hide: "Скрыть на этой странице"
-  openReader: "Открыть PDF-читалку"
-  readerHint: "В PDF-читалке Read Frog выделите текст, чтобы перевести его, найти в «Словаре», запустить «Разбор предложения» или озвучить."
-  failed: "Здесь этот PDF прочитать не удалось. Скачайте его и откройте в PDF-читалке."
-  tooLarge: "Этот PDF больше 100 МБ. Скачайте его и откройте в PDF-читалке."
-siteIntro:
-  close: "Закрыть"
-  neverShow: "Скрыть"
-  mcpChatgpt:
-    title: "Пусть ChatGPT работает с вашими словами"
-    description: "После подключения ChatGPT сможет проверять вас и превращать слова в карточки."
-    action: "Подключить"
-  mcpClaude:
-    title: "Пусть Claude работает с вашими словами"
-    description: "После подключения Claude сможет проверять вас и превращать слова в карточки."
-    action: "Подключить"
-  paper:
-    title: "Переведите статью целиком"
-    description: "Формулы, таблицы и рисунки остаются на месте, рядом с оригиналом."
-    action: "Перевести PDF"
-  ebook:
-    title: "Читайте эту книгу на двух языках"
-    description: "Откройте EPUB в Read Frog: каждый абзац рядом с переводом."
-    action: "Открыть читалку"
-  dictionary:
-    title: "Сохраняйте слова, которые ищете"
-    description: "Ищите слова прямо на странице, сохраняйте их вместе с предложением и повторяйте, пока не забыли."
-    action: "О Notebase"
 hideMenu:
   untilReload: До перезагрузки страницы
   onSite: На $1
@@ -1869,42 +1425,6 @@ action:
   viewContextDetails: Контекст
   customizeCustomAction: Настроить действие $1
   customActionLayoutFallback: Этот результат нельзя показать в его макете, поэтому показан упрощённый вид.
-  saveToNotebase: Сохранить в Notebase
-  saveToNotebaseSaving: Сохранение...
-  saveToNotebaseSuccess: Сохранено в Notebase
-  saveToNotebaseFailed: Не удалось сохранить в Notebase
-  saveToNotebaseLoginRequired: Войдите на readfrog.app, чтобы сохранить в Notebase
-  saveToNotebaseAccessDenied: Этот аккаунт не может открыть выбранную Notebase
-  saveToNotebaseLimitExceeded: Для сохранения большего числа заметок Notebase требуется апгрейд
-  saveToNotebaseTableUnavailable: Выбранная Notebase больше недоступна
-  saveToNotebaseConnectionInvalid: Это подключение Notebase устарело. Обновите его в Custom AI Actions и исправьте сопоставления.
-  saveToNotebaseInvalidContent: "В ответе ИИ есть значение в неверном формате, поэтому он не сохранён. Запустите действие ещё раз и сохраните."
-  saveToNotebaseNoFieldSaved: "Не сохранено: это действие не сохраняет в Notebase ни одного поля. Выберите хотя бы одно в настройках."
-  saveToNotebaseUndecidedTitle: "Сохранено. Вы ещё не решили, сохранять ли эти поля"
-  saveToNotebaseSkipUndecided: "Не сохранять их"
-  saveToNotebaseNoMappings: Добавьте хотя бы одно корректное сопоставление перед сохранением
-  saveToNotebaseCreateTitle: Создать Notebase?
-  saveToNotebaseCreateDescription: Создать Notebase с колонками из этого Custom Action и сохранить текущий результат как первую заметку.
-  saveToNotebaseCreateAndSave: Создать и сохранить
-  saveToNotebaseCreateAndSaveShort: Создать и сохранить
-  saveToNotebaseLoginAndCreate: Войти и создать автоматически
-  saveToNotebaseLoginAndSave: Войти и сохранить
-  saveToNotebaseConnectExisting: Подключить существующую Notebase
-  saveToNotebaseGoConfigure: Настроить
-  saveToNotebaseLoginConnectedTitle: Войти и сохранить?
-  saveToNotebaseLoginConnectedDescription: Этот Custom Action подключён к аккаунту ниже. После входа Read Frog сохранит в существующую Notebase, если это возможно, или создаст новую Notebase для текущего аккаунта.
-  saveToNotebaseConnectionUnavailableTitle: Подключение Notebase недоступно
-  saveToNotebaseMissingNotebaseDescription: Старая Notebase больше не существует или недоступна этому аккаунту. Создайте новую Notebase и сохраните результат либо подключите существующую Notebase в Custom AI Actions.
-  saveToNotebaseAccountUnavailableDescription: Текущий аккаунт не совпадает с подключённым аккаунтом ниже. Создание и сохранение заменит прежнее подключение и сопоставления полей. Также можно подключить существующую Notebase в Custom AI Actions.
-  saveToNotebasePendingLogin: Войдите, чтобы завершить сохранение
-  saveToNotebasePendingLoginDescription: После входа Read Frog автоматически создаст Notebase и сохранит этот результат.
-  saveToNotebasePendingConnectedLoginDescription: После входа Read Frog сохранит в подключённую Notebase, если это возможно. Если аккаунт не может её использовать, будет создана новая Notebase.
-  upgrade: Повысить тариф
-  updatePayment: Обновить оплату
-  openCustomActions: Открыть Custom AI Actions
-  openNotebase: Открыть Notebase
-  reviewDueOne: "Карточек к повторению: $1"
-  reviewDueOther: "Карточек к повторению: $1"
   contextDetailsTitleLabel: Заголовок
   contextDetailsParagraphsLabel: Абзацы
   translation: Перевод
@@ -1915,13 +1435,6 @@ action:
   unpinFromToolbar: Открепить от панели
   dragToReorder: Перетащите, чтобы изменить порядок
   addCustomAction: Добавить своё AI-действие
-noteSuggestion:
-  title: Стоит сохранить
-  description: Выберите слова для сохранения в Notebase и повторяйте их в любое время.
-  save: Сохранить
-  saved: Сохранено
-  staleSuggestion: Это предложение устарело
-  toggleLabel: Показывать подсказки для заметок
 thinking:
   label: Размышление
   complete: Размышление завершено
@@ -1937,7 +1450,6 @@ subtitles:
       label: Обучение
     summary:
       tab: Сводка ИИ
-      generating: Создаём сводку…
       failedTitle: Не удалось создать
       retry: Повторить
       needsModel: Выберите LLM-модель для субтитров, чтобы получить сводку этого видео.
@@ -1948,10 +1460,6 @@ subtitles:
       retry: Повторить
       emptyTitle: Нет субтитров для показа
       backToCurrent: К текущему
-  loadingAiSubtitles: Загрузка ИИ-субтитров… (ожидается 3 мин)
-  aiSubtitlesHint: Точные субтитры создаются с помощью передового ИИ-распознавания речи и доступны даже без официальных субтитров.
-  requestAiSubtitles: Запросить ИИ-субтитры
-  usingAiSubtitles: Используются ИИ-субтитры
   settings: Настройки субтитров
   autoStartOnPlatform: "Автозапуск на $1"
   toggle:
@@ -1975,9 +1483,7 @@ subtitles:
     http500: 500 Произошла ошибка сервера YouTube
     httpUnknown: Ошибка HTTP $1
     invalidResponse: Неверный формат ответа субтитров YouTube
-    networkError: Произошла сетевая ошибка при получении субтитров
     fetchSubTimeout: Истекло время ожидания при получении субтитров
-    buttonNotFound: Кнопка субтитров не найдена
     noSubtitlesFound: Для этого видео нет субтитров
     trackFileNotLoaded: Не удалось загрузить субтитры, попробуйте обновить страницу
     videoNotFound: Видео элемент не найден
@@ -1985,60 +1491,12 @@ subtitles:
     aiRateLimited: Слишком много запросов, пожалуйста, повторите позже
     aiAuthFailed: Ошибка аутентификации API, проверьте ваш API ключ
     aiServiceUnavailable: Служба перевода временно недоступна
-    aiQuotaExceeded: Месячный лимит ИИ-субтитров исчерпан
-    aiQuotaExceededWithReset: Месячный лимит ИИ-субтитров исчерпан · сброс $1
-    aiLoginRequired: Войдите, чтобы посмотреть лимит ИИ-субтитров
-    aiSubscriptionRequired: Для ИИ-субтитров нужна подписка Pro или Ultra
-    aiPaymentRequired: Обновите способ оплаты, чтобы продолжить создание ИИ-субтитров
-    aiVideoTooLong: Это видео слишком длинное для ИИ-субтитров
-    aiVideoMismatch: Это видео не совпадает с публикацией. Откройте страницу публикации и попробуйте снова
-    aiLiveReplayUnsupported: ИИ-субтитры пока недоступны для прямых трансляций и их записей
     aiLiveStreamUnsupported: ИИ-субтитры недоступны, пока идёт прямая трансляция. Запросите их, когда появится запись
-    aiStillProcessing: Транскрипция ещё идёт — нажмите ещё раз через несколько минут
     aiRequestFailed: Не удалось запросить ИИ-субтитры, повторите попытку позже
     aiNoResponse: Служба AI не ответила, отображается оригинальный текст
     translatedExportFailed: Не удалось создать переведённые субтитры
     translatedExportIncomplete: Не удалось перевести все строки субтитров
     translatedExportSameLanguage: Исходный и целевой языки совпадают
-hostedAi:
-  planBadge:
-    pro: Требуется план Pro или Ultra · Нажмите на значок, чтобы получить его
-    ultra: Требуется план Ultra · Нажмите на значок, чтобы получить его
-  availability:
-    authenticationRequired: Войдите, чтобы использовать этого провайдера
-    ultraRequired: Требуется план Ultra
-    proRequired: Требуется план Pro или Ultra
-    quotaExhausted: Квота исчерпана
-    serviceUnavailable: Временно недоступно
-    usedPercent: "Использовано квоты: $1%"
-    resetsAt: "Сброс в $1"
-  requestId:
-    label: "ID запроса:"
-    copy: "Копировать ID запроса"
-  errors:
-    rateLimited: Слишком много запросов, пожалуйста, повторите позже.
-    guestRateLimited: Слишком много гостевых запросов. Повторите позже.
-    userRateLimited: Слишком много запросов. Повторите позже.
-    modelUnavailable: "Модель $1 сейчас недоступна. Попробуйте вместо неё $2."
-    modelUnavailableNoAlternatives: "Модель $1 сейчас недоступна, а других доступных вам моделей встроенного ИИ нет. Повторите позже."
-    modelBusy: "Модель $1 сейчас перегружена. Повторите чуть позже или переключитесь на $2."
-    modelBusyNoAlternatives: "Модель $1 сейчас перегружена. Повторите чуть позже."
-  unavailable:
-    temporary: "Модель $1 временно недоступна. Попробуйте вместо неё $2."
-    temporaryNoAlternatives: "Модель $1 временно недоступна. Повторите попытку позже."
-    removed: "Модель $1 больше не предоставляется. Попробуйте вместо неё $2."
-    removedNoAlternatives: "Модель $1 больше не предоставляется. Выберите другого провайдера."
-  actions:
-    chooseModel: "Выбрать модель"
-  builtInAiPrompt:
-    logInTitle: "Войдите, чтобы пользоваться встроенным ИИ"
-    logInDescription: "После входа встроенный ИИ бесплатен: около 120 000 токенов в неделю."
-    upgradeTitle: "Встроенный ИИ на эту неделю израсходован"
-    upgradeDescription: "Pro переводит около 3000 веб-страниц в месяц, Ultra — около 10 000."
-    upgradeDescriptionPro: "Ultra переводит около 10 000 веб-страниц в месяц."
-    useMachineTranslation: "Использовать машинный перевод"
-    switched: "$1 теперь использует $2."
-    switchFailed: "Не удалось переключиться на машинный перевод. Повторите попытку."
 hotkey:
   control: Ctrl
   alt: Option
@@ -2067,46 +1525,3 @@ translationHub:
   translationFailed: Ошибка перевода
   translationFailedFallback: Ошибка перевода
   retryTranslation: Повторить перевод
-difficultWords:
-  name: Сложные слова
-  scan: Найти слова
-  clear: Убрать
-  clearCount: Убрать сложные слова ($1)
-  scanTooltip: Выделяет слова на этой странице, которые вы, вероятно, не знаете
-  clearTooltip: Убирает выделение с этой страницы
-  translationOnlyUnavailable: Недоступно в режиме «Только перевод», при котором на странице не остаётся исходного текста
-  unavailableHere: Read Frog не включён на этой странице
-  unavailableHereHint: Если страница была открыта до установки или обновления Read Frog, обновите её и попробуйте снова.
-  known: Знаю
-  knownDescription: Отметить как знакомое. Оно больше не будет выделяться ни на этой странице, ни на других.
-  markKnown: Я знаю это слово
-  markedKnown: Отмечено как знакомое
-  undo: Отменить
-  offline: Сейчас не удаётся связаться с сервером. Поиск продолжится сам, когда связь вернётся.
-  empty: На этой странице нет абзацев для поиска
-  signInRequired: Войдите, чтобы искать сложные слова
-  restricted: Сложные слова в бета-версии и пока недоступны для вашего аккаунта
-  dailyLimit: Дневной лимит сложных слов исчерпан. Он обновится в $1.
-  unsupportedBrowser: Этот браузер не умеет выделять слова на странице. Обновите его, чтобы пользоваться сложными словами.
-  spotCheck:
-    title: Вы знаете это слово?
-    known: Знаю
-    unknown: Не знаю
-    note: Ответьте, и в следующий раз сложные слова будут выделяться точнее.
-    dismiss: Не сейчас
-    progress: Вопрос $1 из $2
-  level:
-    title: "$1: какой у вас уровень чтения?"
-    description: Выберите ближайший. От него зависит, какие слова выделять сначала.
-    footer: Уровень подстраивается, когда вы отмечаете знакомые слова.
-    later: Не сейчас
-    unsure: Не знаю
-    saveFailed: Не удалось сохранить уровень. Попробуйте позже.
-    descriptions:
-      A1: Знакомые имена, слова и очень простые предложения, например в объявлениях, на плакатах и в каталогах
-      A2: Очень короткие простые тексты; нужные сведения в рекламе, меню и расписаниях; короткие личные письма
-      B1: Тексты в основном на повседневном языке, о быте или работе; описания событий, чувств и желаний в личных письмах
-      B2: Статьи и сообщения на актуальные темы, в которых автор занимает определённую позицию; современная художественная проза
-      C1: Длинные сложные фактические и художественные тексты с различением стилей; специальные статьи и длинные технические инструкции не из вашей области
-      C2: Практически любые письменные тексты, включая абстрактные, сложные по структуре и языку, например инструкции, специальные статьи и художественные произведения
-      unsure: Считается как A2. Лучше начать с низкого уровня. Лишние выделения быстро убираются отметкой знакомых слов, а если их слишком мало, нажимать будет не на что.

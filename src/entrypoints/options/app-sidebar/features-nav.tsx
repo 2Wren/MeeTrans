@@ -5,7 +5,6 @@ import { useAtomValue } from "jotai"
 import { useState } from "react"
 import { Link, useLocation } from "react-router"
 import { browser } from "#imports"
-import { NewBadge } from "@/components/badges/new-badge"
 import {
   Collapsible,
   CollapsibleContent,
@@ -26,7 +25,6 @@ import { configAtom } from "@/utils/atoms/config"
 import { TRANSLATION_HUB_PAGE_PATH } from "@/utils/constants/translation-hub"
 import { isFeatureOn, isShown } from "@/utils/features"
 import { i18n } from "@/utils/i18n"
-import { DIFFICULT_WORDS_ROUTE, useIsDifficultWordsOpen } from "../pages/difficult-words/access"
 import { getRouteFeature } from "./nav-items"
 
 const OVERLAY_TOOLS_PATHS = ["/floating-button", "/selection-toolbar", "/context-menu"] as const
@@ -53,7 +51,6 @@ export function FeaturesNav() {
   // `/advanced/glossary/:glossaryId`.
   const isAdvancedActive = pathname.startsWith("/advanced")
   // Only for the accounts it is open to while it is in testing.
-  const isDifficultWordsOpen = useIsDifficultWordsOpen()
 
   return (
     <SidebarGroup>
@@ -126,33 +123,6 @@ export function FeaturesNav() {
               </CollapsibleContent>
             </SidebarMenuItem>
           </CollapsibleNavGroup>
-
-          {/* Translating and reading PDFs, both on the website, so it sits apart from the
-              translation group. */}
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={<Link to="/pdf" />}
-              isActive={pathname === "/pdf"}
-              tooltip={i18n.t("options.pdf.title")}
-            >
-              <Icon icon="tabler:file-type-pdf" />
-              <span>{i18n.t("options.pdf.title")}</span>
-              <NewBadge size="sm" className="ml-auto" />
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-
-          {isDifficultWordsOpen && (
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={<Link to={DIFFICULT_WORDS_ROUTE} />}
-                isActive={pathname === DIFFICULT_WORDS_ROUTE}
-                tooltip={i18n.t("options.difficultWords.title")}
-              >
-                <Icon icon="tabler:highlight" />
-                <span>{i18n.t("options.difficultWords.title")}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
 
           {shownOverlayToolsPaths.length > 0 && (
             <CollapsibleNavGroup active={isOverlayToolsActive}>

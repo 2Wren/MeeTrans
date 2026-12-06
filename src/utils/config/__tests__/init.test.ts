@@ -2,16 +2,18 @@ import type { Config } from "@/types/config/config"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { isAPIProviderConfig } from "@/types/config/provider"
 import { CONFIG_SCHEMA_VERSION, DEFAULT_CONFIG } from "@/utils/constants/config"
-import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/constants/provider-ids"
 
 const getItemMock = vi.fn<(...args: any[]) => any>()
 const getMetaMock = vi.fn<(...args: any[]) => any>()
 const setItemMock = vi.fn<(...args: any[]) => any>()
 const setMetaMock = vi.fn<(...args: any[]) => any>()
 const runMigrationMock = vi.fn<(...args: any[]) => any>()
+const removeItemMock = vi.fn<(...args: any[]) => Promise<void>>()
+const removeCacheGroupMock = vi.fn<(...args: any[]) => Promise<void>>()
 
 vi.mock("#imports", () => ({
   storage: {
+    removeItem: removeItemMock,
     getItem: getItemMock,
     getMeta: getMetaMock,
     setItem: setItemMock,
@@ -21,6 +23,7 @@ vi.mock("#imports", () => ({
 
 vi.mock("wxt/utils/storage", () => ({
   storage: {
+    removeItem: removeItemMock,
     getItem: getItemMock,
     getMeta: getMetaMock,
     setItem: setItemMock,
@@ -30,6 +33,10 @@ vi.mock("wxt/utils/storage", () => ({
 
 vi.mock("../migration", () => ({
   runMigration: runMigrationMock,
+}))
+
+vi.mock("@/utils/session-cache/session-cache-group-registry", () => ({
+  SessionCacheGroupRegistry: { removeCacheGroup: removeCacheGroupMock },
 }))
 
 function buildStableConfig(): Config {
@@ -114,7 +121,7 @@ describe("initializeConfig", () => {
     )
   })
 
-  it("starts every translate feature on Built-in AI's default model", async () => {
+  it("starts every translate feature on Microsoft Translator", async () => {
     getItemMock.mockResolvedValueOnce(null)
     getMetaMock.mockResolvedValueOnce(null)
 
@@ -124,10 +131,10 @@ describe("initializeConfig", () => {
     expect(isFreshInstall).toBe(true)
     const freshConfig = setItemMock.mock.calls[0]?.[1] as Config
     expect(translateProviderIdsOf(freshConfig)).toEqual([
-      DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-      DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-      DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-      DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+      "microsoft-translate-default",
+      "microsoft-translate-default",
+      "microsoft-translate-default",
+      "microsoft-translate-default",
     ])
   })
 
@@ -185,6 +192,31 @@ describe("initializeConfig", () => {
       schemaVersion: CONFIG_SCHEMA_VERSION,
       lastModifiedAt: 888,
     })
+  })
+
+  it("clears what the account and hosted services left behind when leaving v140", async () => {
+    getItemMock.mockResolvedValueOnce(buildStableConfig())
+    getMetaMock.mockResolvedValueOnce({ schemaVersion: 140, lastModifiedAt: 888 })
+    runMigrationMock.mockImplementationOnce(async (_version, config) => config)
+
+    const { initializeConfig } = await import("../init")
+    await initializeConfig()
+
+    expect(removeItemMock).toHaveBeenCalledWith("local:__googleDriveToken")
+    expect(removeItemMock).toHaveBeenCalledWith("local:hostedAiModels")
+    expect(removeItemMock).toHaveBeenCalledWith("session:hostedAiStatus")
+    expect(removeCacheGroupMock).toHaveBeenCalledWith("auth")
+  })
+
+  it("leaves storage alone for a config already past v140", async () => {
+    getItemMock.mockResolvedValueOnce(buildStableConfig())
+    getMetaMock.mockResolvedValueOnce({ schemaVersion: CONFIG_SCHEMA_VERSION, lastModifiedAt: 1 })
+
+    const { initializeConfig } = await import("../init")
+    await initializeConfig()
+
+    expect(removeItemMock).not.toHaveBeenCalled()
+    expect(removeCacheGroupMock).not.toHaveBeenCalled()
   })
 
   it("stores the migrated config as parsed, with the toolbar's order and pins in step", async () => {

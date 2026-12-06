@@ -152,12 +152,6 @@ export function getXcomVideoPostUrl(video: HTMLVideoElement): string | null {
   return toXcomPostUrl(getXcomVideoStatusId(video))
 }
 
-/** Its video is still a candidate: in the page, not behind the media view nor off its screen. */
-export function isXcomCandidatePlayer(container: HTMLElement | null): boolean {
-  const video = container?.querySelector("video")
-  return !!video && isCandidateStatusVideo(video)
-}
-
 function getReadFrogXcomStatusVideo(): HTMLVideoElement | null {
   return pickSingleCandidate(
     Array.from(

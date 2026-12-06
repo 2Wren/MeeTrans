@@ -21,12 +21,15 @@ vi.mock("../background-stream", () => {
 })
 
 const providerRef: PromptableProviderRef = {
-  kind: "system",
-  providerId: "read-frog-ai:gpt-6-luna",
-  model: "gpt-6-luna",
-  modelTier: "normal",
-  modelRevision: "normal-r1",
-  reasoning: null,
+  kind: "local",
+  config: {
+    id: "openai-default",
+    name: "OpenAI",
+    provider: "openai",
+    enabled: true,
+    apiKey: "sk-test",
+    model: { model: "gpt-5.4-mini", isCustomModel: false, customModel: null },
+  } as never,
 }
 const request = { transcript: "Video transcript", targetLanguage: "English", providerRef }
 
@@ -61,10 +64,9 @@ describe("video summary cache handlers", () => {
   })
 
   it("reads entries written under the existing video summary cache key", async () => {
-    // Frozen key for the fixture above. Built-in AI entries are keyed by model
-    // and reasoning level since v127, so the tier-keyed ones before it were
-    // left behind once; this guards the key from moving again by accident.
-    const existingKey = "c6b1e988580359a534bd38fa4c786a83a3cb748810096fc1dc94bb953e2929af"
+    // Frozen key for the fixture above: a provider's entries are keyed by its
+    // config, and this guards the key from moving by accident.
+    const existingKey = "cdd76ee76959c33be62effd17eb914d2ff76cb8f0272e4cdff46aa6e47f453ca"
     mocks.get.mockImplementation(async (key) =>
       key === existingKey ? { summary: "Existing summary" } : undefined,
     )

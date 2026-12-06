@@ -1,7 +1,6 @@
 import { i18n } from "@/utils/i18n"
 import { PageLayout } from "../../components/page-layout"
 import { ActionShortcuts } from "./action-shortcuts"
-import { DifficultWordsShortcut } from "./difficult-words-shortcut"
 import { InputTranslationHotkey } from "./input-translation-hotkey"
 import { NodeTranslationHotkey } from "./node-translation-hotkey"
 import { PageTranslationShortcut } from "./page-translation-shortcut"
@@ -29,7 +28,6 @@ export function ShortcutsPage() {
     >
       <PageTranslationShortcut />
       <TranslationModeShortcut />
-      <DifficultWordsShortcut />
       <SelectionTranslationShortcut />
       <SelectionSpeakShortcut />
       <SelectionAnnotationShortcut />

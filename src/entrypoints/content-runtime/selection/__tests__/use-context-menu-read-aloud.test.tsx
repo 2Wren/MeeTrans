@@ -27,7 +27,7 @@ function Harness() {
   return null
 }
 
-function readAloudFromContextMenu(data: { selectionText: string; fromEbookSection?: boolean }) {
+function readAloudFromContextMenu(data: { selectionText: string }) {
   const registration = onMessageMock.mock.calls.findLast(
     (call) => call[0] === "readAloudSelectionFromContextMenu",
   )
@@ -106,14 +106,6 @@ describe("useContextMenuReadAloud", () => {
     readAloudFromContextMenu({ selectionText: article.textContent.slice(0, 16_384).trim() })
 
     expect(playMock).toHaveBeenCalledWith(article.textContent, TTS_CONFIG)
-  })
-
-  it("reads the menu's text, not this frame's selection, for a menu opened in an ebook section", () => {
-    render(<Harness />)
-
-    readAloudFromContextMenu({ selectionText: "punched", fromEbookSection: true })
-
-    expect(playMock).toHaveBeenCalledWith("punched", TTS_CONFIG)
   })
 
   it("absorbs rejected playback promises without emitting unhandledRejection", async () => {

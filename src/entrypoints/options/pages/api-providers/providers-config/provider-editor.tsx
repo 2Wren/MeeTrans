@@ -1,16 +1,11 @@
 import type { AutosaveController } from "@/components/form/autosave-controller"
 import type { APIProviderConfig } from "@/types/config/provider"
 import type { FeatureKey } from "@/utils/constants/feature-providers"
-import type { BuiltInAiProviderId } from "@/utils/constants/provider-ids"
-import type { HostedAiUpgradePlan } from "@/utils/hosted-ai/types"
 import { Icon } from "@iconify/react"
 import { useSelector } from "@tanstack/react-store"
 import { useAtomValue, useSetAtom } from "jotai"
 import { createContext, use, useState } from "react"
-import { UpgradePlanBadge } from "@/components/badges/upgrade-plan-badge"
 import { useAutosave } from "@/components/form/use-autosave"
-import { ModelIcon } from "@/components/llm-providers/model-icon"
-import { useBuiltInAiModels } from "@/components/llm-providers/use-built-in-ai-models"
 import ProviderIcon from "@/components/provider-icon"
 import { useTheme } from "@/components/providers/theme-provider"
 import {
@@ -41,13 +36,7 @@ import {
 } from "@/utils/constants/feature-providers"
 import { API_PROVIDER_ITEMS } from "@/utils/constants/providers"
 import { getSelectionToolbarActions, patchSelectionToolbarAction } from "@/utils/custom-actions"
-import { findHostedAiModel } from "@/utils/hosted-ai/models"
 import { i18n } from "@/utils/i18n"
-import {
-  BUILT_IN_AI_PROVIDER_LOGO,
-  getBuiltInAiModelId,
-  getBuiltInAiProviderName,
-} from "@/utils/providers/provider-registry"
 import { providerSupportsTranslationOnlyMode } from "@/utils/providers/translation-only-gate"
 import { cn } from "@/utils/styles/utils"
 import { APIKeyField } from "./provider-config-form/api-key-field"
@@ -66,11 +55,6 @@ interface ProviderIdentity {
   id: string
   logo: string
   name: string
-  /**
-   * Set for a Built-in AI model, which shows its vendor's logo with the frog
-   * on it; null when its vendor is unknown. Undefined for the user's own.
-   */
-  vendor?: string | null
 }
 
 interface ProviderEditorContextValue {
@@ -78,7 +62,7 @@ interface ProviderEditorContextValue {
     identity: ProviderIdentity
     assignmentTarget: {
       providerId: string
-      providerType?: APIProviderConfig["provider"]
+      providerType: APIProviderConfig["provider"]
     }
   }
   actions: {
@@ -115,7 +99,7 @@ function useProviderEditorValue({
   delete: deleteProvider,
 }: {
   identity: ProviderIdentity
-  providerType?: APIProviderConfig["provider"]
+  providerType: APIProviderConfig["provider"]
   duplicate?: () => Promise<void>
   delete?: () => Promise<void>
 }): ProviderEditorContextValue {
@@ -142,10 +126,7 @@ function useProviderEditorValue({
   return {
     state: {
       identity,
-      assignmentTarget: {
-        providerId,
-        ...(providerType ? { providerType } : {}),
-      },
+      assignmentTarget: { providerId, providerType },
     },
     actions: {
       assignFeature: async (featureKey) => {
@@ -175,27 +156,6 @@ function useProviderEditorValue({
       ...(deleteProvider ? { delete: deleteProvider } : {}),
     },
   }
-}
-
-function BuiltInProvider({
-  providerId,
-  children,
-}: {
-  providerId: BuiltInAiProviderId
-  children: React.ReactNode
-}) {
-  const { models } = useBuiltInAiModels()
-  const modelId = getBuiltInAiModelId(providerId)
-  const value = useProviderEditorValue({
-    identity: {
-      id: providerId,
-      logo: BUILT_IN_AI_PROVIDER_LOGO,
-      name: getBuiltInAiProviderName(providerId, models),
-      vendor: (modelId === null ? undefined : findHostedAiModel(models, modelId))?.vendor ?? null,
-    },
-  })
-
-  return <ProviderEditorContext value={value}>{children}</ProviderEditorContext>
 }
 
 export function useProviderForm(
@@ -274,18 +234,6 @@ function Form({ children }: { children: React.ReactNode }) {
 
 function Identity() {
   const { identity } = useProviderEditor().state
-  const { theme } = useTheme()
-  if (identity.vendor !== undefined) {
-    return (
-      <ModelIcon
-        vendor={identity.vendor}
-        name={identity.name}
-        theme={theme}
-        size="base"
-        textClassName="font-medium"
-      />
-    )
-  }
   return (
     <ProviderIcon
       logo={identity.logo}
@@ -407,24 +355,16 @@ function Assignments({
 function AssignmentRow({
   checked,
   children,
-  disabled = false,
-  upgradeTo,
   onCheckedChange,
 }: {
   checked: boolean
   children: React.ReactNode
-  disabled?: boolean
-  upgradeTo?: HostedAiUpgradePlan
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    // A wrapping label gives the switch its accessible name and makes the text
-    // itself a click target. The badge is a sibling of the label text rather
-    // than part of it, so the row's text node stays exactly the feature name.
     <label className="flex w-fit items-center gap-2">
-      <Switch checked={checked} disabled={checked || disabled} onCheckedChange={onCheckedChange} />
+      <Switch checked={checked} disabled={checked} onCheckedChange={onCheckedChange} />
       <span className="text-sm">{children}</span>
-      {upgradeTo && <UpgradePlanBadge plan={upgradeTo} />}
     </label>
   )
 }
@@ -437,10 +377,6 @@ function CompatibleFeatureAssignments() {
     actions,
   } = useProviderEditor()
   const config = useAtomValue(configAtom)
-
-  if (!providerType) {
-    return null
-  }
 
   return FEATURE_KEYS.filter(
     (featureKey) =>
@@ -468,13 +404,7 @@ function CompatibleFeatureAssignments() {
   })
 }
 
-function LanguageDetectionAssignment({
-  disabled = false,
-  upgradeTo,
-}: {
-  disabled?: boolean
-  upgradeTo?: HostedAiUpgradePlan
-} = {}) {
+function LanguageDetectionAssignment() {
   const {
     state: {
       assignmentTarget: { providerId, providerType },
@@ -483,9 +413,8 @@ function LanguageDetectionAssignment({
   } = useProviderEditor()
   const config = useAtomValue(configAtom)
 
-  // Built-in providers have no local providerType, but declare this capability
-  // in the provider registry. Local non-LLM providers still cannot take it.
-  if (providerType && !isLLMProvider(providerType)) {
+  // Non-LLM providers cannot take it.
+  if (!isLLMProvider(providerType)) {
     return null
   }
 
@@ -495,8 +424,6 @@ function LanguageDetectionAssignment({
   return (
     <AssignmentRow
       checked={isAssigned}
-      disabled={disabled}
-      upgradeTo={upgradeTo}
       onCheckedChange={(checked) => {
         if (checked) void actions.assignLanguageDetection()
       }}
@@ -506,52 +433,7 @@ function LanguageDetectionAssignment({
   )
 }
 
-/**
- * A single feature row (from FEATURE_KEYS) for the built-in provider editors.
- * Local API providers keep using CompatibleFeatureAssignments; this row exists
- * so the built-in editors can offer their hosted-capable features without
- * pretending to a providerType. `upgradeTo` is the plan this account lacks for
- * it (badged), `disabled` the viewer's actual access.
- */
-function FeatureAssignment({
-  featureKey,
-  disabled = false,
-  upgradeTo,
-}: {
-  featureKey: FeatureKey
-  disabled?: boolean
-  upgradeTo?: HostedAiUpgradePlan
-}) {
-  const {
-    state: {
-      assignmentTarget: { providerId },
-    },
-    actions,
-  } = useProviderEditor()
-  const config = useAtomValue(configAtom)
-  const isAssigned = FEATURE_PROVIDER_DEFS[featureKey].getProviderId(config) === providerId
-
-  return (
-    <AssignmentRow
-      checked={isAssigned}
-      disabled={disabled}
-      upgradeTo={upgradeTo}
-      onCheckedChange={(checked) => {
-        if (checked) void actions.assignFeature(featureKey)
-      }}
-    >
-      {i18n.t(getFeatureLabelI18nKey(featureKey))}
-    </AssignmentRow>
-  )
-}
-
-function CustomActionAssignments({
-  disabled = false,
-  upgradeTo,
-}: {
-  disabled?: boolean
-  upgradeTo?: HostedAiUpgradePlan
-}) {
+function CustomActionAssignments() {
   const {
     state: {
       assignmentTarget: { providerId, providerType },
@@ -560,7 +442,7 @@ function CustomActionAssignments({
   } = useProviderEditor()
   const config = useAtomValue(configAtom)
 
-  if (providerType && !isLLMProvider(providerType)) {
+  if (!isLLMProvider(providerType)) {
     return null
   }
 
@@ -570,8 +452,6 @@ function CustomActionAssignments({
       <AssignmentRow
         key={action.id}
         checked={isAssigned}
-        disabled={disabled}
-        upgradeTo={upgradeTo}
         onCheckedChange={(checked) => {
           if (checked) void actions.assignCustomAction(action.id)
         }}
@@ -636,15 +516,10 @@ export const ProviderEditor = {
   Assignments,
   AssignmentRow,
   CompatibleFeatureAssignments,
-  FeatureAssignment,
   LanguageDetectionAssignment,
   CustomActionAssignments,
   DuplicateButton,
   DeleteButton,
-}
-
-export const BuiltInProviderEditor = {
-  Provider: BuiltInProvider,
 }
 
 export const CustomProviderEditor = {

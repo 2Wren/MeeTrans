@@ -48,16 +48,15 @@ function renderAt(pathname: string) {
 }
 
 describe("SettingsNav", () => {
-  it("lists Usage first, ahead of the existing pages in their old order", () => {
-    renderAt("/usage")
+  it("lists the settings pages in their order", () => {
+    renderAt("/api-providers")
 
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      "/usage",
       "/api-providers",
       "/preference",
       "/shortcuts",
     ])
-    expect(screen.getByRole("link", { name: "options.usage.title" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "options.apiProviders.title" })).toHaveAttribute(
       "aria-current",
       "page",
     )
@@ -69,9 +68,6 @@ describe("SettingsNav", () => {
     expect(screen.getByRole("link", { name: "options.preference.title" })).toHaveAttribute(
       "aria-current",
       "page",
-    )
-    expect(screen.getByRole("link", { name: "options.usage.title" })).not.toHaveAttribute(
-      "aria-current",
     )
     expect(screen.getByRole("link", { name: "options.apiProviders.title" })).not.toHaveAttribute(
       "aria-current",

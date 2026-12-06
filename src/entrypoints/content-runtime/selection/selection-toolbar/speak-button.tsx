@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/selection-popover/selection-tooltip"
 import { useFeatureOn } from "@/hooks/use-feature-on"
 import { useTextToSpeech } from "@/hooks/use-text-to-speech"
-import { ANALYTICS_SURFACE } from "@/types/analytics"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { getSpeakShortcut } from "@/utils/constants/selection"
 import { i18n } from "@/utils/i18n"
@@ -23,7 +22,7 @@ function useSelectionSpeechController() {
   const ttsConfig = useAtomValue(configFieldsAtomMap.tts)
   const { speak } = useAtomValue(configFieldsAtomMap.selectionToolbar).features
   const speakOn = useFeatureOn("selectionToolbar.speak")
-  const { play, stop, isFetching, isPlaying } = useTextToSpeech(ANALYTICS_SURFACE.SELECTION_TOOLBAR)
+  const { play, stop, isFetching, isPlaying } = useTextToSpeech()
   const isBusy = isFetching || isPlaying
 
   // The key toggles like the button, but with nothing to read it lets the
@@ -37,7 +36,7 @@ function useSelectionSpeechController() {
     if (!text) {
       return false
     }
-    void play(text, ttsConfig, { surface: ANALYTICS_SURFACE.SHORTCUT }).catch(() => {})
+    void play(text, ttsConfig).catch(() => {})
     return true
   })
 

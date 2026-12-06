@@ -27,7 +27,6 @@ async function renderSettingsOn(platform: "bilibili" | "youtube", config: Config
         {
           platform,
           embedded: false,
-          supportsAiSubtitles: false,
           supportsSidebar: false,
           getControlsConfig: () => undefined,
           toggleSubtitlesManually: vi.fn<(enabled: boolean) => void>(),

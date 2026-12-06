@@ -126,7 +126,6 @@ function SelectionPopoverRoot({
   children,
   defaultOpen = false,
   defaultPinned = false,
-  disablePointerDismissal = false,
   open: openProp,
   pinned: pinnedProp,
   actionsRef,
@@ -140,7 +139,6 @@ function SelectionPopoverRoot({
   children: React.ReactNode
   defaultOpen?: boolean
   defaultPinned?: boolean
-  disablePointerDismissal?: boolean
   open?: boolean
   pinned?: boolean
   actionsRef?: React.RefObject<SelectionPopoverActions | null>
@@ -285,7 +283,7 @@ function SelectionPopoverRoot({
   // (a tap moves focus only after pointerup) or on a key.
   const pressStartedOnToastRef = React.useRef(false)
   React.useEffect(() => {
-    if (!open || pinned || disablePointerDismissal) {
+    if (!open || pinned) {
       return undefined
     }
     const handlePointerDown = (event: Event) => {
@@ -303,16 +301,16 @@ function SelectionPopoverRoot({
       document.removeEventListener("click", handlePressEnd, true)
       document.removeEventListener("keydown", handlePressEnd, true)
     }
-  }, [disablePointerDismissal, open, pinned])
+  }, [open, pinned])
 
   React.useEffect(() => {
-    if (!open || pinned || disablePointerDismissal) {
+    if (!open || pinned) {
       return undefined
     }
 
     // A press inside an iframe never reaches this document, so Base UI cannot
-    // treat it as an outside press: on readfrog.app, whose ebook reader shows
-    // the book in one, clicking elsewhere in the book left the popover open.
+    // treat it as an outside press: clicking elsewhere in a page's iframe left
+    // the popover open.
     // This window sees its own blur instead, with the frame as the active
     // element, once the press moves focus into the frame.
     const handleWindowBlur = () => {
@@ -325,7 +323,7 @@ function SelectionPopoverRoot({
     return () => {
       window.removeEventListener("blur", handleWindowBlur)
     }
-  }, [disablePointerDismissal, open, pinned, setOpen])
+  }, [open, pinned, setOpen])
 
   const contextValue = React.useMemo(
     () => ({
@@ -356,7 +354,7 @@ function SelectionPopoverRoot({
           }
           setOpen(nextOpen)
         }}
-        disablePointerDismissal={pinned || disablePointerDismissal}
+        disablePointerDismissal={pinned}
         modal={false}
       >
         {children}

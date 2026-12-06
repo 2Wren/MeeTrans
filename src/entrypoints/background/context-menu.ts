@@ -1,9 +1,6 @@
 import type { Browser } from "#imports"
 import type { Config } from "@/types/config/config"
 import { browser, storage } from "#imports"
-import { env } from "@/env"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext } from "@/utils/analytics"
 import { CONFIG_STORAGE_KEY } from "@/utils/constants/config"
 import {
   getTranslationStateKey,
@@ -202,30 +199,6 @@ function warnMenuActionNotDelivered(error: unknown) {
   log.warn("Failed to deliver context menu action to the tab", { error })
 }
 
-/**
- * Whether the menu was opened in a book section of the readfrog.app ebook
- * reader: a blob: frame the site made (see isReadFrogEbookSection). Only its
- * URL is known here.
- */
-function isReadFrogEbookSectionFrame(frameUrl: string | undefined) {
-  if (!frameUrl?.startsWith("blob:")) {
-    return false
-  }
-
-  try {
-    return env.WXT_OFFICIAL_SITE_ORIGINS.includes(new URL(frameUrl).origin)
-  } catch {
-    return false
-  }
-}
-
-/**
- * A selection action goes to the frame the menu was opened in, whose toolbar
- * holds the selection. A book section has no toolbar: the reader relays its
- * selections to the top frame's, so the action goes there, marked as coming
- * from the book. The top frame never saw that right-click, so it acts on the
- * relayed selection, not on its own.
- */
 function getSelectionActionDelivery(
   info: Browser.contextMenus.OnClickData,
   tabId: number,
@@ -233,10 +206,6 @@ function getSelectionActionDelivery(
 ) {
   if (typeof info.frameId !== "number") {
     return { target: tabId, data: { selectionText } }
-  }
-
-  if (isReadFrogEbookSectionFrame(info.frameUrl)) {
-    return { target: { tabId, frameId: 0 }, data: { selectionText, fromEbookSection: true } }
   }
 
   return { target: { tabId, frameId: info.frameId }, data: { selectionText } }
@@ -257,19 +226,9 @@ async function handleTranslateClick(tabId: number, tabUrl?: string) {
   }
 
   // Notify content script in that specific tab
-  void sendMessage(
-    "askManagerToTogglePageTranslation",
-    {
-      enabled: newState,
-      analyticsContext: newState
-        ? createFeatureUsageContext(
-            ANALYTICS_FEATURE.PAGE_TRANSLATION,
-            ANALYTICS_SURFACE.CONTEXT_MENU,
-          )
-        : undefined,
-    },
-    tabId,
-  ).catch(warnMenuActionNotDelivered)
+  void sendMessage("askManagerToTogglePageTranslation", { enabled: newState }, tabId).catch(
+    warnMenuActionNotDelivered,
+  )
 
   // Update menu title immediately
   await updateTranslateMenuTitle(tabId, newState)

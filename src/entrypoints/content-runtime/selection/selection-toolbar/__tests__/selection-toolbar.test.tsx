@@ -4,10 +4,7 @@ import { atom, getDefaultStore, useAtomValue } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // Renamed because the config mock below declares a `configAtom` of its own.
 import { configAtom as mockedConfigAtom, configFieldsAtomMap } from "@/utils/atoms/config"
-import {
-  DEFERRED_SELECTION_OPEN_EVENT,
-  EXTERNAL_SELECTION_OPEN_EVENT,
-} from "@/utils/constants/selection"
+import { DEFERRED_SELECTION_OPEN_EVENT } from "@/utils/constants/selection"
 import { SELECTION_CONTENT_OVERLAY_ROOT_ATTRIBUTE } from "@/utils/constants/selection-overlay-layers"
 import { setFeatureOn } from "@/utils/features"
 import { createShadowSelection } from "../../__tests__/composed-selection"
@@ -688,65 +685,6 @@ describe("selectionToolbar - isInputOrTextarea logic", () => {
 
     await triggerMouseUpWithSelection(screen.getByTestId("test-element"))
     await waitFor(() => expectToolbarVisible())
-  })
-
-  it("records the page the text was selected on as the session's note origin", async () => {
-    window.history.replaceState(null, "", "/articles/frogs?page=2")
-    document.title = "  Frogs  "
-    render(
-      <div>
-        <SelectionToolbar />
-        <div data-testid="test-element">Some text</div>
-      </div>,
-    )
-
-    await clearToolbarState()
-
-    await triggerMouseUpWithSelection(screen.getByTestId("test-element"))
-    await waitFor(() => expectToolbarVisible())
-
-    expect(getDefaultStore().get(selectionSessionAtom)?.noteOrigin).toEqual({
-      kind: "webpage",
-      url: `${window.location.origin}/articles/frogs?page=2`,
-      title: "Frogs",
-    })
-  })
-
-  it("opens and records the page in Firefox content scripts too (#2470)", async () => {
-    // Firefox content scripts see the page's URL objects through Xray wrappers,
-    // where the iterators `searchParams` methods return have no Symbol.iterator.
-    const searchParamsPrototype = Object.getPrototypeOf(
-      new URL("https://example.com/").searchParams,
-    )
-    const iteratorSpies = (["keys", "values", "entries"] as const).map((method) =>
-      vi.spyOn(searchParamsPrototype, method).mockImplementation(() => ({
-        next: () => ({ done: true, value: undefined }),
-      })),
-    )
-    window.history.replaceState(null, "", "/articles/frogs?token=secret&page=2")
-    document.title = "Frogs"
-
-    try {
-      render(
-        <div>
-          <SelectionToolbar />
-          <div data-testid="test-element">Some text</div>
-        </div>,
-      )
-
-      await clearToolbarState()
-
-      await triggerMouseUpWithSelection(screen.getByTestId("test-element"))
-      await waitFor(() => expectToolbarVisible())
-
-      expect(getDefaultStore().get(selectionSessionAtom)?.noteOrigin).toEqual({
-        kind: "webpage",
-        url: `${window.location.origin}/articles/frogs?page=2`,
-        title: "Frogs",
-      })
-    } finally {
-      for (const spy of iteratorSpies) spy.mockRestore()
-    }
   })
 
   it("should keep the toolbar visible on right-click so context menu translation can reuse the selection", async () => {
@@ -1551,34 +1489,6 @@ describe("selectionToolbar - positioning logic", () => {
     })
 
     expect(toolbar.style.top).toBe("130px")
-  })
-
-  it("pins an ebook selection by the box the reader sends", async () => {
-    await store.set(configFieldsAtomMap.selectionToolbar, {
-      ...DEFAULT_SELECTION_TOOLBAR_CONFIG,
-      placement: "above",
-    })
-    render(<SelectionToolbar />)
-    const toolbar = getToolbarElement()
-    mockToolbarDimensions(toolbar, 200, 50)
-
-    await act(async () => {
-      window.dispatchEvent(
-        new CustomEvent(EXTERNAL_SELECTION_OPEN_EVENT, {
-          detail: {
-            requestId: "req-1",
-            text: "Selected ebook text",
-            contextParagraphs: [],
-            rect: { top: 300, left: 40, width: 400, height: 60 },
-            anchor: { x: 240, y: 350 },
-            direction: "bottom-right",
-          },
-        }),
-      )
-    })
-
-    expect(toolbar.style.left).toBe("240px")
-    expect(toolbar.style.top).toBe("242px")
   })
 
   it("should position toolbar at bottom-left when selecting from top-right to bottom-left", async () => {

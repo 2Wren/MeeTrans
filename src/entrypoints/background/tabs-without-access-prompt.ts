@@ -11,19 +11,13 @@ import { browser } from "#imports"
 
 /** `browser.tabs.query`, but in Safari without the tabs it would have to ask about. */
 export function queryTabsWithoutAccessPrompt(queryInfo: Omit<Browser.tabs.QueryInfo, "url">) {
-  return browser.tabs.query(
-    import.meta.env.BROWSER === "safari" ? { ...queryInfo, url: "*://*/*" } : queryInfo,
-  )
+  return browser.tabs.query({ ...queryInfo, url: "*://*/*" })
 }
 
 /** `browser.tabs.get`, but in Safari `undefined` for a tab it would have to ask about. */
 export async function getTabWithoutAccessPrompt(
   tabId: number,
 ): Promise<Browser.tabs.Tab | undefined> {
-  if (import.meta.env.BROWSER !== "safari") {
-    return browser.tabs.get(tabId)
-  }
-
   const tabs = await queryTabsWithoutAccessPrompt({})
   return tabs.find((tab) => tab.id === tabId)
 }

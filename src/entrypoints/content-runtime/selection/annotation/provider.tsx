@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import type { SelectionSession } from "../selection-toolbar/atoms"
-import type { AnalyticsSurface } from "@/types/analytics"
 import type { AnnotateFailure, AnnotationController } from "@/utils/annotate"
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai"
 import {
@@ -15,10 +14,6 @@ import {
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { isAbortError } from "@/components/ui/selection-popover/inline-error"
 import { useFeatureOn } from "@/hooks/use-feature-on"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext, trackFeatureUsed } from "@/utils/analytics"
-import { classifyFailureReason } from "@/utils/analytics-failure-reason"
-import { classifyResolvedProvider } from "@/utils/analytics-provider"
 import { disposeAnnotationController, getAnnotationController } from "@/utils/annotate"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import {
@@ -26,7 +21,6 @@ import {
   getAnnotationShortcut,
   MAX_ANNOTATION_TEXT_LENGTH,
 } from "@/utils/constants/selection"
-import { promptForBuiltInAiRefusal } from "@/utils/content-runtime/built-in-ai-prompt"
 import { prepareTranslationText } from "@/utils/host/translate/text-preparation"
 import { i18n } from "@/utils/i18n"
 import { toSelectionPromptContext } from "@/utils/prompts/selection-context"
@@ -43,11 +37,6 @@ import { toLiveRange } from "../utils"
 import { annotationModeAtom } from "./atoms"
 import { useAnnotationModeShortcut } from "./use-mode-shortcut"
 
-export type AnnotateSurface = Extract<
-  AnalyticsSurface,
-  "selection_toolbar" | "shortcut" | "annotation_mode"
->
-
 interface AnnotationContextValue {
   /** The slot is on, and the toolbar with it. */
   enabled: boolean
@@ -56,7 +45,7 @@ interface AnnotationContextValue {
   /** How many annotations the page has. */
   count: number
   /** Annotates the session's selection. False when nothing was annotated. */
-  annotate: (session: SelectionSession | null, surface: AnnotateSurface) => boolean
+  annotate: (session: SelectionSession | null) => boolean
 }
 
 const AnnotationContext = createContext<AnnotationContextValue | null>(null)
@@ -173,10 +162,7 @@ function useAnnotationController(): AnnotationContextValue {
   )
 
   const annotate = useCallback(
-    function annotateSelection(
-      session: SelectionSession | null,
-      surface: AnnotateSurface,
-    ): boolean {
+    function annotateSelection(session: SelectionSession | null): boolean {
       const translateRequest = store.get(selectionToolbarTranslateRequestAtom)
       const snapshot = session?.selectionSnapshot
       if (!snapshot || snapshot.text === "") {
@@ -219,23 +205,11 @@ function useAnnotationController(): AnnotationContextValue {
 
       const { record } = result
       const preparedText = prepareTranslationText(snapshot.text)
-      const analyticsContext = createFeatureUsageContext(ANALYTICS_FEATURE.WORD_ANNOTATION, surface)
-      const providerAnalytics = classifyResolvedProvider(translateRequest.provider)
-      const observed = {
-        char_count: preparedText.length,
-        target_language: translateRequest.language.targetCode,
-      }
 
       if (!record.glossFits) {
         // The block cannot make room between its lines: the mark stands alone.
         controller.setGloss(record.id, "")
         toastManager.add({ type: "info", title: i18n.t("annotation.markOnly") })
-        void trackFeatureUsed({
-          ...analyticsContext,
-          ...providerAnalytics,
-          ...observed,
-          outcome: "success",
-        })
         return true
       }
 
@@ -259,52 +233,19 @@ function useAnnotationController(): AnnotationContextValue {
           if (gloss === "") {
             controller.remove(record.id)
             warn("annotation.failed")
-            void trackFeatureUsed({
-              ...analyticsContext,
-              ...providerAnalytics,
-              ...observed,
-              outcome: "failure",
-              failure_reason: "invalid_output",
-            })
             return
           }
           controller.setGloss(record.id, gloss)
-          void trackFeatureUsed({
-            ...analyticsContext,
-            ...providerAnalytics,
-            ...observed,
-            outcome: "success",
-          })
         })
         .catch((error: unknown) => {
           inFlight.current.delete(record.id)
           if (isAbortError(error)) return
           controller.remove(record.id)
-          // A guest is asked to log in and a spent pool to upgrade; either can switch
-          // selection translation, whose provider annotation runs on, to machine
-          // translation, and the word is annotated again.
-          void promptForBuiltInAiRefusal(error, {
-            feature: "selectionTranslation",
-            analyticsFeature: ANALYTICS_FEATURE.WORD_ANNOTATION,
-            trigger: "user",
-            retry: () => {
-              annotateSelection(session, surface)
-            },
-          }).then((prompted) => {
-            if (prompted) return
-            const message = error instanceof Error && error.message ? error.message : ""
-            toastManager.add({
-              type: "error",
-              title: i18n.t("annotation.failed"),
-              ...(message ? { description: message } : {}),
-            })
-          })
-          void trackFeatureUsed({
-            ...analyticsContext,
-            ...providerAnalytics,
-            ...observed,
-            outcome: "failure",
-            failure_reason: classifyFailureReason(error),
+          const message = error instanceof Error && error.message ? error.message : ""
+          toastManager.add({
+            type: "error",
+            title: i18n.t("annotation.failed"),
+            ...(message ? { description: message } : {}),
           })
         })
       return true
@@ -321,7 +262,7 @@ function useAnnotationController(): AnnotationContextValue {
     (_, session) => {
       if (window.getSelection()?.isCollapsed !== false) return false
       if (!session?.selectionSnapshot.text) return false
-      return annotate(session, ANALYTICS_SURFACE.SHORTCUT)
+      return annotate(session)
     },
   )
 

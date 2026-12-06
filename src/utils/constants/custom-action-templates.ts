@@ -89,7 +89,7 @@ export function createDictionaryDefinition(providerId: string): CustomActionDefi
       ),
       // Plain text, one tip per line, and empty when nothing helps: a JSON
       // array here lost every tip on some answers (models cut the inner string
-      // short), and plain lines read as they are in a Notebase card. Not the
+      // short), and plain lines read as they are. Not the
       // last field: after this long value, deepseek-v4-flash broke the end of
       // its JSON on 4% of answers; a short Difficulty last keeps it closing.
       createOutputSchemaField(
@@ -124,8 +124,8 @@ export function createSentenceAnalysisDefinition(providerId: string): CustomActi
     systemPrompt: i18n.t(`${SA_PREFIX}.systemPrompt`, [annotations, translation]),
     prompt: i18n.t(`${SA_PREFIX}.prompt`),
     // The sentence itself comes first: it is the selection, not something the
-    // model writes, so "save to notebase" keeps it (a sentence analysis card
-    // cannot be drawn without it) and it names the note. Field types are only
+    // model writes, and a sentence analysis card cannot be drawn without it.
+    // Field types are only
     // string and number, so the annotations travel as a JSON array inside a
     // string field. Each one quotes a span of the sentence; the card parses
     // them and anchors the quotes onto it.
@@ -169,7 +169,7 @@ export function createImproveWritingDefinition(providerId: string): CustomAction
     systemPrompt: i18n.t(`${IW_PREFIX}.systemPrompt`, [setting, annotations, improved, summary]),
     prompt: i18n.t(`${IW_PREFIX}.prompt`),
     // In the order the card fills: the writer's own text (the selection, which
-    // the model does not write, kept so "save to notebase" stores it), the
+    // the model does not write), the
     // setting the model judges everything by, the marks (a JSON array inside a
     // string field, like Sentence Analysis's), the rewrite, and the one-line
     // summary.
@@ -261,8 +261,7 @@ export const CUSTOM_ACTION_TEMPLATES: CustomActionTemplate[] = [
       icon: "tabler:sparkles",
       providerId,
       systemPrompt: "",
-      // Not empty: the Built-in AI, which new actions default to, rejects a
-      // request without a prompt.
+      // Not empty: new actions default to a non-empty prompt template.
       prompt: i18n.t(`${T_PREFIX}.blank.prompt`),
       outputSchema: [
         createOutputSchemaField(

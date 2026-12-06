@@ -3,13 +3,11 @@ import { useQuery } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import { match } from "ts-pattern"
 import { browser } from "#imports"
-import { BuiltInAiRequestId } from "@/components/built-in-ai-request-id"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import { Button } from "@/components/ui/base-ui/button"
 import { Skeleton } from "@/components/ui/base-ui/skeleton"
 import { configAtom } from "@/utils/atoms/config"
 import { featureProviderRefAtom } from "@/utils/atoms/provider"
-import { getBuiltInAiRequestId } from "@/utils/hosted-ai/request-id"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
 import {
@@ -48,7 +46,7 @@ export function SummarySection() {
   // Owned here rather than by the menu entry: the transcript tab needs no
   // model, so an unusable provider must not keep the panel shut.
   // Neither the key nor the freshness may be pinned to the id alone: repairing
-  // the provider, or a quota that frees up, has to be able to reach this.
+  // the provider has to be able to reach this.
   const provider = useQuery({
     queryKey: ["subtitles", "summary-provider", providerRef],
     queryFn: checkVideoSummaryAvailability,
@@ -56,14 +54,9 @@ export function SummarySection() {
     meta: { suppressToast: true },
   })
 
-  // oxlint-disable-next-line query/exhaustive-deps -- Only the target language, the resolved provider and a Built-in AI model's reasoning level affect generation; the rest of this config snapshot must not invalidate the summary.
+  // oxlint-disable-next-line query/exhaustive-deps -- Only the target language and the resolved provider affect generation; the rest of this config snapshot must not invalidate the summary.
   const query = useQuery({
-    queryKey: videoSummaryQueryKey(
-      videoId,
-      config.language.targetCode,
-      providerRef,
-      config.builtInAi,
-    ),
+    queryKey: videoSummaryQueryKey(videoId, config.language.targetCode, providerRef),
     queryFn: async () => {
       const summary = await generateVideoSummary(config, videoId)
       if (!summary) {
@@ -101,36 +94,30 @@ export function SummarySection() {
   }
 
   if (provider.data && provider.data.status !== "ok") {
-    return (
-      match(provider.data)
-        .with({ status: "needsModel" }, () => (
-          <StatusCard
-            icon={<IconFileTextAi />}
-            title={i18n.t("subtitles.sidebar.summary.needsModel")}
+    return match(provider.data)
+      .with({ status: "needsModel" }, () => (
+        <StatusCard
+          icon={<IconFileTextAi />}
+          title={i18n.t("subtitles.sidebar.summary.needsModel")}
+        >
+          <Button
+            type="button"
+            variant="accent"
+            size="sm"
+            onClick={() =>
+              void sendMessage("openPage", {
+                url: browser.runtime.getURL(
+                  "/options.html#/api-providers?section=feature-providers",
+                ),
+                active: true,
+              })
+            }
           >
-            <Button
-              type="button"
-              variant="accent"
-              size="sm"
-              onClick={() =>
-                void sendMessage("openPage", {
-                  url: browser.runtime.getURL(
-                    "/options.html#/api-providers?section=feature-providers",
-                  ),
-                  active: true,
-                })
-              }
-            >
-              {i18n.t("subtitles.sidebar.summary.openSettings")}
-            </Button>
-          </StatusCard>
-        ))
-        // Already actionable; a settings link would point away from it.
-        .with({ status: "hostedUnavailable" }, ({ message }) => (
-          <StatusCard icon={<IconFileTextAi />} title={message} />
-        ))
-        .exhaustive()
-    )
+            {i18n.t("subtitles.sidebar.summary.openSettings")}
+          </Button>
+        </StatusCard>
+      ))
+      .exhaustive()
   }
 
   return match(query)
@@ -143,19 +130,15 @@ export function SummarySection() {
         <SummarySkeleton />
       ),
     )
-    .with({ status: "error" }, ({ error }) => {
-      const requestId = getBuiltInAiRequestId(error)
+    .with({ status: "error" }, () => {
       return (
         <StatusCard
           icon={<IconFileTextAi />}
           title={i18n.t("subtitles.sidebar.summary.failedTitle")}
         >
-          <div className="flex flex-col items-center gap-3">
-            <Button type="button" variant="accent" size="sm" onClick={() => void query.refetch()}>
-              {i18n.t("subtitles.sidebar.summary.retry")}
-            </Button>
-            {requestId && <BuiltInAiRequestId requestId={requestId} className="justify-center" />}
-          </div>
+          <Button type="button" variant="accent" size="sm" onClick={() => void query.refetch()}>
+            {i18n.t("subtitles.sidebar.summary.retry")}
+          </Button>
         </StatusCard>
       )
     })

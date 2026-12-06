@@ -5,6 +5,7 @@ import { configSchema } from "@/types/config/config"
 import { isAPIProviderConfig } from "@/types/config/provider"
 import { initI18n } from "@/utils/i18n"
 import { createLogger } from "@/utils/logging/logger"
+import { SessionCacheGroupRegistry } from "@/utils/session-cache/session-cache-group-registry"
 import {
   buildFreshDefaultConfig,
   CONFIG_SCHEMA_VERSION,
@@ -91,6 +92,24 @@ export async function initializeConfig(): Promise<InitializeConfigResult> {
 
   const didMetaNeedUpdate =
     configMeta?.schemaVersion !== currentVersion || configMeta?.lastModifiedAt === undefined
+
+  if (storedConfig && (configMeta?.schemaVersion ?? 1) < 141) {
+    await Promise.all([
+      storage.removeItem("local:__googleDriveToken"),
+      storage.removeItem("local:hostedAiModels"),
+      storage.removeItem("local:difficultWordsAccount"),
+      ...[
+        "hostedAiStatus",
+        "proxyFetchAuthCookieLastSeen",
+        "safariSessionCookiesSeen",
+        "safariSessionCookieChoice",
+        "safariSessionAskedAt",
+        "safariSessionCookieStores",
+        "difficultWordsAccess",
+      ].map((key) => storage.removeItem(`session:${key}`)),
+      SessionCacheGroupRegistry.removeCacheGroup("auth"),
+    ])
+  }
 
   if (didConfigChange) {
     await storage.setItem<Config>(`local:${CONFIG_STORAGE_KEY}`, config)

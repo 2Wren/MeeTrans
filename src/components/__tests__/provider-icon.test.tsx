@@ -113,22 +113,4 @@ describe("provider icon", () => {
     })
     expect(screen.getByRole("img", { name: "DeepL" })).toHaveClass("size-3")
   })
-
-  it("draws a badge over the logo's circle, which positions it", () => {
-    shouldProxyAssetUrlMock.mockReturnValue(false)
-
-    const { container } = render(
-      <ProviderIcon
-        logo="https://cdn.example.com/logo.webp"
-        name="GPT-6 Luna"
-        size="sm"
-        badge={<span data-testid="badge" className="absolute" />}
-      />,
-    )
-
-    expect(screen.getByTestId("badge").parentElement).toHaveClass("relative", "size-5")
-    expect(container.querySelector(".relative")).toContainElement(
-      screen.getByRole("img", { name: "GPT-6 Luna" }),
-    )
-  })
 })

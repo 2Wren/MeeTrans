@@ -10,7 +10,6 @@ export const FORWARDING_LOG_CONTEXTS = [
   "offscreen",
   "options",
   "popup",
-  "sidepanel",
   "translation-hub",
 ] as const
 export type ForwardingLogContext = (typeof FORWARDING_LOG_CONTEXTS)[number]

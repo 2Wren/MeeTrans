@@ -5,7 +5,6 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useMemo, useState } from "react"
 import { useLocation } from "react-router"
 import { requestEditorNavigationAtom } from "@/components/form/autosave-navigation"
-import { useBuiltInAiModels } from "@/components/llm-providers/use-built-in-ai-models"
 import { SortableList } from "@/components/sortable-list"
 import { Button } from "@/components/ui/base-ui/button"
 import { Dialog, DialogTrigger } from "@/components/ui/base-ui/dialog"
@@ -21,14 +20,11 @@ import { i18n } from "@/utils/i18n"
 import { createLayoutSampleData } from "@/utils/layout-host/sample"
 import { getUniqueName } from "@/utils/name"
 import { CUSTOM_ACTION_ADD_QUERY_PARAM } from "@/utils/navigation"
-import {
-  DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-  getSelectableProvidersForCapability,
-} from "@/utils/providers/provider-registry"
+import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
 import { setSelectionToolbarCustomActions } from "@/utils/selection-toolbar-items"
 import { EntityListItem } from "../../../components/entity-list-item"
 import { EntityListRail } from "../../../components/entity-list-rail"
-import { customActionEditorTabAtom, selectedCustomActionIdAtom } from "../atoms"
+import { selectedCustomActionIdAtom } from "../atoms"
 import { AddActionDialog } from "./add-action-dialog"
 import { RecentChangeBadge } from "./recent-change-badge"
 
@@ -38,7 +34,6 @@ export function CustomActionCardList() {
   )
   const requestNavigation = useSetAtom(requestEditorNavigationAtom)
   const setSelectedCustomActionId = useSetAtom(selectedCustomActionIdAtom)
-  const setEditorTab = useSetAtom(customActionEditorTabAtom)
   const providersConfig = useAtomValue(configFieldsAtomMap.providersConfig)
   const { targetCode } = useAtomValue(configFieldsAtomMap.language)
   const { search } = useLocation()
@@ -49,18 +44,11 @@ export function CustomActionCardList() {
   const customActions = selectionToolbarConfig.customActions
   const builtInActions = getBuiltInActions(selectionToolbarConfig)
 
-  const { models: builtInAiModels } = useBuiltInAiModels()
   const customActionProviders = useMemo(
-    () => getSelectableProvidersForCapability("customAction", providersConfig, builtInAiModels),
-    [providersConfig, builtInAiModels],
+    () => getSelectableProvidersForCapability("customAction", providersConfig),
+    [providersConfig],
   )
-  // A new action starts on the model new installs start on, not on whichever
-  // model the server happens to list first.
-  const newActionProviderId = customActionProviders.some(
-    (provider) => provider.id === DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-  )
-    ? DEFAULT_BUILT_IN_AI_PROVIDER_ID
-    : customActionProviders[0]?.id
+  const newActionProviderId = customActionProviders[0]?.id
 
   const handleTemplateSelect = (template: CustomActionTemplate) => {
     if (newActionProviderId === undefined) return
@@ -78,7 +66,6 @@ export function CustomActionCardList() {
           },
         ],
       }))
-      setEditorTab("config")
       await setSelectedCustomActionId(newAction.id)
       setDialogOpen(false)
     })

@@ -34,7 +34,6 @@ import {
 } from "@/types/config/provider"
 import { omit, pick } from "@/types/utils"
 import { i18n } from "@/utils/i18n"
-import { getLobeIconsCDNUrlFn } from "../logo"
 
 export const DEFAULT_LLM_PROVIDER_MODELS: LLMProviderModels = {
   openrouter: {
@@ -205,12 +204,12 @@ export const PROVIDER_ITEMS: Record<
   }
 > = {
   "microsoft-translate": {
-    logo: getLobeIconsCDNUrlFn("microsoft-color"),
+    logo: () => customProviderLogo,
     name: NON_API_TRANSLATE_PROVIDERS_MAP["microsoft-translate"],
     website: "https://translator.microsoft.com",
   },
   "google-translate": {
-    logo: getLobeIconsCDNUrlFn("google-color"),
+    logo: () => customProviderLogo,
     name: NON_API_TRANSLATE_PROVIDERS_MAP["google-translate"],
     website: "https://translate.google.com",
   },
@@ -252,7 +251,7 @@ export const PROVIDER_ITEMS: Record<
     },
   },
   atlascloud: {
-    logo: getLobeIconsCDNUrlFn("atlascloud"),
+    logo: () => customProviderLogo,
     name: "Atlas Cloud",
     website: "https://readfrog.s.gy/altas",
     apiKeyUrl: "https://readfrog.s.gy/altas",
@@ -268,97 +267,97 @@ export const PROVIDER_ITEMS: Record<
     website: `${env.WXT_WEBSITE_URL}/docs/providers/openai-compatible-providers`,
   },
   openrouter: {
-    logo: getLobeIconsCDNUrlFn("openrouter"),
+    logo: () => customProviderLogo,
     name: "OpenRouter",
     website: "https://openrouter.ai/",
   },
   minimax: {
-    logo: getLobeIconsCDNUrlFn("minimax-color"),
+    logo: () => customProviderLogo,
     name: "MiniMax",
     website: "https://platform.minimax.io",
   },
   siliconflow: {
-    logo: getLobeIconsCDNUrlFn("siliconcloud-color"),
+    logo: () => customProviderLogo,
     name: "SiliconFlow",
     website: "https://siliconflow.cn/",
   },
   openai: {
-    logo: getLobeIconsCDNUrlFn("openai"),
+    logo: () => customProviderLogo,
     name: "OpenAI",
     website: "https://platform.openai.com",
   },
   azure: {
-    logo: getLobeIconsCDNUrlFn("azure-color"),
+    logo: () => customProviderLogo,
     name: "Azure",
     website: "https://azure.microsoft.com/products/ai-services/openai-service",
   },
   deepseek: {
-    logo: getLobeIconsCDNUrlFn("deepseek-color"),
+    logo: () => customProviderLogo,
     name: "DeepSeek",
     website: "https://platform.deepseek.com",
   },
   google: {
-    logo: getLobeIconsCDNUrlFn("gemini-color"),
+    logo: () => customProviderLogo,
     name: "Gemini",
     website: "https://aistudio.google.com",
   },
   anthropic: {
-    logo: getLobeIconsCDNUrlFn("claude-color"),
+    logo: () => customProviderLogo,
     name: "Anthropic",
     website: "https://console.anthropic.com",
   },
   xai: {
-    logo: getLobeIconsCDNUrlFn("grok"),
+    logo: () => customProviderLogo,
     name: "Grok",
     website: "https://x.ai/api",
   },
   bedrock: {
-    logo: getLobeIconsCDNUrlFn("bedrock-color"),
+    logo: () => customProviderLogo,
     name: "Amazon Bedrock",
     website: "https://aws.amazon.com/bedrock/",
   },
   groq: {
-    logo: getLobeIconsCDNUrlFn("groq"),
+    logo: () => customProviderLogo,
     name: "Groq",
     website: "https://groq.com",
   },
   deepinfra: {
-    logo: getLobeIconsCDNUrlFn("deepinfra-color"),
+    logo: () => customProviderLogo,
     name: "DeepInfra",
     website: "https://deepinfra.com",
   },
   mistral: {
-    logo: getLobeIconsCDNUrlFn("mistral-color"),
+    logo: () => customProviderLogo,
     name: "Mistral AI",
     website: "https://mistral.ai",
   },
   togetherai: {
-    logo: getLobeIconsCDNUrlFn("together-color"),
+    logo: () => customProviderLogo,
     name: "Together.ai",
     website: "https://together.ai",
   },
   cohere: {
-    logo: getLobeIconsCDNUrlFn("cohere-color"),
+    logo: () => customProviderLogo,
     name: "Cohere",
     website: "https://cohere.com",
   },
   fireworks: {
-    logo: getLobeIconsCDNUrlFn("fireworks-color"),
+    logo: () => customProviderLogo,
     name: "Fireworks AI",
     website: "https://fireworks.ai",
   },
   cerebras: {
-    logo: getLobeIconsCDNUrlFn("cerebras-color"),
+    logo: () => customProviderLogo,
     name: "Cerebras",
     website: "https://cerebras.ai",
   },
   replicate: {
-    logo: getLobeIconsCDNUrlFn("replicate"),
+    logo: () => customProviderLogo,
     name: "Replicate",
     website: "https://replicate.com",
   },
   perplexity: {
-    logo: getLobeIconsCDNUrlFn("perplexity-color"),
+    logo: () => customProviderLogo,
     name: "Perplexity",
     website: "https://perplexity.ai",
   },
@@ -368,27 +367,27 @@ export const PROVIDER_ITEMS: Record<
     website: "https://dashboard.x-aio.com/zh/register?ref=c356c1daba9a4641a18e",
   },
   ollama: {
-    logo: getLobeIconsCDNUrlFn("ollama"),
+    logo: () => customProviderLogo,
     name: "Ollama",
     website: "https://ollama.ai",
   },
   volcengine: {
-    logo: getLobeIconsCDNUrlFn("volcengine-color"),
+    logo: () => customProviderLogo,
     name: "Volcengine",
     website: "https://www.volcengine.com/product/doubao",
   },
   alibaba: {
-    logo: getLobeIconsCDNUrlFn("bailian-color"),
+    logo: () => customProviderLogo,
     name: "Alibaba Cloud",
     website: "https://modelstudio.alibabacloud.com/",
   },
   moonshotai: {
-    logo: getLobeIconsCDNUrlFn("moonshot"),
+    logo: () => customProviderLogo,
     name: "Moonshot AI",
     website: "https://platform.moonshot.cn/",
   },
   huggingface: {
-    logo: getLobeIconsCDNUrlFn("huggingface-color"),
+    logo: () => customProviderLogo,
     name: "Hugging Face",
     website: "https://huggingface.co/",
   },

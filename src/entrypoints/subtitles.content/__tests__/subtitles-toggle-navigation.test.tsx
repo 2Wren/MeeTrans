@@ -33,7 +33,6 @@ describe("subtitles toggle across navigation", () => {
         adapter={
           {
             embedded: false,
-            supportsAiSubtitles: false,
             supportsSidebar: false,
             getControlsConfig: () => undefined,
             toggleSubtitlesManually,

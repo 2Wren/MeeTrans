@@ -3,8 +3,6 @@ import { browser } from "#imports"
 import { Button } from "@/components/ui/base-ui/button"
 import { Kbd, KbdGroup } from "@/components/ui/base-ui/kbd"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/base-ui/tooltip"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext } from "@/utils/analytics"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
@@ -34,9 +32,6 @@ export default function TranslateButton({ className }: { className?: string }) {
       void sendMessage("tryToSetEnablePageTranslationByTabId", {
         tabId: currentTab!.id,
         enabled: nextEnabled,
-        analyticsContext: nextEnabled
-          ? createFeatureUsageContext(ANALYTICS_FEATURE.PAGE_TRANSLATION, ANALYTICS_SURFACE.POPUP)
-          : undefined,
       })
 
       setIsPageTranslated((prev) => !prev)
@@ -50,16 +45,9 @@ export default function TranslateButton({ className }: { className?: string }) {
     : formatHotkeyParts(translateConfig.page.shortcut)
 
   const label = isPageTranslated ? i18n.t("popup.showOriginal") : i18n.t("popup.translate")
-  // `data-fit-label`: the difficult-words button beside it gives up its label
-  // before this one is cut short (see difficult-words-button.tsx).
-  const content = (
-    <span data-fit-label className="min-w-0 truncate">
-      {label}
-    </span>
-  )
+  const content = <span className="min-w-0 truncate">{label}</span>
 
-  // The key sits in the tooltip, as on the Translation Hub button: on the
-  // button it left no room for the difficult-words button beside it.
+  // The key sits in the tooltip, as on the Translation Hub button.
   if (shortcutParts.length === 0) {
     return (
       <Button

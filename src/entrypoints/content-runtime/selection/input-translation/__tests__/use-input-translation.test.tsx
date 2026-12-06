@@ -1,49 +1,36 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import {
-  closeBuiltInAiPrompt,
-  useBuiltInAiPrompt,
-} from "@/utils/content-runtime/built-in-ai-prompt"
 import { useInputTranslation } from "../use-input-translation"
 
-const {
-  translate,
-  trackFeatureUsedMock,
-  config,
-  inputAtom,
-  providerAtom,
-  toastAddMock,
-  sendMessageMock,
-  getUpgradePlanMock,
-} = vi.hoisted(() => ({
-  translate:
-    vi.fn<
-      (
-        text: string,
-        from: string,
-        to: string,
-        onTarget: (target: string) => void,
-      ) => Promise<string>
-    >(),
-  trackFeatureUsedMock: vi.fn<(...args: unknown[]) => void>(),
-  config: {
-    enabled: true,
-    fromLang: "cmn",
-    toLang: "eng",
-    enableCycle: false,
-    providerId: "test",
-    hotkey: "tripleSpace",
-    shortcut: "Alt+Shift+K",
-    timeThreshold: 300,
-  },
-  inputAtom: {},
-  providerAtom: {},
-  toastAddMock: vi.fn<(...args: any[]) => any>(),
-  sendMessageMock: vi.fn<(...args: any[]) => any>(),
-  getUpgradePlanMock: vi.fn<() => Promise<"free" | "pro" | null>>(),
-}))
+const { translate, config, inputAtom, providerAtom, toastAddMock, sendMessageMock } = vi.hoisted(
+  () => ({
+    translate:
+      vi.fn<
+        (
+          text: string,
+          from: string,
+          to: string,
+          onTarget: (target: string) => void,
+        ) => Promise<string>
+      >(),
+    config: {
+      enabled: true,
+      fromLang: "cmn",
+      toLang: "eng",
+      enableCycle: false,
+      providerId: "test",
+      hotkey: "tripleSpace",
+      shortcut: "Alt+Shift+K",
+      timeThreshold: 300,
+    },
+    inputAtom: {},
+    providerAtom: {},
+    toastAddMock: vi.fn<(...args: any[]) => any>(),
+    sendMessageMock: vi.fn<(...args: any[]) => any>(),
+  }),
+)
 
 vi.mock("jotai", () => ({ useAtomValue: (atom: object) => (atom === inputAtom ? config : []) }))
 vi.mock("@/utils/atoms/config", () => ({
@@ -53,19 +40,7 @@ vi.mock("@/utils/host/translate/translate-variants", () => ({ translateTextForIn
 vi.mock("@/components/ui/base-ui/toast", () => ({
   toastManager: { add: toastAddMock, close: vi.fn<() => void>() },
 }))
-vi.mock("@/utils/analytics", () => ({
-  createFeatureUsageContext: () => ({}),
-  trackFeatureUsed: trackFeatureUsedMock,
-  trackBuiltInAiPromptShown: (properties: unknown) =>
-    sendMessageMock("trackBuiltInAiPromptEvent", { event: "built_in_ai_prompt_shown", properties }),
-  trackBuiltInAiPromptAction: vi.fn<() => void>(),
-}))
 vi.mock("@/utils/message", () => ({ sendMessage: sendMessageMock }))
-vi.mock("@/utils/hosted-ai/upgrade-plan", () => ({ getBuiltInAiUpgradePlan: getUpgradePlanMock }))
-vi.mock("@/utils/analytics-provider", () => ({
-  UNKNOWN_FEATURE_PROVIDER: { provider: "unknown", backend_kind: "unknown" },
-  classifyResolvedProvider: () => ({ provider: "openai", backend_kind: "llm" }),
-}))
 vi.mock("@/utils/providers/provider-registry", () => ({
   resolveProviderRefForCapability: () => ({}),
 }))
@@ -134,7 +109,6 @@ function reply(text: string) {
 describe("input translation across editors", () => {
   beforeEach(() => {
     translate.mockReset().mockResolvedValue("Hello")
-    trackFeatureUsedMock.mockReset()
     config.enableCycle = false
     sessionStorage.clear()
     Object.defineProperty(document, "execCommand", {
@@ -161,7 +135,7 @@ describe("input translation across editors", () => {
       space(element)
       space(element)
     })
-    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng", expect.any(Function))
+    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng")
   })
 
   it("takes the typed spaces out of a textarea before translating", async () => {
@@ -198,12 +172,9 @@ describe("input translation across editors", () => {
     expect(translate).not.toHaveBeenCalled()
   })
 
-  it("reports the resolved target after cycling the input direction", async () => {
+  it("translates the other way after cycling the input direction", async () => {
     config.enableCycle = true
-    translate.mockImplementation(async (_text, _from, to, onTarget) => {
-      onTarget(to)
-      return "Hello"
-    })
+    translate.mockResolvedValue("Hello")
     const element = textarea()
     renderHook(useInputTranslation)
     await act(async () => {
@@ -212,10 +183,7 @@ describe("input translation across editors", () => {
       space(element)
     })
 
-    expect(translate).toHaveBeenCalledWith("你好", "eng", "cmn", expect.any(Function))
-    expect(trackFeatureUsedMock).toHaveBeenCalledWith(
-      expect.objectContaining({ target_language: "cmn", char_count: 2, outcome: "success" }),
-    )
+    expect(translate).toHaveBeenCalledWith("你好", "eng", "cmn")
   })
 
   it.each([1, 2])("translates a focused textarea inside %i shadow roots", async (depth) => {
@@ -226,7 +194,7 @@ describe("input translation across editors", () => {
       space(element)
       space(element)
     })
-    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng", expect.any(Function))
+    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng")
   })
 
   it("reads one blank line between rich-text paragraphs as one blank line", async () => {
@@ -239,7 +207,7 @@ describe("input translation across editors", () => {
       space(element)
       space(element)
     })
-    expect(translate).toHaveBeenCalledWith("你好\n\n谢谢分享", "cmn", "eng", expect.any(Function))
+    expect(translate).toHaveBeenCalledWith("你好\n\n谢谢分享", "cmn", "eng")
   })
 
   it("targets the original reply when focus changes during translation", async () => {
@@ -337,7 +305,7 @@ describe("input translation on a custom shortcut", () => {
 
     expect(notPrevented).toBe(false)
     expect(pageListener).not.toHaveBeenCalled()
-    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng", expect.any(Function))
+    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng")
     document.removeEventListener("keydown", pageListener, true)
   })
 
@@ -352,7 +320,7 @@ describe("input translation on a custom shortcut", () => {
       pressShortcut(element)
     })
 
-    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng", expect.any(Function))
+    expect(translate).toHaveBeenCalledWith("你好", "cmn", "eng")
     expect(execCommand).not.toHaveBeenCalled()
 
     await act(async () => pending.reject(new Error("offline")))
@@ -419,124 +387,5 @@ describe("input translation on a custom shortcut", () => {
     })
     expect(notPrevented).toBe(true)
     expect(translate).not.toHaveBeenCalled()
-  })
-})
-
-describe("input translation when Built-in AI refuses", () => {
-  beforeEach(() => {
-    translate.mockReset()
-    toastAddMock.mockReset()
-    sendMessageMock.mockReset().mockResolvedValue(undefined)
-    getUpgradePlanMock.mockReset().mockResolvedValue("free")
-    config.enableCycle = false
-    sessionStorage.clear()
-    Object.defineProperty(document, "execCommand", {
-      configurable: true,
-      value: vi.fn<() => boolean>(() => true),
-    })
-    Object.defineProperty(HTMLElement.prototype, "animate", {
-      configurable: true,
-      value: vi.fn<() => void>(),
-    })
-  })
-
-  afterEach(() => {
-    cleanup()
-    closeBuiltInAiPrompt()
-    document.body.replaceChildren()
-    vi.restoreAllMocks()
-  })
-
-  async function translateWithSpaces() {
-    const element = textarea()
-    // The selection UI draws the dialog in this frame.
-    const dialog = renderHook(() => useBuiltInAiPrompt()).result
-    renderHook(useInputTranslation)
-    await act(async () => {
-      space(element)
-      space(element)
-      space(element)
-    })
-    return dialog
-  }
-
-  it("asks to upgrade when the server refuses mid-run, instead of saying nothing", async () => {
-    // The server's refusal, relayed from the background with its code still on it.
-    translate.mockRejectedValue(
-      Object.assign(new Error("Built-in AI quota used up"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-    )
-
-    const dialog = await translateWithSpaces()
-
-    await vi.waitFor(() =>
-      expect(dialog.current).toEqual({
-        kind: "upgrade",
-        plan: "free",
-        feature: "inputTranslation",
-        analyticsFeature: "input_translation",
-        trigger: "user",
-        retry: undefined,
-      }),
-    )
-    expect(toastAddMock).not.toHaveBeenCalled()
-    expect(sendMessageMock).toHaveBeenCalledWith("trackBuiltInAiPromptEvent", {
-      event: "built_in_ai_prompt_shown",
-      properties: {
-        feature: "input_translation",
-        kind: "upgrade",
-        presentation: "dialog",
-        trigger: "user",
-      },
-    })
-  })
-
-  it("tells Ultra its pool is spent in a toast", async () => {
-    getUpgradePlanMock.mockResolvedValue(null)
-    translate.mockRejectedValue(
-      Object.assign(new Error("Built-in AI quota used up"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-    )
-
-    const dialog = await translateWithSpaces()
-
-    await vi.waitFor(() =>
-      expect(toastAddMock).toHaveBeenCalledWith({
-        type: "error",
-        title: "Built-in AI quota used up",
-        id: "input-translation-hosted-unavailable",
-      }),
-    )
-    expect(dialog.current).toBeNull()
-  })
-
-  it("says a Built-in AI call failed, with its request id for a report", async () => {
-    const requestId = "123e4567-e89b-42d3-a456-426614174000"
-    // As the background relays a failed call: tagged with the id it went out with.
-    translate.mockRejectedValue(
-      Object.assign(new Error("Internal server error"), { builtInAiRequestId: requestId }),
-    )
-
-    const dialog = await translateWithSpaces()
-
-    await vi.waitFor(() => expect(toastAddMock).toHaveBeenCalledOnce())
-    const toast = toastAddMock.mock.calls[0]![0]
-    expect(toast).toMatchObject({
-      type: "error",
-      title: "translation.inputTranslationFailed",
-      id: "input-translation-failed",
-    })
-    render(toast.description)
-    expect(screen.getByText("Internal server error")).toBeInTheDocument()
-    expect(screen.getByText(requestId)).toBeInTheDocument()
-    expect(dialog.current).toBeNull()
-  })
-
-  it("keeps quiet about a failure that is not Built-in AI's", async () => {
-    translate.mockRejectedValue(new Error("Failed to fetch"))
-
-    const dialog = await translateWithSpaces()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-
-    expect(dialog.current).toBeNull()
-    expect(toastAddMock).not.toHaveBeenCalled()
   })
 })

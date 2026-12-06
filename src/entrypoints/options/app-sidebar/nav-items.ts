@@ -12,7 +12,6 @@ import type { FeatureTag } from "@/utils/features"
  */
 export const ROUTE_DEFS = [
   { path: "/" },
-  { path: "/usage" },
   { path: "/preference" },
   { path: "/shortcuts" },
   { path: "/api-providers" },
@@ -23,15 +22,10 @@ export const ROUTE_DEFS = [
   { path: "/selection-toolbar", feature: "selectionToolbar" },
   { path: "/context-menu", feature: "contextMenu" },
   { path: "/input-translation", feature: "inputTranslation" },
-  { path: "/pdf" },
   { path: "/tts" },
-  { path: "/difficult-words" },
   // Advanced is a sidebar GROUP with no page of its own; this path only exists
   // so links made before that change still land somewhere.
   { path: "/advanced" },
-  { path: "/help-and-community" },
-  // Only a yearly member who can gift friends sees it; the page sends anyone else home.
-  { path: "/gift" },
 
   // Detail pages drilled into from a `ConfigNavItem`. They own no sidebar entry — the
   // sidebar lists its links itself — but route exactly like any other page.

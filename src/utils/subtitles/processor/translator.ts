@@ -1,45 +1,29 @@
 import type { SubtitlesFragment } from "../types"
-import type { HostedAiTextStreamRoute } from "@/types/background-stream"
 import type { Config } from "@/types/config/config"
 import type { BatchQueueConfig } from "@/types/config/translate"
 import type { SubtitlePromptContext } from "@/types/content"
-import type { ErrorAction } from "@/utils/error-action"
 import type { MatchedTerm } from "@/utils/glossary/types"
 import type { PromptableProviderRef, SerializableProviderRef } from "@/utils/providers/provider-ref"
 import { LANGUAGE_ENGLISH_NAMES } from "@read-frog/definitions"
-import { toastManager } from "@/components/ui/base-ui/toast"
 import { isLLMProviderConfig } from "@/types/config/provider"
-import { classifySerializedProvider } from "@/utils/analytics-provider"
 import { getLocalConfig } from "@/utils/config/storage"
 import { DEFAULT_PROVIDER_CONFIG } from "@/utils/constants/providers"
 import { TRANSLATION_BATCH_SIZE } from "@/utils/constants/subtitles"
 import { cleanText } from "@/utils/content/utils"
 import { resolveGlossaryTerms } from "@/utils/glossary/active-matcher"
-import { trackGlossaryUsed } from "@/utils/glossary/analytics"
 import { Sha256Hex } from "@/utils/hash"
 import { prepareTranslationText } from "@/utils/host/translate/text-preparation"
 import { normalizePromptContextValue } from "@/utils/host/translate/translate-text"
-import { getBuiltInAiRefusalKind } from "@/utils/hosted-ai/refusal"
 import { i18n } from "@/utils/i18n"
-import { createLogger } from "@/utils/logging/logger"
 import { sendMessage } from "@/utils/message"
 import { getSubtitlesTranslatePrompt } from "@/utils/prompts/subtitles"
 import {
   canResolvedProviderRefGenerateText,
   getProviderCacheIdentity,
-  HostedAiProviderUnavailableError,
   serializeProviderRef,
 } from "@/utils/providers/provider-ref"
 import { resolveProviderRefForCapability } from "@/utils/providers/provider-registry"
 import { getRequestErrorMetaChain } from "@/utils/request/retry-policy"
-
-const log = createLogger("subtitles/processor/translator")
-
-/**
- * One toast for the whole run, not one per batch: the provider is re-resolved
- * per ≤5-cue batch, and every batch of a video hits the same verdict.
- */
-const SUBTITLES_HOSTED_UNAVAILABLE_TOAST_ID = "subtitles-hosted-unavailable"
 
 /**
  * What the resolved provider is being asked to do. Line translation is the
@@ -49,17 +33,6 @@ const SUBTITLES_HOSTED_UNAVAILABLE_TOAST_ID = "subtitles-hosted-unavailable"
  * out a ref the task can only throw on.
  */
 export type SubtitlesTask = "lineTranslation" | "summary" | "segmentation"
-
-/**
- * Line translation and the summary bill against `videoSubtitles`; segmentation
- * has its own route for the wider output budget, but `getHostedFeatureForRoute`
- * collapses it back onto the same status gate.
- */
-const SUBTITLES_TASK_ROUTE: Record<SubtitlesTask, HostedAiTextStreamRoute> = {
-  lineTranslation: "videoSubtitles",
-  summary: "videoSubtitles",
-  segmentation: "videoSubtitlesSegmentation",
-}
 
 /**
  * Our words for the status a provider failed with, which say what to do; its own message is
@@ -86,9 +59,8 @@ function getProviderStatusMessage(error: unknown): string | undefined {
   }
 }
 
-function toFriendlyErrorMessage(error: unknown, providerRef: SerializableProviderRef): string {
-  // Built-in AI's errors are Read Frog's own, and already say what to do.
-  const statusMessage = providerRef.kind === "local" ? getProviderStatusMessage(error) : undefined
+function toFriendlyErrorMessage(error: unknown): string {
+  const statusMessage = getProviderStatusMessage(error)
   if (statusMessage) {
     return statusMessage
   }
@@ -104,11 +76,10 @@ function toFriendlyErrorMessage(error: unknown, providerRef: SerializableProvide
 
 /**
  * Names the provider an error came from, as the user named it in settings: "OpenAI: You
- * exceeded your current quota…" is OpenAI's balance, not Read Frog's. Built-in AI is Read
- * Frog's own, and its errors already say so.
+ * exceeded your current quota…" is OpenAI's balance, not Read Frog's.
  */
 function withProviderName(message: string, providerRef: SerializableProviderRef): string {
-  return providerRef.kind === "local" ? `${providerRef.config.name}: ${message}` : message
+  return `${providerRef.config.name}: ${message}`
 }
 
 export interface SubtitlesVideoContext {
@@ -227,12 +198,6 @@ async function translateSingleSubtitle(
     glossaryEnabled,
     langConfig.targetCode,
   )
-  trackGlossaryUsed(
-    "videoSubtitles",
-    glossaryTerms,
-    langConfig.targetCode,
-    classifySerializedProvider(providerRef),
-  )
   const hashComponents = await buildSubtitleHashComponents(
     text,
     providerRef,
@@ -258,18 +223,9 @@ async function translateSingleSubtitle(
 
 export type SubtitlesProviderResolution<
   Ref extends SerializableProviderRef = SerializableProviderRef,
-> =
-  | { status: "ok"; ref: Ref }
-  | {
-      status: "hostedUnavailable"
-      message: string
-      action?: ErrorAction
-      error: HostedAiProviderUnavailableError
-    }
-  | { status: "notPromptable" }
-  | { status: "none" }
+> = { status: "ok"; ref: Ref } | { status: "notPromptable" } | { status: "none" }
 
-/** Reports without announcing, so callers can tell a plan/quota refusal from "nothing selected". */
+/** Which provider a subtitles task runs on, or why there is none. */
 export async function resolveSubtitlesProvider(
   config: Config,
   task: "lineTranslation",
@@ -294,42 +250,16 @@ export async function resolveSubtitlesProvider(
   if (!resolved) {
     return { status: "none" }
   }
-  try {
-    if (task !== "lineTranslation") {
-      // A summary or a recut is a generation, but the subtitles provider list
-      // is gated on the wider translate capability — so the default Microsoft
-      // provider resolves here legally and then cannot be prompted. Refuse
-      // before serializing: no ref a caller could misuse, and no doomed
-      // hostedAi.status fetch for a provider that will never run the task.
-      if (!canResolvedProviderRefGenerateText(resolved)) {
-        return { status: "notPromptable" }
-      }
-      return { status: "ok", ref: await serializeProviderRef(resolved, SUBTITLES_TASK_ROUTE[task]) }
-    }
-    return { status: "ok", ref: await serializeProviderRef(resolved, SUBTITLES_TASK_ROUTE[task]) }
-  } catch (error) {
-    if (error instanceof HostedAiProviderUnavailableError) {
-      return {
-        status: "hostedUnavailable",
-        message: error.message,
-        action: error.action,
-        error,
-      }
-    }
-    // Nothing else is expected to throw here (serializeProviderRef already
-    // fails open on an unreachable status endpoint). Keep degrading rather
-    // than introducing a new throw into the render path, but leave a trace.
-    log.warn("Provider ref resolution failed", { error })
-    return { status: "none" }
+  // A summary or a recut is a generation, but the subtitles provider list is gated on the
+  // wider translate capability — so the default Microsoft provider resolves here legally and
+  // then cannot be prompted. Refuse before serializing: no ref a caller could misuse.
+  if (task !== "lineTranslation" && !canResolvedProviderRefGenerateText(resolved)) {
+    return { status: "notPromptable" }
   }
+  return { status: "ok", ref: serializeProviderRef(resolved) }
 }
 
-/**
- * Resolve the subtitles provider into a transportable ref. Capability-based so
- * Built-in AI — never a row in providersConfig — is reachable, and serialized
- * once per call so a whole run makes a single hostedAi.status fetch instead of
- * one per fragment.
- */
+/** Resolve the subtitles provider into a transportable ref, or null when there is none for the task. */
 export async function resolveSubtitlesProviderRef(
   config: Config,
   task: "lineTranslation",
@@ -342,39 +272,11 @@ export async function resolveSubtitlesProviderRef(
   config: Config,
   task: SubtitlesTask,
 ): Promise<SerializableProviderRef | null> {
-  return announceSubtitlesProviderResolution(await resolveSubtitlesProvider(config, task))
-}
-
-/** The ref a resolution gave, or null after saying why there is none where that matters. */
-function announceSubtitlesProviderResolution(
-  resolution: SubtitlesProviderResolution,
-): SerializableProviderRef | null {
-  if (resolution.status === "hostedUnavailable") {
-    // Silence here is indistinguishable from "these lines have no translation".
-    const { action } = resolution
-    toastManager.add({
-      type: "error",
-      title: resolution.message,
-      id: SUBTITLES_HOSTED_UNAVAILABLE_TOAST_ID,
-      // A guest's refusal carries a log-in button, and a spent pool below Ultra an upgrade.
-      ...(action && {
-        actionProps: {
-          children: action.label,
-          onClick: () => {
-            toastManager.close(SUBTITLES_HOSTED_UNAVAILABLE_TOAST_ID)
-            void sendMessage("openPage", { url: action.url, active: true })
-          },
-        },
-      }),
-    })
-    return null
-  }
-  // notPromptable degrades silently: unlike a hosted denial (something the
-  // user was refused), it is a configuration state the pre-flight UI explains.
+  const resolution = await resolveSubtitlesProvider(config, task)
   return resolution.status === "ok" ? resolution.ref : null
 }
 
-/** Whether the subtitles provider is an AI (an LLM or Built-in AI) rather than a translation service. */
+/** Whether the subtitles provider is an AI (an LLM) rather than a translation service. */
 export function isSubtitlesProviderAi(config: Config): boolean {
   const resolved = resolveProviderRefForCapability(
     "videoSubtitles",
@@ -452,8 +354,8 @@ export async function fetchSubtitlesSummary(
   providerRef?: PromptableProviderRef | null,
 ): Promise<string | null> {
   // Tri-state ref: a session that already resolved and narrowed its ref passes
-  // it through — re-resolving could mint a different cache identity mid-session
-  // and costs a second hostedAi.status round trip. `null` means the session
+  // it through — re-resolving could mint a different cache identity mid-session.
+  // `null` means the session
   // narrowed to "no promptable provider": skip outright, no message. Omitted
   // means "resolve here" (standalone callers).
   if (providerRef === null) {
@@ -482,7 +384,7 @@ export async function fetchSubtitlesSummary(
 }
 
 /**
- * A batch every line of which failed is thrown, as is one Built-in AI refused any line of.
+ * A batch every line of which failed is thrown.
  * Lines that failed while the rest came back come back with no translation, and
  * `onLinesFailed` gets them, with the error the first of them failed with.
  */
@@ -497,19 +399,7 @@ export async function translateSubtitles(
     return fragments.map((f) => ({ ...f, translation: "" }))
   }
 
-  // A guest or a spent pool is thrown rather than blanked: the cues stay untranslated
-  // instead of passing as translated, and the caller asks to log in or upgrade.
-  const resolution = await resolveSubtitlesProvider(config, "lineTranslation")
-  if (resolution.status === "hostedUnavailable" && getBuiltInAiRefusalKind(resolution.error)) {
-    throw resolution.error
-  }
-  const providerRef = announceSubtitlesProviderResolution(resolution)
-  // Any other refusal, such as a model the status says can't run now, is told in the toast,
-  // which can offer another model, and thrown all the same: blanked, the cues would pass as
-  // translated, and nothing short of a reload would ask for them again.
-  if (resolution.status === "hostedUnavailable") {
-    throw resolution.error
-  }
+  const providerRef = await resolveSubtitlesProviderRef(config, "lineTranslation")
   if (!providerRef) {
     return fragments.map((f) => ({ ...f, translation: "" }))
   }
@@ -530,17 +420,15 @@ export async function translateSubtitles(
 
   const results = await Promise.allSettled(translationPromises)
 
-  // If all translations failed, throw with friendly error message. So does a batch any
-  // cue of which Built-in AI refused, so it is tried again rather than kept as blank.
+  // If all translations failed, throw with friendly error message.
   // The cause keeps the error's code for whoever classifies it.
   const rejections = results.filter((r): r is PromiseRejectedResult => r.status === "rejected")
   const batchError = (reason: unknown) =>
-    new Error(withProviderName(toFriendlyErrorMessage(reason, providerRef), providerRef), {
+    new Error(withProviderName(toFriendlyErrorMessage(reason), providerRef), {
       cause: reason,
     })
-  const refusal = rejections.find((r) => getBuiltInAiRefusalKind(r.reason))
-  if (refusal || (rejections.length === results.length && results.length)) {
-    throw batchError((refusal ?? rejections[0]!).reason)
+  if (rejections.length === results.length && results.length) {
+    throw batchError(rejections[0]!.reason)
   }
   // Lines that failed while the rest came back: the caller may send them again.
   if (rejections.length > 0) {

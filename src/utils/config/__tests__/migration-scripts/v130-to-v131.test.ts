@@ -196,16 +196,19 @@ describe("v130-to-v131 migration", () => {
     }
   })
 
-  it("takes a config from before v127 through Luna to Haiku", async () => {
+  it("takes a config from before v127 through Luna and Haiku onto the user's own providers", async () => {
     for (const series of Object.values(v126TestSeries)) {
       const migrated = await migrateConfig(structuredClone(series.config), 126)
       const serialized = JSON.stringify(migrated)
       expect(serialized).not.toContain(LUNA)
       expect(serialized).not.toContain("read-frog-free-ai")
       expect(serialized).not.toContain("read-frog-advance-ai")
+      // v141 moves every feature off Built-in AI, which this build cannot run.
+      expect(serialized).not.toContain(HAIKU)
     }
     const series = v126TestSeries["prompt-token-migration-coverage"]!
     const migrated = await migrateConfig(structuredClone(series.config), 126)
-    expect(migrated.selectionToolbar.builtInActions.dictionary.providerId).toBe(HAIKU)
+    const { providerId } = migrated.selectionToolbar.builtInActions.dictionary
+    expect(migrated.providersConfig.map((provider) => provider.id)).toContain(providerId)
   })
 })

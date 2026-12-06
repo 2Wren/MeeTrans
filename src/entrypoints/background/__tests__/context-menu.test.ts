@@ -31,13 +31,6 @@ vi.mock("../config", () => ({
   ensureInitializedConfig: ensureInitializedConfigMock,
 }))
 
-vi.mock("@/env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/env")>()
-  return {
-    env: { ...actual.env, WXT_OFFICIAL_SITE_ORIGINS: ["https://readfrog.app"] },
-  }
-})
-
 function createConfig(enabled: boolean): Config {
   return {
     contextMenu: {
@@ -345,45 +338,7 @@ describe("background context menu", () => {
     )
   })
 
-  it.each([
-    [MENU_ID_SELECTION_TRANSLATE, "openSelectionTranslationFromContextMenu"],
-    [MENU_ID_SELECTION_READ_ALOUD, "readAloudSelectionFromContextMenu"],
-    [
-      `${MENU_ID_SELECTION_CUSTOM_ACTION_PREFIX}dictionary`,
-      "openSelectionCustomActionFromContextMenu",
-    ],
-  ])(
-    "routes %s clicks in an ebook reader book section to the top frame",
-    async (menuItemId, messageType) => {
-      registerContextMenuListeners(async () => {})
-
-      const clickHandler = contextMenuClickListeners[0]
-      if (!clickHandler) {
-        throw new Error("Context menu click listener was not registered")
-      }
-
-      // The reader relays the section's selections to the top frame's toolbar,
-      // and the top frame is told so: it never saw this right-click.
-      await clickHandler(
-        {
-          menuItemId,
-          selectionText: "punched",
-          frameId: 7,
-          frameUrl: "blob:https://readfrog.app/0f8e0c55-3c3c-4a6c-9a51-7d5a3b0b6c11",
-          pageUrl: "https://readfrog.app/ebooks/book-1",
-        },
-        { id: 5 },
-      )
-
-      expect(sendMessageMock).toHaveBeenCalledWith(
-        messageType,
-        expect.objectContaining({ selectionText: "punched", fromEbookSection: true }),
-        { tabId: 5, frameId: 0 },
-      )
-    },
-  )
-
-  it("keeps selection menu clicks in another site's blob: frame in that frame", async () => {
+  it("keeps selection menu clicks in a blob: frame in that frame", async () => {
     registerContextMenuListeners(async () => {})
 
     const clickHandler = contextMenuClickListeners[0]
@@ -448,21 +403,6 @@ describe("background context menu", () => {
     }
     return listener
   }
-
-  it("reads the active tab to title the page item", async () => {
-    vi.stubEnv("BROWSER", "chrome")
-    ensureInitializedConfigMock.mockResolvedValue(createConfig(true))
-    registerContextMenuListeners(async () => {})
-
-    await initializeContextMenu()
-    await getSessionStorageListener()({ "translationState.1": { newValue: { enabled: false } } })
-
-    expect(browser.tabs.query).toHaveBeenNthCalledWith(1, { active: true, currentWindow: true })
-    expect(browser.tabs.query).toHaveBeenNthCalledWith(2, { active: true, currentWindow: true })
-    expect(browser.contextMenus.update).toHaveBeenLastCalledWith(MENU_ID_TRANSLATE, {
-      title: "Translate",
-    })
-  })
 
   // Both run unasked: when the menu is built, and when any tab's translation
   // changes. Safari would put its website access dialog up for an active tab on

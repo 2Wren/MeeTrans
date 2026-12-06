@@ -12,7 +12,6 @@ import { getSectionIdFromSearch } from "../../../command-palette/section-scroll"
 import { ConfigItem } from "../../../components/config-item"
 import { ConfigSection } from "../../../components/config-section"
 import { PageLayout } from "../../../components/page-layout"
-import { SiteIntrosItem } from "./site-intros"
 
 /**
  * Two sections. Features: every feature's switch, as the tree they form; a feature's switches
@@ -36,9 +35,6 @@ export function SimpleModePage() {
         {TOP_LEVEL_FEATURES.map((id) => (
           <FeatureRow key={id} id={id} />
         ))}
-      </ConfigSection>
-      <ConfigSection title={i18n.t("options.simpleMode.tips.title")}>
-        <SiteIntrosItem />
       </ConfigSection>
     </PageLayout>
   )

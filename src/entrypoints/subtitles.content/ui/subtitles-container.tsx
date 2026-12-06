@@ -30,11 +30,7 @@ export function SubtitlesContainer() {
         {isVisible && (
           <>
             <SubtitlesView showContent={showContent} />
-            <StateMessage
-              state={showState}
-              message={stateData?.message}
-              requestId={stateData?.requestId}
-            />
+            <StateMessage state={showState} message={stateData?.message} />
           </>
         )}
       </div>

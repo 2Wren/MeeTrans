@@ -72,7 +72,9 @@ export function parentOf(id: FeatureId): FeatureId | undefined {
 }
 
 export function childrenOf(id: FeatureId): FeatureId[] {
-  return FEATURE_IDS.filter((child) => parentOf(child) === id)
+  return FEATURE_IDS.filter(
+    (child) => child !== "selectionToolbar.translate.noteSuggestion" && parentOf(child) === id,
+  )
 }
 
 export const TOP_LEVEL_FEATURES = FEATURE_IDS.filter((id) => parentOf(id) === undefined)

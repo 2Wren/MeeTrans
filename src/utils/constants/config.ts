@@ -11,7 +11,6 @@ import {
   buildImproveWritingActionLayout,
   buildSentenceAnalysisActionLayout,
 } from "@/utils/layout-host/slots"
-import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/providers/provider-registry"
 import {
   BUILT_IN_ACTION_DEFAULT_SHORTCUTS,
   BUILT_IN_ACTION_IDS,
@@ -75,12 +74,10 @@ import { TRANSLATION_NODE_STYLE_ON_INSTALLED } from "./translation-node-style"
 import { DEFAULT_TTS_CONFIG } from "./tts"
 
 export { CONFIG_STORAGE_KEY } from "./config-storage-key"
-export const LAST_SYNCED_CONFIG_STORAGE_KEY = "lastSyncedConfig"
-export const GOOGLE_DRIVE_TOKEN_STORAGE_KEY = "__googleDriveToken"
 
 export const THEME_STORAGE_KEY = "theme"
 export const DEFAULT_DETECTED_CODE = "en" as const
-export const CONFIG_SCHEMA_VERSION = 140
+export const CONFIG_SCHEMA_VERSION = 141
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -106,12 +103,12 @@ const getBuiltInImproveWritingLayout = memoizeBuiltInLayout(buildImproveWritingA
 
 /**
  * Build the code-owned Dictionary action definition in the current UI locale.
- * Only enabled/provider/Notebase state is persisted; callers merge those mutable
+ * Only enabled/provider/shortcut state is persisted; callers merge those mutable
  * fields onto this definition at read time. The layout is generated here too
  * (never persisted), so it always follows the current locale's field names.
  */
 export function createDefaultDictionaryAction(): SelectionToolbarCustomAction {
-  const action = createDictionaryDefinition(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
+  const action = createDictionaryDefinition(DEFAULT_PROVIDER_CONFIG.openai.id)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: field.id.startsWith("dictionary-")
@@ -132,10 +129,10 @@ export function createDefaultDictionaryAction(): SelectionToolbarCustomAction {
 /**
  * The code-owned Sentence Analysis action, built like the Dictionary: from its
  * preset, with `default-` field ids, in the current UI locale, and only its
- * enabled/provider/Notebase state persisted.
+ * enabled/provider/shortcut state persisted.
  */
 export function createDefaultSentenceAnalysisAction(): SelectionToolbarCustomAction {
-  const action = createSentenceAnalysisDefinition(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
+  const action = createSentenceAnalysisDefinition(DEFAULT_PROVIDER_CONFIG.openai.id)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: `default-${field.id}`,
@@ -155,7 +152,7 @@ export function createDefaultSentenceAnalysisAction(): SelectionToolbarCustomAct
  * config without its state reads it as off, as the schema does.
  */
 export function createDefaultImproveWritingAction(): SelectionToolbarCustomAction {
-  const action = createImproveWritingDefinition(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
+  const action = createImproveWritingDefinition(DEFAULT_PROVIDER_CONFIG.openai.id)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: `default-${field.id}`,
@@ -258,17 +255,17 @@ export const DEFAULT_CONFIG: Config = {
     builtInActions: {
       dictionary: {
         enabled: true,
-        providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_DICTIONARY_ACTION_ID],
       },
       sentenceAnalysis: {
         enabled: true,
-        providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_SENTENCE_ANALYSIS_ACTION_ID],
       },
       improveWriting: {
         enabled: true,
-        providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
+        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_IMPROVE_WRITING_ACTION_ID],
       },
     },
@@ -276,7 +273,7 @@ export const DEFAULT_CONFIG: Config = {
     order: [...SELECTION_TOOLBAR_FEATURE_IDS, ...BUILT_IN_ACTION_IDS],
     unpinned: [BUILT_IN_IMPROVE_WRITING_ACTION_ID],
     noteSuggestion: {
-      enabled: true,
+      enabled: false,
       actionId: BUILT_IN_DICTIONARY_ACTION_ID,
       // Fresh installs always carry the OpenAI default provider; suggestions
       // start working the moment the user adds their key, with no hosted plan
@@ -375,63 +372,16 @@ export const DEFAULT_CONFIG: Config = {
   glossary: { ...DEFAULT_GLOSSARY_CONFIG },
   builtInAi: { models: {} },
   difficultWords: {
-    enabled: true,
+    enabled: false,
     shortcut: DEFAULT_DIFFICULT_WORDS_SHORTCUT_KEY,
     lookupActionId: BUILT_IN_DICTIONARY_ACTION_ID,
   },
-  pdf: { viewerButton: true },
-  siteIntros: { enabled: true },
+  pdf: { viewerButton: false },
+  siteIntros: { enabled: false },
 }
 
-/**
- * A fresh install translates pages, selections, inputs and video subtitles with Built-in AI,
- * on its default model. A guest cannot run it there: the first try asks them to log in, or
- * to switch to a machine translator that needs no account. Note suggestions and language
- * detection keep their defaults. Existing configs never read this: they keep the providers
- * they have.
- */
 export function buildFreshDefaultConfig(): Config {
-  return {
-    ...DEFAULT_CONFIG,
-    providersConfig: buildDefaultProviderConfigList(),
-    pageTranslation: {
-      ...DEFAULT_CONFIG.pageTranslation,
-      providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-    },
-    inputTranslation: {
-      ...DEFAULT_CONFIG.inputTranslation,
-      providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-    },
-    videoSubtitles: {
-      ...DEFAULT_CONFIG.videoSubtitles,
-      providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-    },
-    selectionToolbar: {
-      ...DEFAULT_CONFIG.selectionToolbar,
-      features: {
-        ...DEFAULT_CONFIG.selectionToolbar.features,
-        translate: {
-          ...DEFAULT_CONFIG.selectionToolbar.features.translate,
-          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-        },
-      },
-      builtInActions: {
-        dictionary: {
-          enabled: true,
-          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-        },
-        sentenceAnalysis: {
-          enabled: true,
-          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-        },
-        improveWriting: {
-          enabled: true,
-          providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID,
-        },
-      },
-      customActions: [],
-    },
-  }
+  return { ...structuredClone(DEFAULT_CONFIG), providersConfig: buildDefaultProviderConfigList() }
 }
 
 export const PAGE_TRANSLATE_RANGE_ITEMS: Record<PageTranslateRange, { label: string }> = {

@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import { createStore } from "jotai"
 import { describe, expect, it } from "vitest"
-import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/providers/provider-registry"
+import { getAPIProvidersConfig } from "@/utils/config/helpers"
+import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { selectedProviderIdAtom } from "../atoms"
 
 describe("selectedProviderIdAtom", () => {
-  it("opens on the normal Built-in AI provider", () => {
+  it("opens on the provider that leads the list", () => {
     const store = createStore()
 
-    expect(store.get(selectedProviderIdAtom)).toBe(DEFAULT_BUILT_IN_AI_PROVIDER_ID)
+    expect(store.get(selectedProviderIdAtom)).toBe(
+      getAPIProvidersConfig(DEFAULT_CONFIG.providersConfig)[0]!.id,
+    )
   })
 
   it("keeps the provider picked afterwards", async () => {

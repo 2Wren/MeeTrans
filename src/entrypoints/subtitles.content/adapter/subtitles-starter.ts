@@ -2,37 +2,13 @@ import type { AdapterContext } from "./adapter-context"
 import type { SourceSubtitlesCache } from "./source-subtitles-cache"
 import type { SubtitlesSession } from "./subtitles-session"
 import type { SubtitlesSwitch } from "./subtitles-switch"
-import type { FeatureUsageContext } from "@/types/analytics"
-import type { Config } from "@/types/config/config"
-import type { SubtitlesSource } from "@/utils/constants/subtitles"
-import type { I18nKey } from "@/utils/i18n"
-import { ANALYTICS_SURFACE } from "@/types/analytics"
-import { trackFeatureUsed } from "@/utils/analytics"
-import { classifyFailureReason } from "@/utils/analytics-failure-reason"
-import { classifyResolvedProvider, UNKNOWN_FEATURE_PROVIDER } from "@/utils/analytics-provider"
 import { getLocalConfig } from "@/utils/config/storage"
-import { SUBTITLES_SOURCE } from "@/utils/constants/subtitles"
-import { i18n } from "@/utils/i18n"
-import { resolveProviderRefForCapability } from "@/utils/providers/provider-registry"
-import { NoSubtitlesError, ToastSubtitlesError, VideoNotFoundError } from "@/utils/subtitles/errors"
-import { showAiSubtitlesWallToast, showSubtitlesErrorToast } from "@/utils/subtitles/toast"
+import { NoSubtitlesError, VideoNotFoundError } from "@/utils/subtitles/errors"
 import { adPlayingAtom, subtitlesStore } from "../atoms"
 
 export interface SubtitlesStartOptions {
-  analyticsContext?: FeatureUsageContext<"video_subtitles">
   /** Stay silent when the video has no subtitles; see `QUIET_AUTO_START_PLATFORMS`. */
   quiet?: boolean
-}
-
-const LOADING_MESSAGE_KEY = {
-  [SUBTITLES_SOURCE.NATIVE]: undefined,
-  [SUBTITLES_SOURCE.AI]: "subtitles.loadingAiSubtitles",
-} as const satisfies Record<SubtitlesSource, I18nKey | undefined>
-
-/** Translated when shown: this module loads before the content script runs `initI18n`. */
-export function getLoadingMessage(source: SubtitlesSource): string | undefined {
-  const key = LOADING_MESSAGE_KEY[source]
-  return key && i18n.t(key)
 }
 
 type SubtitlesStarterDeps = Pick<
@@ -47,16 +23,12 @@ type SubtitlesStarterDeps = Pick<
     | "sessionVideoId"
     | "segmentationPipeline"
     | "translationCoordinator"
-    | "translationTrigger"
     | "clearRuntimeSession"
     | "shouldSkipTranslationForCurrentTrack"
     | "processPassthroughSubtitles"
     | "processTranslatedSubtitles"
   >
-  subtitlesSwitch: Pick<
-    SubtitlesSwitch,
-    "source" | "handleToggleSubtitles" | "switchSubtitlesFetcher"
-  >
+  subtitlesSwitch: Pick<SubtitlesSwitch, "handleToggleSubtitles" | "startSubtitles">
 }
 
 export class SubtitlesStarter {
@@ -107,38 +79,18 @@ export class SubtitlesStarter {
       return
     }
 
-    void this.subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+    void this.subtitlesSwitch.startSubtitles()
   }
 
-  async startTranslation({ analyticsContext, quiet = false }: SubtitlesStartOptions = {}) {
-    let providerAnalytics = UNKNOWN_FEATURE_PROVIDER
-    let targetLanguage: Config["language"]["targetCode"] | undefined
+  async startTranslation({ quiet = false }: SubtitlesStartOptions = {}) {
     const operationId = this.lifecycle.switchGeneration.current()
-    if (analyticsContext) {
-      this.session.translationTrigger =
-        analyticsContext.surface === ANALYTICS_SURFACE.VIDEO_SUBTITLES_AUTO ? "auto" : "user"
-    }
     this.adOverlappedLoad = subtitlesStore.get(adPlayingAtom)
     // Only the caption load is what an ad can break; a failure after it is the translation's own.
     let loadingSource = false
 
     try {
-      const analyticsConfig = await getLocalConfig()
+      const config = await getLocalConfig()
       if (this.lifecycle.destroyed) return false
-      targetLanguage = analyticsConfig?.language.targetCode
-      // Resolve through the capability registry, not providersConfig: Built-in
-      // AI is synthesized by the registry and is never a row there, so the
-      // lookup returned undefined and every hosted subtitle run was reported as
-      // provider "unknown" — the one metric that would size hosted adoption.
-      providerAnalytics = classifyResolvedProvider(
-        analyticsConfig
-          ? resolveProviderRefForCapability(
-              "videoSubtitles",
-              analyticsConfig.providersConfig,
-              analyticsConfig.videoSubtitles.providerId,
-            )
-          : null,
-      )
       const currentVideoId = this.config.getVideoId?.() ?? ""
       const hasCurrentSession =
         this.session.sessionProcessedFragments.length > 0 &&
@@ -152,8 +104,8 @@ export class SubtitlesStarter {
         // Translated sessions create a coordinator; passthrough sessions only cache rendered fragments.
         if (this.session.translationCoordinator) {
           // A setting changed while subtitles were off, such as the provider, reached no watcher.
-          if (analyticsConfig) {
-            this.session.translationCoordinator.applyConfig(analyticsConfig)
+          if (config) {
+            this.session.translationCoordinator.applyConfig(config)
           }
           // Clear failed states to allow retry on resume
           this.session.translationCoordinator.clearFailed()
@@ -162,14 +114,6 @@ export class SubtitlesStarter {
         } else {
           this.getScheduler()?.supplementSubtitles(this.session.sessionProcessedFragments)
           this.getScheduler()?.setState("idle")
-        }
-        if (analyticsContext && targetLanguage) {
-          void trackFeatureUsed({
-            ...analyticsContext,
-            ...providerAnalytics,
-            target_language: targetLanguage,
-            outcome: "success",
-          })
         }
         return true
       }
@@ -180,9 +124,7 @@ export class SubtitlesStarter {
 
       // A quiet start stays invisible until there is something to show.
       if (!quiet) {
-        this.getScheduler()?.setState("loading", {
-          message: getLoadingMessage(this.subtitlesSwitch.source),
-        })
+        this.getScheduler()?.setState("loading")
       }
 
       loadingSource = true
@@ -192,39 +134,20 @@ export class SubtitlesStarter {
       if (this.lifecycle.isSuperseded(operationId)) return false
       this.session.sessionSubtitles = this.sourceCache.sourceSubtitles
 
-      if (this.session.shouldSkipTranslationForCurrentTrack(analyticsConfig)) {
+      if (this.session.shouldSkipTranslationForCurrentTrack(config)) {
         this.session.processPassthroughSubtitles()
       } else {
-        await this.session.processTranslatedSubtitles(analyticsConfig)
+        await this.session.processTranslatedSubtitles(config)
         if (this.lifecycle.isSuperseded(operationId)) return false
-      }
-      if (analyticsContext && targetLanguage) {
-        void trackFeatureUsed({
-          ...analyticsContext,
-          ...providerAnalytics,
-          target_language: targetLanguage,
-          outcome: "success",
-        })
       }
       return true
     } catch (error) {
-      // Not a failure: the video has none, or an automatic start lost it. Skipping analytics
-      // too, since on a quiet site this is most videos and nothing actually ran.
+      // Not a failure: the video has none, or an automatic start lost it.
       if (quiet && (error instanceof NoSubtitlesError || error instanceof VideoNotFoundError)) {
         if (this.lifecycle.switchGeneration.isCurrent(operationId)) {
           this.subtitlesSwitch.handleToggleSubtitles(false)
         }
         return false
-      }
-
-      if (analyticsContext && targetLanguage) {
-        void trackFeatureUsed({
-          ...analyticsContext,
-          ...providerAnalytics,
-          target_language: targetLanguage,
-          outcome: "failure",
-          failure_reason: classifyFailureReason(error),
-        })
       }
 
       // A deliberate teardown — a superseded switch or a navigation — not a
@@ -236,11 +159,7 @@ export class SubtitlesStarter {
       // A newer start, a navigation reset or a leave owns what the reader sees and the retry slot.
       if (this.lifecycle.isSuperseded(operationId)) return false
 
-      if (
-        loadingSource &&
-        this.subtitlesSwitch.source === SUBTITLES_SOURCE.NATIVE &&
-        this.adOverlappedLoad
-      ) {
+      if (loadingSource && this.adOverlappedLoad) {
         this.retryAfterAdOperationId = operationId
         // The ad already ended while this load was running, so retry now instead of reporting.
         if (!subtitlesStore.get(adPlayingAtom)) {
@@ -250,22 +169,9 @@ export class SubtitlesStarter {
       }
 
       const errorMessage = error instanceof Error ? error.message : String(error)
-      const action = error instanceof ToastSubtitlesError ? error.action : undefined
-      // The source is still AI here: the revert to native after this hides the player, so a failed
-      // AI start is told in a toast over its control, never on the player.
-      const isAiSource = this.subtitlesSwitch.source === SUBTITLES_SOURCE.AI
-
-      if (error instanceof ToastSubtitlesError || isAiSource) {
-        // The loading state has no auto-hide of its own (unlike "error"), so a toast has to clear
-        // it, or the "Loading AI subtitles" pill stays on the player forever.
-        this.getScheduler()?.setState("idle")
-        const showToast = isAiSource ? showAiSubtitlesWallToast : showSubtitlesErrorToast
-        showToast(errorMessage, action)
-      } else {
-        this.getScheduler()?.setState("error", {
-          message: this.config.silentErrors ? "" : errorMessage,
-        })
-      }
+      this.getScheduler()?.setState("error", {
+        message: this.config.silentErrors ? "" : errorMessage,
+      })
       return false
     }
   }

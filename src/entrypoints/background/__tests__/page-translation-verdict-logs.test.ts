@@ -28,8 +28,6 @@ vi.mock("../translation-queues", () => ({
     cancelledScopes: { has: () => false, markScope: () => {} },
   }),
   buildTranslationScopeKey: () => "7:session",
-  getQueuedTranslationRouting: () => ({}),
-  getLocalProviderConfig: () => null,
   shouldUseBatchQueue: () => true,
 }))
 
@@ -43,10 +41,15 @@ async function translate() {
       text: PARAGRAPH,
       langConfig: DEFAULT_CONFIG.language,
       providerRef: {
-        kind: "system",
-        providerId: "read-frog",
-        modelTier: "standard",
-        modelRevision: "1",
+        kind: "local",
+        config: {
+          id: "openai-default",
+          name: "OpenAI",
+          provider: "openai",
+          enabled: true,
+          apiKey: "sk-test",
+          model: { model: "gpt-5.4-mini", isCustomModel: false, customModel: null },
+        },
       },
       scheduleAt: 0,
       hash: "hash",
@@ -91,8 +94,8 @@ describe("page translation verdict logs", () => {
     expect(logs).toEqual([
       logRecord("debug", "The model found no translation needed", {
         text: expect.objectContaining({ preview: PARAGRAPH }),
-        provider: "read-frog",
-        modelTier: "standard",
+        provider: "openai",
+        model: "gpt-5.4-mini",
       }),
     ])
   })

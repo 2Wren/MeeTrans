@@ -5,7 +5,6 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { atom, createStore, Provider } from "jotai"
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest"
 import { configAtom, configFieldsAtomMap } from "@/utils/atoms/config"
-import { difficultWordsTab } from "@/utils/difficult-words/tab-state"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
 import FloatingButton from ".."
@@ -61,11 +60,6 @@ vi.mock("@/utils/atoms/config", async () => {
   }
 })
 
-vi.mock("@/utils/difficult-words/tab-state", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/utils/difficult-words/tab-state")>()),
-  useDifficultWordsAccess: () => ({ data: difficultWordsAccessMock.data }),
-}))
-
 vi.mock("../../../atoms", () => ({
   enablePageTranslationAtom: atom({ enabled: false }),
   isDraggingButtonAtom: atom(false),
@@ -108,7 +102,6 @@ afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   difficultWordsAccessMock.data = "denied"
-  difficultWordsTab.update({ enabled: false, count: 0 })
   vi.mocked(sendMessage).mockReset()
   toastAddMock.mockReset()
   toastCloseMock.mockReset()
@@ -397,32 +390,6 @@ describe("floatingButton controls", () => {
     },
   )
 
-  it("toggles the browser side panel on a normal panel click", () => {
-    vi.useFakeTimers()
-    renderFloatingButton({ clickAction: "panel" })
-
-    const mainButton = getMainButton()
-
-    fireEvent.pointerDown(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 900,
-      clientY: 500,
-    })
-    vi.advanceTimersByTime(349)
-    fireEvent.pointerUp(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 900,
-      clientY: 500,
-    })
-
-    expect(sendMessage).toHaveBeenCalledWith("toggleSidePanel", undefined)
-  })
-
-  // A config brought over from another browser can say "panel".
   it("translates on a panel click in Safari, which has no side panel", () => {
     vi.stubEnv("BROWSER", "safari")
     onTestFinished(() => {
@@ -454,134 +421,6 @@ describe("floatingButton controls", () => {
       expect.objectContaining({ enabled: true }),
     )
     expect(sendMessage).not.toHaveBeenCalledWith("toggleSidePanel", undefined)
-  })
-
-  it("leaves the difficult-words button out for an account it is not open to", () => {
-    difficultWordsAccessMock.data = "denied"
-    renderFloatingButton()
-
-    expect(screen.queryByRole("button", { name: "difficultWords.scanTooltip" })).toBeNull()
-  })
-
-  it("puts the difficult-words button above the translate button and switches marking on", () => {
-    difficultWordsAccessMock.data = "allowed"
-    const setEnabled = vi.spyOn(difficultWordsTab, "setEnabled")
-    renderFloatingButton()
-
-    const difficultWordsButton = screen.getByRole("button", { name: "difficultWords.scanTooltip" })
-    const translateButton = screen.getByRole("button", {
-      name: "options.floatingButton.tooltips.togglePageTranslation",
-    })
-    expect(
-      difficultWordsButton.compareDocumentPosition(translateButton) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-
-    fireEvent.click(difficultWordsButton)
-    expect(setEnabled).toHaveBeenCalledWith(true, "floating_button")
-  })
-
-  it("keeps the way to clear the marks whatever the account's access", () => {
-    difficultWordsAccessMock.data = "signedOut"
-    const setEnabled = vi.spyOn(difficultWordsTab, "setEnabled")
-    renderFloatingButton()
-    act(() => difficultWordsTab.update({ enabled: true, count: 7 }))
-
-    fireEvent.click(screen.getByRole("button", { name: "difficultWords.clearCount" }))
-    expect(setEnabled).toHaveBeenCalledWith(false, "floating_button")
-  })
-
-  it("shows a Firefox sidebar help link when the browser requires an extension user action", async () => {
-    vi.useFakeTimers()
-    vi.mocked(sendMessage).mockResolvedValue({
-      ok: false,
-      reason: "requires-extension-user-action",
-    })
-    renderFloatingButton({ clickAction: "panel" })
-
-    const mainButton = getMainButton()
-
-    fireEvent.pointerDown(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 900,
-      clientY: 500,
-    })
-    vi.advanceTimersByTime(349)
-    fireEvent.pointerUp(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 900,
-      clientY: 500,
-    })
-
-    await act(async () => {
-      await Promise.resolve()
-    })
-
-    expect(toastAddMock).toHaveBeenCalledWith({
-      id: "firefox-sidebar-user-action",
-      positionerProps: {
-        anchor: mainButton,
-        side: "left",
-        sideOffset: 8,
-      },
-      type: "info",
-      title: expect.anything(),
-    })
-
-    const toastContent = toastAddMock.mock.calls[0]?.[0]?.title
-    expect(toastContent).toBeDefined()
-    render(<>{toastContent}</>)
-
-    expect(screen.getByText("sidePanel.firefoxUserActionHint")).toBeInTheDocument()
-    const link = screen.getByRole("link", { name: "sidePanel.firefoxUserActionHelpText" })
-    expect(link).toHaveAttribute("href", "sidePanel.firefoxUserActionHelpUrl")
-    expect(link).toHaveAttribute("target", "_blank")
-    expect(link).toHaveAttribute("rel", "noopener noreferrer")
-  })
-
-  it("places Firefox sidebar help to the right of a left-side floating button", async () => {
-    vi.useFakeTimers()
-    vi.mocked(sendMessage).mockResolvedValue({
-      ok: false,
-      reason: "requires-extension-user-action",
-    })
-    renderFloatingButton({ clickAction: "panel", side: "left" })
-
-    const mainButton = getMainButton()
-
-    fireEvent.pointerDown(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 20,
-      clientY: 500,
-    })
-    vi.advanceTimersByTime(349)
-    fireEvent.pointerUp(mainButton, {
-      pointerId: 1,
-      pointerType: "mouse",
-      button: 0,
-      clientX: 20,
-      clientY: 500,
-    })
-
-    await act(async () => {
-      await Promise.resolve()
-    })
-
-    expect(toastAddMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        positionerProps: {
-          anchor: mainButton,
-          side: "right",
-          sideOffset: 8,
-        },
-      }),
-    )
   })
 
   it("keeps translate as a normal click action", () => {

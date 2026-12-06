@@ -7,39 +7,12 @@ import {
 
 describe("tab lookups that don't make Safari ask for website access", () => {
   afterEach(() => {
-    vi.unstubAllEnvs()
     vi.restoreAllMocks()
-  })
-
-  it.each(["chrome", "edge", "firefox"])("queries tabs unchanged in %s", async (target) => {
-    vi.stubEnv("BROWSER", target)
-    // A spy takes the callback overload's type, so an implementation stands in
-    // for mockResolvedValue.
-    const query = vi.spyOn(browser.tabs, "query").mockImplementation(async () => [{ id: 1 }])
-
-    await expect(
-      queryTabsWithoutAccessPrompt({ active: true, currentWindow: true }),
-    ).resolves.toEqual([{ id: 1 }])
-    expect(query).toHaveBeenCalledExactlyOnceWith({ active: true, currentWindow: true })
-  })
-
-  it.each(["chrome", "edge", "firefox"])("gets the tab directly in %s", async (target) => {
-    vi.stubEnv("BROWSER", target)
-    const get = vi
-      .spyOn(browser.tabs, "get")
-      .mockImplementation(async () => ({ id: 7, url: "https://example.com/" }))
-
-    await expect(getTabWithoutAccessPrompt(7)).resolves.toEqual({
-      id: 7,
-      url: "https://example.com/",
-    })
-    expect(get).toHaveBeenCalledExactlyOnceWith(7)
   })
 
   // A tab on a site Safari hasn't allowed never matches a `url` filter, so the
   // filter keeps Safari from asking about it.
-  it("limits Safari's queries to web pages", async () => {
-    vi.stubEnv("BROWSER", "safari")
+  it("limits queries to web pages", async () => {
     const query = vi.spyOn(browser.tabs, "query").mockImplementation(async () => [])
 
     await queryTabsWithoutAccessPrompt({ active: true, currentWindow: true })
@@ -51,8 +24,7 @@ describe("tab lookups that don't make Safari ask for website access", () => {
     })
   })
 
-  it("in Safari, looks the tab up among the ones it may access instead of getting it", async () => {
-    vi.stubEnv("BROWSER", "safari")
+  it("looks the tab up among the ones it may access instead of getting it", async () => {
     const query = vi.spyOn(browser.tabs, "query").mockImplementation(async () => [
       { id: 3, url: "https://example.com/" },
       { id: 7, url: "https://example.org/" },

@@ -154,7 +154,9 @@ describe("setupIframeInjection", () => {
     ])
     storageGetItemMock.mockResolvedValue({ enabled: true })
     executeScriptMock.mockResolvedValue(undefined)
-    tabsQueryMock.mockResolvedValue([])
+    tabsQueryMock.mockImplementation(async () => [
+      { id: currentTabId, ...(await tabsGetMock(currentTabId)) },
+    ])
   })
 
   afterEach(() => {
@@ -534,6 +536,7 @@ describe("setupIframeInjection", () => {
     const { onCompleted } = await setupSubject()
     // The frame itself matches a rule that injects into iframes.
     getLocalConfigMock.mockResolvedValue(createConfig({ eagerIframeInjection: true }))
+    tabsQueryMock.mockResolvedValue([])
 
     await onCompleted(createDetails({ url: "https://reader.example/frame" }))
 

@@ -1,15 +1,6 @@
 name: Read Frog
-extName: "Read Frog - Traducción con IA y flashcards"
-extDescription: "Traducción bilingüe con IA para webs y subtítulos de YouTube, Netflix y X. Guarda palabras nuevas y repásalas con flashcards."
-uninstallSurveyUrl: https://tally.so/r/nPK6Ob
-account:
-  login: Iniciar sesión
-  webApp: Aplicación web
-  logout: Cerrar sesión
-  logoutError: No se pudo cerrar sesión. Inténtalo de nuevo.
-  grantAccess: Conceder acceso
-  grantAccessHint: Necesita acceso a readfrog.app
-  grantAccessError: No se pudo conceder el acceso. Inténtalo de nuevo.
+extName: "Read Frog for Safari"
+extDescription: "Traducción bilingüe con IA para webs y subtítulos de YouTube, Netflix y X."
 dataTypes:
   string: Texto
   number: Número
@@ -18,12 +9,7 @@ contextMenu:
   translateSelection: Traducir "%s"
   readAloudSelection: Leer en voz alta "%s"
   showOriginal: Mostrar original
-sidePanel:
-  firefoxUserActionHint: En Firefox, abre Read Frog desde la barra lateral del navegador.
-  firefoxUserActionHelpText: Aprende a abrir la barra lateral de Firefox
-  firefoxUserActionHelpUrl: https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
-  theme: Tema
   autoLang: Auto
   sourceLang: Origen
   targetLang: Destino
@@ -34,7 +20,6 @@ popup:
   translate: Traducir
   showOriginal: Mostrar original
   enabledFloatingButton: Activar botón flotante
-  enabledSelectionToolbar: Activar barra de selección
   alwaysTranslate: Traducir siempre este sitio
   addToWhitelist: Activar extensión en este sitio
   addToBlacklist: Desactivar extensión en este sitio
@@ -51,28 +36,8 @@ popup:
         action: Haz clic para cambiar a bilingüe
   hub:
     tooltip: Traduce texto con varios modelos al mismo tiempo
-  blog:
-    notification: Novedades de Read Frog
   aiSmartContext: Contexto inteligente de IA
   aiSmartContextDescription: Usa el contexto de la página web para mejorar la calidad de la traducción. Requiere un proveedor LLM.
-  storeReview:
-    title: ¿Te gusta Read Frog?
-    description: Una reseña en la tienda ayuda a que otros lectores lo descubran.
-    action: Escribir una reseña
-    dismiss: Descartar
-  more:
-    title: Más
-    help: Ayuda
-    tutorial: Tutorial
-    emailUs: Escríbenos
-    featureRequest: Sugerir una función
-    bugReport: Informar de un fallo
-    diagnosePage: "Diagnosticar esta página"
-    community: Comunidad
-    joinDiscord: Unirse a Discord
-    joinWechat: Unirse al grupo de WeChat
-    starGithub: Marcar con estrella en GitHub
-    rateUs: Calificarnos
 errorRecovery:
   title: Algo salió mal
   description: El modo de recuperación está activo. Puedes exportar tu configuración actual como copia de seguridad y luego restablecer la configuración e intentarlo de nuevo.
@@ -111,125 +76,15 @@ options:
     settings: Configuración
     features: Funciones
     translation: Traducción
-    product: Producto
-  pdf:
-    title: "PDF"
-    pageDescription: "Traduce PDF, o léelos con las herramientas de Read Frog, en el sitio web de Read Frog."
-    demoImageAlt: "El visor de PDF del navegador, con el botón «Abrir en Read Frog» arriba a la derecha"
-    open: "Abrir"
-    translate:
-      title: "Traducir PDF"
-      description: "Traduce un PDF entero con las fórmulas, tablas e imágenes en su sitio, y léelo en línea junto al original."
-    read:
-      title: "Leer PDF"
-      description: "Abre un PDF de tu ordenador en el lector de PDF de Read Frog, donde al seleccionar texto se traduce. El PDF se queda en tu navegador y nunca se sube."
-      viewerButton:
-        title: "Mostrar «Abrir en Read Frog» en el visor de PDF del navegador"
-        description: "La extensión no funciona dentro del visor de PDF integrado en el navegador. Este botón abre el mismo PDF en el lector de PDF de Read Frog."
   tools:
     translationHub: Centro de traducción
-  helpAndCommunity:
-    title: Ayuda y comunidad
-    pageDescription: Aprende a usar Read Frog, pide ayuda al equipo o únete a otros usuarios en la comunidad.
-    help:
-      title: Ayuda
-    tutorial:
-      title: Tutorial
-      description: Lee la documentación y aprende a usar Read Frog
-    email:
-      title: Escríbenos
-      description: Contacta directamente con el equipo en support@readfrog.app
-    featureRequest:
-      title: Sugerir una función
-      description: Propón una idea y vota lo que el equipo construirá a continuación
-    roadmap:
-      title: Hoja de ruta
-      description: Mira en qué trabaja el equipo ahora y qué viene después
-    bugReport:
-      title: Informar de un fallo
-      description: Abre un ticket de soporte y síguelo hasta que se resuelva
-    troubleshooting:
-      title: "Solución de problemas"
-    diagnostics:
-      title: "Exportar diagnóstico"
-      description: "Guarda los registros recientes y tu configuración, sin las claves de API, para adjuntarlos a un informe de error"
-      exportSuccess: "Diagnóstico guardado"
-      exportFailed: "No se pudo exportar el diagnóstico"
-    community:
-      title: Comunidad
-    discord:
-      title: Discord
-      description: Habla en tiempo real con el equipo y con otros usuarios
-    wechat:
-      title: Grupo de WeChat
-      description: Escanea el código QR para unirte al grupo de discusión de WeChat
-      qrCodeAlt: Código QR de WeChat
-  usage:
-    title: Uso
-    pageDescription: Tu plan y cuánta cuota de IA te queda.
-    notSignedIn: Sin iniciar sesión
-    guest: Invitado
-    manageSubscription: Gestionar suscripción
-    logInToView: Inicia sesión para verlo
-    footer:
-      logIn: Inicia sesión y recibe cuota de IA gratis cada semana
-      upgrade: Pásate a Pro para desbloquear los subtítulos con IA y más cuota de IA integrada
-      upgradeAction: Mejorar plan
-    signedInBrowsers:
-      title: Navegadores con sesión iniciada
-      description: "Una cuenta puede tener la sesión iniciada en hasta $1 navegadores a la vez. Al iniciarla en uno más, se cierra la del navegador que la inició primero."
-      current: Actual
-      lastActive: "Activo $1"
-      today: "hoy"
-      yesterday: "ayer"
-      daysAgo: "hace $1 días"
-      signedInOn: "Sesión iniciada el $1"
-      signOut: Cerrar sesión
-      signOutLabel: "Cerrar sesión en $1"
-      signOutOthers: Cerrar sesión en los demás navegadores
-      unknownBrowser: Navegador desconocido
-      loadError: No se pudieron cargar los navegadores con sesión iniciada.
   apiProviders:
     title: Proveedores de API
     pageDescription: Usa los modelos integrados de Read Frog o conecta servicios de IA de terceros y elige cuál se encarga de cada función.
     description: Usa los modelos integrados de Read Frog o añade proveedores de terceros. Más de 20 proveedores vienen preconfigurados, y puedes añadir API personalizadas compatibles con Chat Completions u Open Responses.
     configTitle: Configuración de proveedores
     addProvider: Añadir proveedor
-    builtInProvider: Modelos integrados
     thirdPartyProviders: Proveedores de terceros
-    builtInModel:
-      reasoningDescription: "Cuánto piensa $1 antes de responder. Los niveles más altos manejan mejor los textos difíciles, pero responden más despacio y consumen más de tu cuota."
-      reasoningDefault: "Predeterminado"
-      reasoningLevels:
-        none: "Desactivado"
-        minimal: "Mínimo"
-        low: "Bajo"
-        medium: "Medio"
-        high: "Alto"
-        xhigh: "Muy alto"
-      unavailableTitle:
-        temporary: "$1 no está disponible temporalmente"
-        removed: "$1 ya no se ofrece"
-      unavailableDescription: "Las funciones que lo usan muestran un error mientras no pueda ejecutarse. Para continuar, cámbialas a $1."
-      unavailableDescriptionNoAlternatives: "Las funciones que lo usan muestran un error mientras no pueda ejecutarse. Para continuar, cámbialas a otro proveedor."
-    builtInAiUsage:
-      title: Cuota de IA integrada
-      remaining: "$1% restante"
-      supportedFeatures: "Compatible con $1 funciones"
-      resetsAt: "Se restablece el $1"
-      daily: Cuota diaria
-      weekly: Cuota semanal
-      oneTime: Crédito de regalo
-      expiresAt: "Caduca el $1"
-      features:
-        pageTranslation: Traducción de página
-        customAction: Acciones de IA personalizadas
-        noteSuggestion: Sugerencias de notas
-        selectionTranslation: Traducción de la selección
-        videoSubtitles: Subtítulos de video
-        inputTranslation: Traducción de entrada
-        languageDetection: Detección de idioma
-        pdfTranslation: Traducción de PDF
     sponsorCta: Obtén IA rápida y rentable
     sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash al 50 %"
     sponsorCtaIfapi: "+10 % de saldo con el código READFROG"
@@ -256,7 +111,6 @@ options:
       fields:
         name: Nombre
         description: Descripción
-        apiKey: Clave API
         baseURL: Base URL
         url: URL
         optional: Opcional
@@ -271,12 +125,8 @@ options:
       featureWouldLoseProvider: 'No se puede eliminar: "$1" se quedaría sin ningún proveedor que pueda ejecutarla.'
       providerInUseCannotDisable: 'No se puede desactivar "$1" porque actualmente lo usan $2 función(es).'
       duplicateProviderName: 'Nombre de proveedor duplicado "$1"'
-      defaultProvider:
-        translate: Establecer como proveedor de traducción predeterminado
       models:
         translate:
-          title: Modelo de traducción
-          customTitle: Modelo de traducción personalizado
           placeholder: Selecciona un modelo
         fetchModels: Obtener modelos disponibles
         fetchError: No se pudieron obtener los modelos
@@ -316,9 +166,6 @@ options:
       name:
         customChatComplete: Personalizado Chat Complete
         customResponses: Personalizado Responses
-      attribution:
-        builtInAi: Modelo estándar alojado por Read Frog. Gratis al iniciar sesión, con cuota semanal.
-        builtInAiAdvance: Modelo avanzado alojado por Read Frog, exclusivo para miembros Ultra. Consume la cuota más rápido que los modelos estándar.
       description:
         openai: API oficial de OpenAI para los modelos GPT
         azure: Modelos OpenAI hospedados en Azure mediante tus implementaciones
@@ -440,83 +287,6 @@ options:
         urlPattern: Patrón de URL
     config:
       title: Configuración
-      googleDrive:
-        title: Sincronización cloud con Google Drive
-        description: Descarga la configuración cuando la remota es más reciente, sube la configuración cuando la local es más reciente. Tus glosarios viajan en un archivo propio y se fusionan término a término en vez de reemplazarse.
-        sync: Sincronizar con Google Drive
-        syncing: Sincronizando...
-        syncSuccess:
-          uploaded: Configuración local subida a la nube
-          downloaded: Configuración remota aplicada
-          sameChanges: Los mismos cambios de configuración en ambos lados, sincronizado
-          noChange: La configuración ya está sincronizada
-          unresolved: Conflictos de configuración resueltos y sincronizados
-        syncError: Error al sincronizar la configuración, inténtalo de nuevo
-        accountChangedError: La cuenta de Google conectada cambió mientras el diálogo estaba abierto. No se subió nada; vuelve a sincronizar.
-        metadataCorrupted: Metadatos de sincronización dañados, configuración remota aplicada
-        lastSyncTime: Última sincronización a las
-        logout: Cerrar sesión
-        logoutSuccess: Sesión de cuenta de Google cerrada
-        unsupported: La sincronización con Google Drive aún no está disponible en este navegador
-        unresolved:
-          title: Resolución de sincronización de configuración
-          description: Las configuraciones local y remota difieren. Elige qué versión conservar para cada campo.
-          resolved: Resuelto
-          unresolved: Sin resolver
-          localValue: Valor local
-          remoteValue: Valor remoto
-          useLocal: Usar local
-          useRemote: Usar remoto
-          useAllLocal: Usar todo local
-          useAllRemote: Usar todo remoto
-          reset: Restablecer selección
-          progress: $1/$2 cambios resueltos
-          confirm: Confirmar sincronización
-          cancel: Cancelar
-          hasUnresolvedInChildren: ⚠ Contiene cambios sin resolver
-          item: elemento
-          items: elementos
-          unresolvedPrompt: "[Unresolved - Please select]"
-          localLatest: Local más reciente
-          remoteLatest: Remoto más reciente
-          bothChanged: Ambos cambiaron
-          localChanged: Local cambió
-          remoteChanged: Remoto cambió
-          configValid: La configuración es válida
-          configInvalid: La configuración no es válida
-          resolveToContinue: Resuelve los conflictos para continuar
-          validationAlert:
-            title: La configuración combinada tiene errores de validación.
-            description: "Ajusta las diferencias siguientes para corregir:"
-          moreErrors: ...y $1 errores más
-        glossary:
-          thisDevice: Este dispositivo
-          cloud: Nube
-          deleted: Eliminado
-          disabled: desactivado
-          upToDate: Los glosarios ya están sincronizados
-          uploaded: Glosarios subidos a la nube
-          merged: "Glosarios sincronizados: $1 añadidos, $2 actualizados, $3 eliminados"
-          undo: Deshacer
-          undone: Glosarios restaurados a como estaban antes de la sincronización
-          undoUnavailable: "Esa acción ya no se puede deshacer: tus glosarios han cambiado desde entonces."
-          retry: El glosario cambió durante la sincronización. Vuelve a ejecutarla.
-          accountChangedRetry: La cuenta de Google conectada cambió mientras el diálogo estaba abierto. No se subió nada; vuelve a sincronizar.
-          busy: Otra pestaña está sincronizando tus glosarios ahora mismo.
-          malformed: No se pudo leer el archivo de glosarios de tu Drive, así que no se cambió nada.
-          versionTooNew: Ese archivo de glosarios lo escribió una versión más reciente de Read Frog. Actualiza la extensión primero.
-          duplicateFiles: Tu Drive tiene más de un archivo de glosarios. No se cambió nada - elimina el sobrante.
-          capExceeded: "La fusión superaría el límite de glosarios en $1. No se cambió nada."
-          failed: Falló la sincronización de glosarios
-          review:
-            title: Revisa esta sincronización de glosarios
-            description: Elige qué conservar donde las dos copias no coinciden.
-            firstSync: "Primera sincronización en este dispositivo: $1 llegan de la nube, $2 se suben."
-            accountChanged: "Has iniciado sesión como $1, que no es la cuenta con la que este dispositivo se sincronizó por última vez. Sus $2 filas de glosario se subirán a esta cuenta. Para quedarte solo con los glosarios de esta cuenta, cancela, borra los de aquí y sincroniza de nuevo."
-            destructive: "Esta sincronización elimina $1 de las $2 filas de glosario de este dispositivo."
-            moreConflicts: "Hay $1 diferencias más que no se muestran. Cada una conserva la elección de la fusión."
-            confirm: Sincronizar
-            cancel: Cancelar
       manualSync:
         title: Sincronización manual de configuración
         description: Importa y exporta tu configuración manualmente, con tus glosarios incluidos
@@ -583,10 +353,6 @@ options:
       beta:
         title: Experiencia beta
         description: Activa funciones experimentales que todavía pueden ser inestables
-      analytics:
-        title: Ayuda a mejorar la experiencia de usuario
-        tooltip: Cuando está activado, Read Frog envía señales anónimas de uso del producto para que podamos detectar errores, verificar la fiabilidad de las funciones, mejorar el rendimiento y el acabado de la UX, y priorizar trabajos futuros.
-        description: Mejora Read Frog ayudándonos a localizar errores, pulir la interfaz y más
   shortcuts:
     title: Atajos
     pageDescription: Define las teclas que traducen, leen en voz alta y ejecutan acciones AI mientras lees.
@@ -597,9 +363,6 @@ options:
     translationMode:
       title: Modo de traducción
       description: Alterna entre bilingüe y solo traducción.
-    difficultWords:
-      title: Buscar palabras difíciles
-      description: Resalta las palabras de la página que probablemente no conoces. Púlsalo otra vez para borrarlas.
     selectionTranslation:
       title: Traducción de la selección
       description: Traduce el texto que seleccionaste.
@@ -679,11 +442,6 @@ options:
         description: Configura los sitios web donde se debe desactivar el botón flotante
         enterUrlPattern: Introduce patrón de URL
         urlPattern: Patrón de URL
-    clickAction:
-      title: Acción al hacer clic
-      description: Elige la acción al hacer clic en el botón flotante
-      panel: Abrir panel lateral
-      translate: Alternar traducción de página
     closeMenu:
       title: Ocultar botón flotante
     pageTranslationOff: "La traducción de páginas está desactivada en el modo simple"
@@ -711,12 +469,6 @@ options:
         description: Muestra el botón de traducción en la barra de herramientas
       speak:
         description: Muestra el botón de voz, que lee en voz alta el texto seleccionado
-      noteSuggestion:
-        description: Después de traducir una selección con un proveedor de IA, sugerir palabras para guardar en tu Notebase
-        action: Acción
-        actionDescription: La acción que genera la sugerencia
-        provider: Proveedor
-        providerDescription: El proveedor de IA que genera la sugerencia
     display:
       title: Visualización
       visible:
@@ -750,20 +502,11 @@ options:
       pageDescription: Escribe tus propios prompts y ejecútalos sobre el texto seleccionado desde la barra de selección. Los datos, el estilo y la interacción de cada resultado son totalmente personalizables.
       description: Añade tus propias acciones AI estructuradas para texto seleccionado
       configTitle: Configuración de acciones
-      introVideo:
-        trigger: "Ver vídeo"
-        title: "Acciones AI personalizadas en 30 segundos"
       builtIn: Integrada
       add: Añadir acción AI
       edit: Editar acción AI
       empty: Aún no hay acciones AI personalizadas
       noEnabledLlmProvider: Activa al menos un proveedor LLM antes de crear acciones AI personalizadas
-      tabs:
-        config: Configuración
-        notebase: Notebase
-        hasErrors: Hay errores
-        connected: Conectado
-        needsAttention: Requiere atención
       form:
         name: Nombre
         customize: Personalizar
@@ -882,51 +625,6 @@ options:
             tooLong: Este diseño supera los $1 caracteres y no se puede guardar.
             fieldNotShown: «$1» no aparece en este diseño.
             reservedFieldName: El nombre de campo «$1» está reservado en los diseños. Cambia el nombre del campo.
-        notebase:
-          title: Conexión de Notebase
-          description: Guarda los resultados estructurados de esta acción en una Notebase remota.
-          loginRequiredTitle: Inicia sesión para configurar Notebase
-          loginRequiredDescription: Inicia sesión en readfrog.app antes de elegir una Notebase o editar asignaciones.
-          loginRequiredConnectedDescription: Esta conexión fue creada por la cuenta de abajo. Si inicias sesión con la misma cuenta, se restaurarán las asignaciones de campos. Si inicias sesión con otra cuenta, las asignaciones anteriores se borrarán al crear o conectar una Notebase.
-          loginAction: Iniciar sesión
-          connectedAccountLabel: Cuenta conectada
-          currentAccountLabel: Cuenta actual
-          unknownConnectedAccount: Cuenta desconocida
-          tableLabel: Notebase
-          tablePlaceholder: Selecciona una Notebase
-          tableClearOption: Desconectar Notebase
-          clearConnectionAction: Borrar conexión
-          refreshAction: Actualizar
-          emptyTitle: Aún no hay Notebases
-          emptyDescription: Crea una Notebase en readfrog.app y vuelve aquí para asignar campos.
-          openNotebaseAction: Abrir Notebase
-          accessDeniedTitle: No se puede acceder a Notebase
-          accessDeniedDescription: Esta cuenta no tiene permiso para cargar datos de Notebase.
-          listErrorTitle: No se pudieron cargar las Notebases
-          listErrorDescription: Intenta actualizar la lista de Notebase de nuevo en un momento.
-          accountMismatchTitle: La conexión de Notebase pertenece a otra cuenta
-          accountMismatchDescription: Esta conexión está vinculada a la cuenta conectada de abajo. Bórrala o elige una Notebase disponible para la cuenta actual.
-          tableUnavailableTitle: La Notebase seleccionada ya no está disponible
-          tableUnavailableDescription: Esta Notebase ya no existe o no se puede abrir. Borra la conexión o elige otra Notebase.
-          tableUnavailableOption: no disponible
-          schemaErrorTitle: No se pudo cargar el esquema de la Notebase
-          schemaErrorDescription: Intenta actualizar el esquema de nuevo en un momento.
-          schemaLoading: Cargando esquema de la Notebase...
-          mappingsLabel: Asignaciones de campos
-          localFieldLabel: Campo de acción
-          remoteFieldLabel: Campo de Notebase
-          columnUnavailableOption: eliminado
-          invalidMappingsTitle: Algunas asignaciones requieren atención
-          invalidMappingsDescription: Las asignaciones no válidas se conservan. Corrígelas antes de guardar en Notebase.
-          noFieldSavedTitle: "Ningún campo se guarda en esta Notebase"
-          noFieldSavedDescription: "Elige un campo de Notebase para al menos un campo y así poder guardar notas."
-          mappingSummary: "Se guardan $1 · Omitidos $2 · Sin decidir $3"
-          skipFieldOption: "No guardar"
-          undecidedFieldPlaceholder: "Elige un campo de Notebase o no guardar"
-          mappingMissingLocal: El campo de acción asignado ya no existe.
-          mappingMissingRemote: El campo de Notebase asignado ya no existe.
-          mappingMissingSchema: Actualiza el esquema de la Notebase para validar esta asignación.
-          mappingIncompatible: Los tipos de campo ya no coinciden.
         tokens:
           selection: Contenido del texto seleccionado
           paragraphs: Texto de párrafos intersectados unido con líneas en blanco, truncado a los primeros 2000 caracteres cuando se envía a acciones AI personalizadas
@@ -1142,7 +840,6 @@ options:
         duplicateFieldKey: Los nombres de campo deben ser únicos
   advanced:
     title: Avanzado
-    pageDescription: Ajustes potentes que no forman parte del uso diario.
     glossary:
       title: Glosario
       pageDescription: Da una traducción fija a las palabras que te importan y elige dónde se aplica cada lista.
@@ -1249,24 +946,6 @@ options:
           confirm: Confirmar
           cancel: Cancelar
           description: "Se eliminarán permanentemente los $1 términos. Esta acción no se puede deshacer."
-  difficultWords:
-    title: Palabras difíciles
-    pageDescription: Resalta las palabras de una página que probablemente no conoces. Haz clic en una para consultarla y marca las que conoces para que no vuelvan a resaltarse.
-    enable:
-      title: Activar palabras difíciles
-      description: Muestra el botón de búsqueda en la ventana emergente y en el botón flotante, y activa su atajo
-    usage:
-      title: Uso
-    lookupAction:
-      title: Al hacer clic en una palabra se ejecuta
-      description: La acción AI que se abre al hacer clic en una palabra resaltada. El Diccionario integrado, salvo que elijas otra.
-    levels:
-      title: Tu nivel de lectura
-      description: Cada idioma tiene el suyo. Se te pregunta la primera vez que buscas en una página en ese idioma y se ajusta a medida que marcas las palabras que conoces.
-      empty: Ninguno todavía. La primera vez que busques en una página en un idioma, se te preguntará tu nivel en él.
-      known: Probablemente conoces las $1 palabras más comunes
-      loginRequired: Inicia sesión para ver y cambiar tu nivel en cada idioma
-      loadError: No se pudieron cargar tus niveles de lectura. Inténtalo más tarde.
   contextMenu:
     title: Menú contextual
     pageDescription: Controla las opciones de Read Frog en el menú contextual del navegador.
@@ -1488,8 +1167,6 @@ options:
       title: Voz
       selectPlaceholder: Selecciona una voz
       noVoicesFound: No se encontraron voces
-      readFrog:
-        title: Usar la voz de Read Frog
       language:
         title: Voz por idioma
         description: Elige un idioma y luego la voz que lo lee en voz alta. Restablecer devuelve la voz que Read Frog elige para ese idioma.
@@ -1531,18 +1208,6 @@ options:
       pauseOnHover:
         title: Pausar al pasar el cursor
         description: Pausa el vídeo mientras el puntero se detiene sobre los subtítulos y lo reanuda al apartarlo. Hacer clic en una palabra para buscarla siempre pausa.
-    aiQuota:
-      title: Cuota de subtítulos con IA
-      description: El reconocimiento de voz con IA te da subtítulos precisos para cualquier vídeo
-      upgradeRequired: Los subtítulos con IA requieren una suscripción Pro o Ultra
-      pools:
-        subscription: Cuota mensual
-        launchBonus: Regalo de lanzamiento
-      resetsOn: Se restablece el $1
-      expiresOn: Caduca el $1
-      loadError: No se pudo cargar tu cuota. Inténtalo de nuevo más tarde.
-      remainingOf: Quedan $1 / $2 min
-      used: Usados $1 min
     style:
       title: Estilo de subtítulos
       description: Modo de visualización, posición, fuentes, colores y fondo, ajustados sobre una vista previa en vivo
@@ -1643,11 +1308,6 @@ options:
     title: "Modo simple"
     pageDescription: "Una función que desactivas es como si no estuviera instalada: deja de aparecer en las páginas web y sus atajos no hacen nada. Su configuración se conserva, así que al volver a activarla todo queda como estaba."
     drawerDescription: "Las funciones que desactives desaparecen en todas partes. Su configuración se conserva"
-    tips:
-      title: "Consejos"
-      siteIntros:
-        title: "Presentar funciones en sitios web"
-        description: "En ChatGPT, Claude y sitios de artículos, libros electrónicos y diccionarios, una tarjeta cuenta lo que Read Frog puede hacer ahí. Como mucho una por semana."
     features:
       title: "Funciones"
       customActions:
@@ -1692,72 +1352,13 @@ options:
       glossary:
         title: "Glosario"
         description: "Traduce las palabras que te importan como tú decidiste"
-  gift:
-    title: "Regala Pro"
-    pageDescription: "Regala a tus amigos un mes de Pro de prueba. Cuando un amigo paga tras la prueba, recibes 10 millones de tokens."
-    createInvite: "Crear enlace de invitación"
-    createInviteError: "No se pudo crear el enlace de invitación"
-    loadError: "No se pudieron cargar tus regalos. Inténtalo más tarde."
-    slotsLeft: "Disponibles: $1 de $2"
-    slotsUsedUp: "Ya regalaste los $1 de este año"
-    nextSlots: "Los cupos del próximo año se abren el $1"
-    dialog:
-      title: "Regala un mes de Pro"
-      description: "Como miembro anual, este año puedes regalarlo a $1 amigos."
-      friendLabel: "Amigo"
-      friendValue: "Un mes de Pro gratis"
-      friendNote: "Añade una tarjeta al aceptarlo"
-      youLabel: "Tú"
-      youValue: "10 millones de tokens"
-      youNote: "Cuando tu amigo pague tras la prueba"
-      later: "Ahora no"
-      go: "Regalar"
-    album:
-      title: "Álbum de sellos de Read Frog"
-      count: "$1 sellos"
-      stampValue: "1 mes"
-      slot:
-        next: "Regalar"
-        empty: "Libre"
-        pending: "Pendiente"
-        trialing: "En prueba"
-        paid: "+10 M"
-        canceled: "Cancelado"
-    sent:
-      title: "Enviados"
-      pendingTitle: "Esperando a tu amigo"
-      pendingExpires: "Válido hasta el $1"
-      trialing: "En prueba · termina el $1"
-      trialingNoDate: "En prueba"
-      paid: "Pagado · recibiste 10 millones de tokens"
-      canceled: "Cancelado en la prueba · el cupo no se recupera"
-      friendDeleted: "Cuenta eliminada"
-      copy: "Copiar enlace"
-      copied: "Copiado"
-    how:
-      title: "Cómo lo aceptan tus amigos"
-      step1: "Abre el enlace que le enviaste e inicia sesión en Read Frog"
-      step2: "Añade una tarjeta y empieza un mes de Pro gratis"
-      step3: "Si cancela antes no paga nada; si paga, recibes 10 millones de tokens"
-      eligibility: "Solo cuentas que nunca tuvieron Pro ni Ultra"
-  whatsNew:
-    title: Novedades
-    postType:
-      promotion: Promoción
-      update: Actualización
-  rateUs:
-    title: Calificarnos
   configMigration:
     versionTooNew: La versión de configuración importada es más reciente; actualiza Read Frog a la última versión
     validationError: Error de validación de configuración
 side:
   sourceLang: Idioma de origen
   targetLang: Idioma de destino
-  fileExport: Exportar archivo
 translateService:
-  title: Servicio de traducción
-  description: Solo para traducir la página web
-  builtInModels: Modelos integrados
   llmModels: Modelos de terceros
   normalTranslator: Traductor normal
   selectServices: Seleccionar servicios
@@ -1766,11 +1367,6 @@ translateService:
 translatePrompt:
   title: Estilo de traducción AI
   description: Selecciona un Prompt para usar durante la traducción. Añade o modifica Prompts personalizados en la página de opciones.
-languageLevel: Tu nivel del idioma de origen
-languageLevels:
-  beginner: Principiante
-  intermediate: Intermedio
-  advanced: Avanzado
 noAPIKeyConfig:
   warning: Primero configura la clave API de este proveedor en la página de opciones
   warningWithLink:
@@ -1783,9 +1379,7 @@ languageDetection:
   llmFailed: Falló la detección de idioma LLM; se recurrió a la detección básica
 translation:
   sameLanguage: Los idiomas de origen y destino deben ser diferentes
-  autoModeSameLanguage: El idioma detectado '$1' es el mismo que el idioma de destino
   extensionContextInvalidated: La extensión se actualizó. Actualiza esta página e inténtalo de nuevo.
-  inputTranslationFailed: "Falló la traducción de entrada"
 pageDiagnosis:
   title: "Diagnóstico de la página"
   summary: "$1 traducidos, $2 sin traducir"
@@ -1794,7 +1388,6 @@ pageDiagnosis:
   framesNotIncluded: "El texto dentro de marcos incrustados no se incluye aquí."
   hint: "Haz clic en un motivo para resaltar sus párrafos en la página."
   close: "Cerrar"
-  unavailable: "Read Frog no puede ejecutarse en esta página"
   reasons:
     noProse: "No hay palabras que traducir"
     tooShort: "Demasiado corto para traducir"
@@ -1821,47 +1414,10 @@ speak:
   languageDetectionFallback: Se usa la detección local de idioma
   languageDetectionSettingsHint: En Ajustes, elige un LLM disponible o la detección local.
   fetchingAudio: Generando audio...
-  playingAudio: Reproduciendo audio...
   failedToGenerateSpeech: No se pudo generar voz
   failedToPlaySound: No se pudo reproducir el sonido
   playbackBlocked: Safari solo reproduce sonido justo después de hacer clic en la página. Inténtalo de nuevo.
-  useReadFrogVoice: Usar la voz de Read Frog
-  readFrogVoiceDailyLimit: Has alcanzado el límite de hoy de la voz de Read Frog. Inténtalo más tarde o desactívala en los ajustes de Texto a voz.
-  readFrogVoiceUnavailable: La voz de Read Frog no está disponible ahora. Inténtalo de nuevo o desactívala en los ajustes de Texto a voz.
   noTextSelected: No hay texto seleccionado
-  openaiNotConfigured: El proveedor OpenAI no está configurado o activado
-  openaiApiKeyNotConfigured: La clave API de OpenAI no está configurada
-pdfViewerButton:
-  open: "Abrir en Read Frog"
-  opening: "Abriendo…"
-  hide: "Ocultar en esta página"
-  openReader: "Abrir el lector de PDF"
-  readerHint: "En el lector de PDF de Read Frog, selecciona texto para traducirlo, buscarlo en el Diccionario, hacer un Análisis de oraciones o leerlo en voz alta."
-  failed: "No se pudo leer este PDF aquí. Descárgalo y ábrelo en el lector de PDF."
-  tooLarge: "Este PDF pesa más de 100 MB. Descárgalo y ábrelo en el lector de PDF."
-siteIntro:
-  close: "Cerrar"
-  neverShow: "Ocultar"
-  mcpChatgpt:
-    title: "Deja que ChatGPT trabaje con tus palabras"
-    description: "Una vez conectado, ChatGPT puede hacerte preguntas y convertir tus palabras en flashcards."
-    action: "Conectar"
-  mcpClaude:
-    title: "Deja que Claude trabaje con tus palabras"
-    description: "Una vez conectado, Claude puede hacerte preguntas y convertir tus palabras en flashcards."
-    action: "Conectar"
-  paper:
-    title: "Traduce el artículo completo"
-    description: "Fórmulas, tablas y figuras se quedan en su sitio, junto al original."
-    action: "Traducir PDF"
-  ebook:
-    title: "Lee este libro en dos idiomas"
-    description: "Abre el EPUB en Read Frog, cada párrafo junto a su traducción."
-    action: "Abrir lector"
-  dictionary:
-    title: "Guarda las palabras que buscas"
-    description: "Búscalas en la misma página, guárdalas con su frase y repásalas antes de olvidarlas."
-    action: "Sobre Notebase"
 hideMenu:
   untilReload: Hasta que recargue la página
   onSite: En $1
@@ -1874,42 +1430,6 @@ action:
   viewContextDetails: Contexto
   customizeCustomAction: Personalizar la acción $1
   customActionLayoutFallback: Este resultado no se puede mostrar con su diseño, así que se muestra una vista simplificada.
-  saveToNotebase: Guardar en Notebase
-  saveToNotebaseSaving: Guardando...
-  saveToNotebaseSuccess: Guardado en Notebase
-  saveToNotebaseFailed: No se pudo guardar en Notebase
-  saveToNotebaseLoginRequired: Inicia sesión en readfrog.app para guardar en Notebase
-  saveToNotebaseAccessDenied: Esta cuenta no puede acceder a la Notebase seleccionada
-  saveToNotebaseLimitExceeded: Se requiere una mejora para guardar más notas de Notebase
-  saveToNotebaseTableUnavailable: La Notebase seleccionada ya no está disponible
-  saveToNotebaseConnectionInvalid: Esta conexión de Notebase está desactualizada. Actualízala en Acciones AI personalizadas y corrige las asignaciones.
-  saveToNotebaseInvalidContent: "La respuesta de la IA tiene un valor con un formato incorrecto, así que no se guardó. Vuelve a ejecutar la acción y luego guarda."
-  saveToNotebaseNoFieldSaved: "No se guardó: esta acción no guarda ningún campo en la Notebase. Elige al menos uno en su configuración."
-  saveToNotebaseUndecidedTitle: "Guardado. Aún no has decidido si guardar estos campos"
-  saveToNotebaseSkipUndecided: "No guardarlos"
-  saveToNotebaseNoMappings: Añade al menos una asignación válida antes de guardar
-  saveToNotebaseCreateTitle: ¿Crear una Notebase?
-  saveToNotebaseCreateDescription: Crea una Notebase con columnas que coinciden con esta acción personalizada y guarda este resultado como la primera nota.
-  saveToNotebaseCreateAndSave: Crear y guardar
-  saveToNotebaseCreateAndSaveShort: Crear y guardar
-  saveToNotebaseLoginAndCreate: Iniciar sesión y crear
-  saveToNotebaseLoginAndSave: Iniciar sesión y guardar
-  saveToNotebaseConnectExisting: Conectar Notebase existente
-  saveToNotebaseGoConfigure: Configurar
-  saveToNotebaseLoginConnectedTitle: ¿Iniciar sesión para guardar?
-  saveToNotebaseLoginConnectedDescription: Esta Custom Action está conectada a la cuenta de abajo. Después de iniciar sesión, Read Frog guardará en la Notebase existente si es posible, o creará una nueva Notebase para la cuenta actual.
-  saveToNotebaseConnectionUnavailableTitle: Conexión de Notebase no disponible
-  saveToNotebaseMissingNotebaseDescription: La Notebase anterior ya no existe o esta cuenta no puede abrirla. Crea una nueva Notebase y guarda este resultado, o conecta una Notebase existente en Custom AI Actions.
-  saveToNotebaseAccountUnavailableDescription: La cuenta actual no coincide con la cuenta conectada de abajo. Crear y guardar reemplazará la conexión anterior y los mapeos de campos. También puedes conectar una Notebase existente en Custom AI Actions.
-  saveToNotebasePendingLogin: Inicia sesión para terminar de guardar
-  saveToNotebasePendingLoginDescription: Después de iniciar sesión, Read Frog creará la Notebase y guardará este resultado automáticamente.
-  saveToNotebasePendingConnectedLoginDescription: Después de iniciar sesión, Read Frog guardará en la Notebase conectada si es posible. Si esta cuenta no puede usarla, creará una nueva Notebase y guardará este resultado.
-  upgrade: Mejorar plan
-  updatePayment: Actualizar pago
-  openCustomActions: Abrir Custom AI Actions
-  openNotebase: Abrir Notebase
-  reviewDueOne: "$1 tarjeta por repasar"
-  reviewDueOther: "$1 tarjetas por repasar"
   contextDetailsTitleLabel: Título
   contextDetailsParagraphsLabel: Párrafos
   translation: Traducción
@@ -1920,13 +1440,6 @@ action:
   unpinFromToolbar: Quitar de la barra
   dragToReorder: Arrastra para reordenar
   addCustomAction: Añadir acción AI personalizada
-noteSuggestion:
-  title: Quizás quieras guardar
-  description: Elige qué palabras guardar en tu Notebase y repásalas cuando quieras.
-  save: Guardar
-  saved: Guardado
-  staleSuggestion: Esta sugerencia está desactualizada
-  toggleLabel: Mostrar sugerencias de notas
 thinking:
   label: Pensando
   complete: Razonamiento completo
@@ -1942,7 +1455,6 @@ subtitles:
       label: Aprendizaje
     summary:
       tab: Resumen de IA
-      generating: Generando el resumen…
       failedTitle: No se pudo generar
       retry: Reintentar
       needsModel: Elige un modelo LLM para los subtítulos y así resumir este video.
@@ -1953,10 +1465,6 @@ subtitles:
       retry: Reintentar
       emptyTitle: No hay subtítulos que mostrar
       backToCurrent: Volver al actual
-  loadingAiSubtitles: Cargando subtítulos con IA… (estimado 3 min)
-  aiSubtitlesHint: Subtítulos precisos generados por reconocimiento de voz con IA avanzada, disponibles incluso sin subtítulos oficiales.
-  requestAiSubtitles: Solicitar subtítulos con IA
-  usingAiSubtitles: Usando subtítulos con IA
   settings: Ajustes de subtítulos
   autoStartOnPlatform: "Inicio automático en $1"
   toggle:
@@ -1980,9 +1488,7 @@ subtitles:
     http500: 500 Error del servidor de Youtube
     httpUnknown: Error HTTP $1
     invalidResponse: Formato de respuesta de subtítulos de Youtube no válido
-    networkError: Se produjo un error de red al obtener subtítulos
     fetchSubTimeout: Se agotó el tiempo al obtener subtítulos
-    buttonNotFound: Botón de subtítulos no encontrado
     noSubtitlesFound: No hay subtítulos disponibles para este video
     trackFileNotLoaded: No se pudieron cargar los subtítulos; intenta actualizar la página
     videoNotFound: Elemento de video no encontrado
@@ -1990,60 +1496,12 @@ subtitles:
     aiRateLimited: Demasiadas solicitudes, inténtalo de nuevo más tarde
     aiAuthFailed: Error de autenticación de API; revisa tu clave API
     aiServiceUnavailable: Servicio de traducción temporalmente no disponible
-    aiQuotaExceeded: Cuota mensual de subtítulos con IA agotada
-    aiQuotaExceededWithReset: Cuota mensual de subtítulos con IA agotada · se restablece el $1
-    aiLoginRequired: Inicia sesión para ver tu cuota de subtítulos con IA
-    aiSubscriptionRequired: Los subtítulos con IA requieren una suscripción Pro o Ultra
-    aiPaymentRequired: Actualiza tu método de pago para seguir generando subtítulos con IA
-    aiVideoTooLong: Este video es demasiado largo para los subtítulos con IA
-    aiVideoMismatch: Este video no coincide con la publicación de la que proviene. Abre la publicación y vuelve a intentarlo
-    aiLiveReplayUnsupported: Los subtítulos con IA aún no están disponibles para transmisiones en vivo ni sus repeticiones
     aiLiveStreamUnsupported: Los subtítulos con IA no están disponibles mientras la transmisión está en vivo. Solicítalos cuando se publique su repetición
-    aiStillProcessing: La transcripción sigue en curso — vuelve a hacer clic en unos minutos para retomarla
     aiRequestFailed: Error al solicitar subtítulos con IA, inténtalo de nuevo más tarde
     aiNoResponse: El servicio AI no respondió; se usa el texto original
     translatedExportFailed: No se pudieron generar los subtítulos traducidos
     translatedExportIncomplete: No se pudieron traducir todas las líneas de subtítulos
     translatedExportSameLanguage: El idioma de origen y el de destino son iguales
-hostedAi:
-  planBadge:
-    pro: Requiere el plan Pro o Ultra · Haz clic en la insignia para obtenerlo
-    ultra: Requiere el plan Ultra · Haz clic en la insignia para obtenerlo
-  availability:
-    authenticationRequired: Inicia sesión para usar este proveedor
-    ultraRequired: Se requiere el plan Ultra
-    proRequired: Se requiere el plan Pro o Ultra
-    quotaExhausted: Cuota agotada
-    serviceUnavailable: No disponible temporalmente
-    usedPercent: "Cuota utilizada: $1%"
-    resetsAt: "Se restablece a las $1"
-  requestId:
-    label: "ID de solicitud:"
-    copy: "Copiar ID de solicitud"
-  errors:
-    rateLimited: Demasiadas solicitudes, inténtalo de nuevo más tarde.
-    guestRateLimited: Demasiadas solicitudes de invitado. Inténtalo de nuevo más tarde.
-    userRateLimited: Demasiadas solicitudes. Inténtalo de nuevo más tarde.
-    modelUnavailable: "$1 no está disponible en este momento. Prueba con $2."
-    modelUnavailableNoAlternatives: "$1 no está disponible en este momento y no tienes ningún otro modelo de IA integrada disponible. Inténtalo de nuevo más tarde."
-    modelBusy: "$1 está saturado en este momento. Inténtalo de nuevo en un momento o cambia a $2."
-    modelBusyNoAlternatives: "$1 está saturado en este momento. Inténtalo de nuevo en un momento."
-  unavailable:
-    temporary: "$1 no está disponible temporalmente. Prueba con $2."
-    temporaryNoAlternatives: "$1 no está disponible temporalmente. Inténtalo de nuevo más tarde."
-    removed: "$1 ya no se ofrece. Prueba con $2."
-    removedNoAlternatives: "$1 ya no se ofrece. Elige otro proveedor."
-  actions:
-    chooseModel: "Elegir un modelo"
-  builtInAiPrompt:
-    logInTitle: "Inicia sesión para usar la IA integrada"
-    logInDescription: "La IA integrada es gratis al iniciar sesión, con unos 120.000 tokens por semana."
-    upgradeTitle: "Has usado la IA integrada de esta semana"
-    upgradeDescription: "Pro traduce unas 3000 páginas web al mes, y Ultra unas 10.000."
-    upgradeDescriptionPro: "Ultra traduce unas 10.000 páginas web al mes."
-    useMachineTranslation: "Usar traducción automática"
-    switched: "$1 ahora usa $2."
-    switchFailed: "No se pudo cambiar a la traducción automática. Inténtalo de nuevo."
 hotkey:
   control: Ctrl
   alt: Opción
@@ -2072,46 +1530,3 @@ translationHub:
   translationFailed: Falló la traducción
   translationFailedFallback: Falló la traducción
   retryTranslation: Reintentar traducción
-difficultWords:
-  name: Palabras difíciles
-  scan: Buscar palabras
-  clear: Borrar
-  clearCount: Borrar $1 palabras difíciles
-  scanTooltip: Resalta las palabras de esta página que probablemente no conoces
-  clearTooltip: Quita los resaltados de esta página
-  translationOnlyUnavailable: No disponible en el modo «Solo traducción», que no deja texto original en la página
-  unavailableHere: Read Frog no está activado en esta página
-  unavailableHereHint: Si la página ya estaba abierta antes de instalar o actualizar Read Frog, recárgala y vuelve a intentarlo.
-  known: La conozco
-  knownDescription: Marcar como conocida. No volverá a resaltarse, ni en esta página ni en otras.
-  markKnown: Conozco esta palabra
-  markedKnown: Marcada como conocida
-  undo: Deshacer
-  offline: No se puede conectar con el servidor ahora mismo. La búsqueda se reanuda sola cuando vuelva.
-  empty: No hay párrafos que analizar en esta página
-  signInRequired: Inicia sesión para buscar palabras difíciles
-  restricted: Palabras difíciles está en beta y aún no está disponible para tu cuenta
-  dailyLimit: Has alcanzado el límite de hoy de palabras difíciles. Se restablece a las $1.
-  unsupportedBrowser: Este navegador no puede resaltar palabras en una página. Actualízalo para usar Palabras difíciles.
-  spotCheck:
-    title: ¿Conoces esta palabra?
-    known: La conozco
-    unknown: No la conozco
-    note: Responde y la próxima vez las palabras difíciles se resaltarán con más precisión.
-    dismiss: Ahora no
-    progress: Pregunta $1 de $2
-  level:
-    title: ¿Cuál es tu nivel de lectura en $1?
-    description: Elige el más cercano. Decide qué palabras se resaltan al principio.
-    footer: Se ajusta a medida que marcas las palabras que conoces.
-    later: Ahora no
-    unsure: No lo sé
-    saveFailed: No se pudo guardar tu nivel. Inténtalo más tarde.
-    descriptions:
-      A1: Nombres, palabras y frases muy sencillas y conocidas, como las de anuncios, carteles y catálogos
-      A2: Textos muy breves y sencillos; encontrar lo que buscas en anuncios, menús y horarios; cartas personales breves
-      B1: Textos redactados sobre todo en lengua cotidiana, sobre la vida diaria o el trabajo; descripciones de hechos, sentimientos y deseos en cartas personales
-      B2: Artículos e informes sobre problemas actuales en los que el autor adopta una postura clara; prosa literaria contemporánea
-      C1: Textos largos y complejos, literarios o basados en hechos, distinguiendo estilos; artículos especializados e instrucciones técnicas largas fuera de tu campo
-      C2: Prácticamente cualquier texto escrito, incluidos textos abstractos de estructura y lenguaje complejos, como manuales, artículos especializados y obras literarias
-      unsure: Se cuenta como A2. Mejor empezar bajo; el exceso de resaltados se corrige rápido marcando las palabras que conoces, y si hay muy pocos no queda nada en qué hacer clic.

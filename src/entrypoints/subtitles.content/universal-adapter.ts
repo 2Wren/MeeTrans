@@ -57,10 +57,6 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
     return this.config.platform
   }
 
-  get supportsAiSubtitles(): boolean {
-    return this.subtitlesSwitch.supportsAiSubtitles
-  }
-
   constructor({
     config,
     fetchers,
@@ -230,7 +226,7 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
     this.player.destroyScheduler()
     this.session.clearRuntimeSession()
     this.sourceCache.clearSourceCache()
-    this.subtitlesSwitch.resetToNativeFetcher()
+    this.subtitlesSwitch.resetFetcher()
     subtitlesStore.set(subtitlesSettingsPanelOpenAtom, false)
     subtitlesStore.set(subtitlesSettingsPanelViewAtom, ROOT_VIEW)
     this.nativeCaptions.showNativeSubtitles()
@@ -270,9 +266,4 @@ export class UniversalVideoAdapter implements SubtitlesProvidersAdapter {
     // Its controls may stay hidden or vanish; the next player gets a button of its own.
     this.player.removeTranslateButton()
   }
-
-  requestAiSubtitles = () => this.startRequests.requestAiSubtitles()
-
-  isAwaitingAiSubtitles = () =>
-    this.startRequests.isCheckingAiRequest() || this.subtitlesSwitch.isAwaitingAiSubtitles()
 }

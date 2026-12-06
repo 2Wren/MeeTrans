@@ -2,7 +2,6 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
-import { DEFAULT_BUILT_IN_AI_PROVIDER_ID } from "@/utils/constants/provider-ids"
 import { GIANT_SPLIT_STRANDED_TEXT_MAX_UNITS } from "@/utils/constants/translate"
 import {
   collectSourceTextExcludingWrappers,
@@ -22,7 +21,6 @@ import {
   type BilingualTranslationState,
   type VirtualParagraphGroup,
 } from "@/utils/host/translate/core/translation-state"
-import { reportPageTranslationRequestFailed } from "@/utils/host/translate/translation-session"
 import { PageTranslationManager } from "../page-translation"
 
 const {
@@ -34,7 +32,6 @@ const {
   mockHasNoWalkAncestor,
   mockIsDontWalkIntoAndDontTranslateAsChildElement,
   mockIsDontWalkIntoButTranslateAsChildElement,
-  mockPromptForBuiltInAiRefusal,
   mockRemoveAllTranslatedWrapperNodes,
   mockSendMessage,
   mockTranslateTextForPageTitle,
@@ -45,7 +42,6 @@ const {
   mockWalkAndLabelElement,
   mockWalkAndLabelElementChunked,
 } = vi.hoisted(() => ({
-  mockPromptForBuiltInAiRefusal: vi.fn<(...args: any[]) => any>(),
   mockGetDetectedCodeFromStorage: vi.fn<(...args: any[]) => any>(),
   mockGetRandomUUID: vi.fn<(...args: any[]) => any>(),
   mockGetLocalConfig: vi.fn<(...args: any[]) => any>(),
@@ -71,11 +67,6 @@ vi.mock("@/utils/config/languages", () => ({
 
 vi.mock("@/utils/config/storage", () => ({
   getLocalConfig: mockGetLocalConfig,
-}))
-
-vi.mock("@/utils/content-runtime/built-in-ai-prompt", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/utils/content-runtime/built-in-ai-prompt")>()),
-  promptForBuiltInAiRefusal: mockPromptForBuiltInAiRefusal,
 }))
 
 vi.mock("@/utils/crypto-polyfill", () => ({
@@ -139,14 +130,6 @@ vi.mock("@/utils/providers/provider-ref", async (importOriginal) => ({
     providerRef: { kind: "local", config: provider },
   })),
 }))
-
-/** A refusal holds changed paragraphs only while the page is on Built-in AI. */
-function onBuiltInAi(config: typeof DEFAULT_CONFIG = DEFAULT_CONFIG): typeof DEFAULT_CONFIG {
-  return {
-    ...config,
-    pageTranslation: { ...config.pageTranslation, providerId: DEFAULT_BUILT_IN_AI_PROVIDER_ID },
-  }
-}
 
 const intersectionObservers: MockIntersectionObserver[] = []
 
@@ -342,7 +325,6 @@ describe("pageTranslationManager mutation re-walk", () => {
     mockTranslateNodesBilingualMode.mockReset().mockResolvedValue(undefined)
     mockValidateTranslationConfigAndToast.mockReturnValue(true)
     mockSendMessage.mockResolvedValue(undefined)
-    mockPromptForBuiltInAiRefusal.mockResolvedValue(true)
   })
 
   it("observes pre-existing reader content mounted beside the body", async () => {
@@ -2731,169 +2713,6 @@ describe("pageTranslationManager mutation re-walk", () => {
     }
   })
 
-  // React renders `{name} said: {message}` as adjacent text nodes, and translationOnly puts
-  // the whole translation in the first and blanks the rest.
-  const buildMergedRow = (anchor: HTMLElement) => {
-    const speaker = document.createTextNode("Alice")
-    const said = document.createTextNode(" said: ")
-    const message = document.createTextNode("the meeting moved to Friday")
-    anchor.append(speaker, said, message)
-    return {
-      message,
-      nodes: [speaker, said, message],
-      translations: ["爱丽丝说：会议改到周五", "", ""],
-    }
-  }
-
-  for (const { name, build, shown } of [
-    {
-      // The translation shows the price as the site wrote it, so past the number cap the new
-      // price would be written into it. A refusal takes it down all the same.
-      name: "a number changes in a run the swap merged into its first node",
-      build: (anchor: HTMLElement) => {
-        const words = document.createTextNode("Bitcoin trades at ")
-        const price = document.createTextNode("97,123.45")
-        const unit = document.createTextNode(" dollars")
-        anchor.append(words, price, unit)
-        return {
-          runNodes: [words, price, unit] as ChildNode[],
-          textNodes: [words, price, unit],
-          translations: ["比特币交易价格为97,123.45美元", "", ""],
-          change: () => {
-            price.data = "92,105.05"
-          },
-        }
-      },
-      shown: "Bitcoin trades at 92,105.05 dollars",
-    },
-    {
-      name: "the site re-mounts a price the swap left as written",
-      build: (anchor: HTMLElement) => {
-        const words = document.createTextNode("Bitcoin trades at ")
-        const span = document.createElement("span")
-        span.textContent = "97,123.45"
-        const unit = document.createTextNode(" dollars")
-        anchor.append(words, span, unit)
-        return {
-          runNodes: [words, span, unit] as ChildNode[],
-          textNodes: [words, span.firstChild as Text, unit],
-          translations: ["比特币交易价格为", "97,123.45", " 美元"],
-          change: () => {
-            const next = document.createElement("span")
-            next.textContent = "98,000.00"
-            span.replaceWith(next)
-          },
-        }
-      },
-      shown: "Bitcoin trades at 98,000.00 dollars",
-    },
-    {
-      name: "the site replaces a node the swap blanked",
-      build: (anchor: HTMLElement) => {
-        const { message, nodes, translations } = buildMergedRow(anchor)
-        return {
-          runNodes: nodes as ChildNode[],
-          textNodes: nodes,
-          translations,
-          change: () => {
-            anchor.replaceChild(document.createTextNode("lunch is ready in the kitchen"), message)
-          },
-        }
-      },
-      shown: "Alice said: lunch is ready in the kitchen",
-    },
-    {
-      name: "the site rewrites the words of a node the swap blanked",
-      build: (anchor: HTMLElement) => {
-        const { message, nodes, translations } = buildMergedRow(anchor)
-        return {
-          runNodes: nodes as ChildNode[],
-          textNodes: nodes,
-          translations,
-          change: () => {
-            message.data = "lunch is ready in the kitchen"
-          },
-        }
-      },
-      shown: "Alice said: lunch is ready in the kitchen",
-    },
-  ]) {
-    it(`while Built-in AI refuses, shows the site's text and sends nothing when ${name}`, async () => {
-      vi.useFakeTimers()
-      const flushWithFakeTimers = async (rounds = 4) => {
-        for (let i = 0; i < rounds; i++) {
-          await Promise.resolve()
-          await vi.advanceTimersByTimeAsync(0)
-          await Promise.resolve()
-        }
-      }
-      mockGetLocalConfig.mockResolvedValue(
-        onBuiltInAi({
-          ...DEFAULT_CONFIG,
-          pageTranslation: { ...DEFAULT_CONFIG.pageTranslation, mode: "translationOnly" },
-        }),
-      )
-      document.body.innerHTML = `<p id="anchor"></p>`
-      const anchor = document.getElementById("anchor") as HTMLElement
-      const { runNodes, textNodes, translations, change } = build(anchor)
-      const visibilityState = vi.spyOn(document, "visibilityState", "get")
-      const manager = new PageTranslationManager()
-
-      try {
-        await manager.start()
-        await flushWithFakeTimers()
-
-        const items = textNodes.map((node, index) => ({
-          node,
-          originalValue: node.data,
-          translatedValue: translations[index]!,
-        }))
-        for (const item of items) {
-          markExtensionDrivenCharacterData(item.node, item.translatedValue)
-          item.node.data = item.translatedValue
-        }
-        registerTranslationOnlyAnchorState({
-          anchor,
-          attributeAdjustments: [],
-          swaps: [
-            {
-              walkId: "walk-id",
-              runNodes,
-              expectedRunText: collectTranslationOnlyRunText(runNodes),
-              items,
-              attributeItems: [],
-            },
-          ],
-        })
-        await flushWithFakeTimers()
-        mockTranslateNodes.mockReset().mockResolvedValue(undefined)
-
-        reportPageTranslationRequestFailed(
-          Object.assign(new Error("x"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-        )
-        change()
-        await flushWithFakeTimers()
-
-        expect(mockTranslateNodes).not.toHaveBeenCalled()
-        expect(anchor.textContent).toBe(shown)
-
-        // Back in the tab, the paragraph goes once, whole.
-        for (const state of ["hidden", "visible"] as const) {
-          visibilityState.mockReturnValue(state)
-          document.dispatchEvent(new Event("visibilitychange"))
-          await flushWithFakeTimers()
-        }
-        expect(mockTranslateNodes).toHaveBeenCalledOnce()
-        expect(mockTranslateNodes.mock.calls[0]![0]).toEqual([anchor])
-      } finally {
-        visibilityState.mockRestore()
-        manager.stop()
-        unregisterTranslationOnlyAnchorState(anchor)
-        vi.useRealTimers()
-      }
-    })
-  }
-
   for (const { name, translate, shown, callsPastCap } of [
     {
       name: "puts the new number into a single-node translationOnly translation at the cap",
@@ -3652,219 +3471,6 @@ describe("pageTranslationManager mutation re-walk", () => {
       unregisterBilingualTranslationState(getBilingualTranslationStateForSource(status)!)
     } finally {
       vi.useRealTimers()
-    }
-  })
-
-  it("holds changed paragraphs once Built-in AI refuses, until the reader comes back to the tab", async () => {
-    vi.useFakeTimers()
-    const flushWithFakeTimers = async (rounds = 4) => {
-      for (let i = 0; i < rounds; i++) {
-        await Promise.resolve()
-        await vi.advanceTimersByTimeAsync(0)
-        await Promise.resolve()
-      }
-    }
-    const visibilityState = vi.spyOn(document, "visibilityState", "get")
-    const switchTab = async (state: DocumentVisibilityState) => {
-      visibilityState.mockReturnValue(state)
-      document.dispatchEvent(new Event("visibilitychange"))
-      await flushWithFakeTimers()
-    }
-    document.body.innerHTML = `
-      <p id="headline"><span id="words">Markets open higher at </span><span id="index">4,100</span></p>
-    `
-    const headline = document.getElementById("headline") as HTMLElement
-    const words = document.getElementById("words")!.firstChild as Text
-    const index = document.getElementById("index")!.firstChild as Text
-    // Stands in for a pass that landed: a wrapper for the text as it is now.
-    const translate = async () => {
-      const wrapper = document.createElement("span")
-      wrapper.className = "notranslate read-frog-translated-content-wrapper"
-      wrapper.setAttribute("data-read-frog-translation-mode", "bilingual")
-      headline.append(wrapper)
-      registerBilingualTranslationState({
-        layoutSource: headline,
-        sourceTextContent: collectSourceTextExcludingWrappers(headline),
-        status: "active",
-        walkId: "walk-id",
-        wrapper,
-        wrapperTextContent: null,
-      })
-      await flushWithFakeTimers()
-      return wrapper
-    }
-    mockGetLocalConfig.mockResolvedValue(onBuiltInAi())
-    const manager = new PageTranslationManager()
-
-    try {
-      await manager.start()
-      await flushWithFakeTimers()
-      const wrapper = await translate()
-      mockTranslateNodesBilingualMode.mockClear()
-
-      // The credit runs out: another paragraph's request is refused.
-      reportPageTranslationRequestFailed(
-        Object.assign(new Error("x"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-      )
-      expect(mockPromptForBuiltInAiRefusal).toHaveBeenCalledOnce()
-
-      // Any change takes the translation down and sends nothing, a new number included.
-      index.data = "4,120"
-      await flushWithFakeTimers()
-      await vi.advanceTimersByTimeAsync(30_000)
-      await flushWithFakeTimers()
-      expect(mockTranslateNodesBilingualMode).not.toHaveBeenCalled()
-      expect(wrapper.isConnected).toBe(false)
-
-      // Back from upgrading in another tab, the held paragraph goes.
-      await switchTab("hidden")
-      expect(mockTranslateNodesBilingualMode).not.toHaveBeenCalled()
-      await switchTab("visible")
-      expect(mockTranslateNodesBilingualMode).toHaveBeenCalledOnce()
-      expect(mockTranslateNodesBilingualMode.mock.calls[0]![0]).toEqual([headline])
-
-      // Refused again, it holds again; a new session starts without the hold.
-      reportPageTranslationRequestFailed(
-        Object.assign(new Error("x"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-      )
-      await translate()
-      words.data = "Markets close flat at "
-      await flushWithFakeTimers()
-      expect(mockTranslateNodesBilingualMode).toHaveBeenCalledOnce()
-
-      manager.stop()
-      await manager.start()
-      await flushWithFakeTimers()
-      await translate()
-      words.data = "Markets reopen at "
-      await flushWithFakeTimers()
-      expect(mockTranslateNodesBilingualMode).toHaveBeenCalledTimes(2)
-    } finally {
-      visibilityState.mockRestore()
-      manager.stop()
-      const state = getBilingualTranslationStateForSource(headline)
-      if (state) unregisterBilingualTranslationState(state)
-      vi.useRealTimers()
-    }
-  })
-
-  it("takes down a virtual group's translations once it changes while Built-in AI refuses", async () => {
-    document.body.innerHTML = `<div id="post"><span>First paragraph</span><span>Second paragraph</span></div>`
-
-    mockGetLocalConfig.mockResolvedValue(onBuiltInAi())
-    const manager = new PageTranslationManager()
-    await manager.start()
-    await flushDomUpdates()
-
-    const post = document.getElementById("post") as HTMLElement
-    const group: VirtualParagraphGroup = {
-      id: "virtual-group",
-      walkId: "walk-id",
-      status: "active",
-      layoutSource: post,
-      wrappers: new Set(),
-      splitRecords: [],
-      sourceSnapshots: [...post.childNodes].map((node) => ({
-        source: node as Text | HTMLElement,
-        parent: post,
-        value: node.textContent ?? "",
-      })),
-      sourceTextContent: post.textContent ?? "",
-      wrapperPlacements: new Map(),
-    }
-    for (const span of [...post.children]) {
-      const wrapper = document.createElement("span")
-      wrapper.className = "notranslate read-frog-translated-content-wrapper"
-      wrapper.setAttribute("data-read-frog-translation-mode", "bilingual")
-      wrapper.textContent = "译文"
-      span.after(wrapper)
-      group.wrappers.add(wrapper)
-    }
-    registerVirtualParagraphGroup(group)
-    markVirtualParagraphGroupInserted(group)
-    await flushDomUpdates()
-    mockTranslateNodesBilingualMode.mockClear()
-
-    try {
-      reportPageTranslationRequestFailed(
-        Object.assign(new Error("x"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-      )
-      ;(post.firstElementChild!.firstChild as Text).data = "Completely different words"
-      await flushDomUpdates()
-
-      expect(mockTranslateNodesBilingualMode).not.toHaveBeenCalled()
-      expect(post.querySelectorAll(".read-frog-translated-content-wrapper")).toHaveLength(0)
-      expect(group.status).toBe("disposed")
-    } finally {
-      unregisterVirtualParagraphGroup(group)
-      manager.stop()
-    }
-  })
-
-  it("does not walk an addition inside a paragraph a refusal holds as its own unit (#2185)", async () => {
-    document.body.innerHTML = `<p id="row">Alice: hello</p>`
-
-    mockGetLocalConfig.mockResolvedValue(onBuiltInAi())
-    const manager = new PageTranslationManager()
-    await manager.start()
-    await flushDomUpdates()
-
-    const observer = intersectionObservers[0]!
-    const row = document.getElementById("row") as HTMLElement
-    const wrapper = document.createElement("span")
-    wrapper.className = "notranslate read-frog-translated-content-wrapper"
-    wrapper.setAttribute("data-read-frog-translation-mode", "bilingual")
-    wrapper.append("译文")
-    row.append(wrapper)
-    const state: BilingualTranslationState = {
-      layoutSource: row,
-      sourceTextContent: "Alice: hello",
-      status: "active",
-      walkId: "walk-id",
-      wrapper,
-      wrapperTextContent: "译文",
-    }
-    registerBilingualTranslationState(state)
-    await flushDomUpdates()
-    observer.observe.mockClear()
-    mockWalkAndLabelElement.mockClear()
-    mockTranslateNodesBilingualMode.mockClear()
-    const visibilityState = vi.spyOn(document, "visibilityState", "get")
-
-    try {
-      reportPageTranslationRequestFailed(
-        Object.assign(new Error("x"), { code: "HOSTED_AI_QUOTA_EXHAUSTED" }),
-      )
-      ;(row.firstChild as Text).data = "Bob: goodbye"
-      await flushDomUpdates()
-      expect(wrapper.isConnected).toBe(false)
-
-      const inserted = document.createElement("span")
-      inserted.textContent = " and see you soon"
-      row.append(inserted)
-      await flushDomUpdates()
-
-      expect(observer.observe).not.toHaveBeenCalledWith(inserted)
-      expect(mockWalkAndLabelElement.mock.calls.some(([element]) => element === inserted)).toBe(
-        false,
-      )
-      expect(mockTranslateNodesBilingualMode).not.toHaveBeenCalled()
-
-      // Back in the tab, the row goes as one unit.
-      visibilityState.mockReturnValue("hidden")
-      document.dispatchEvent(new Event("visibilitychange"))
-      visibilityState.mockReturnValue("visible")
-      document.dispatchEvent(new Event("visibilitychange"))
-      await flushDomUpdates()
-      expect(mockTranslateNodesBilingualMode).toHaveBeenCalledExactlyOnceWith(
-        [row],
-        "walk-id",
-        onBuiltInAi(),
-      )
-    } finally {
-      visibilityState.mockRestore()
-      unregisterBilingualTranslationState(state)
-      manager.stop()
     }
   })
 

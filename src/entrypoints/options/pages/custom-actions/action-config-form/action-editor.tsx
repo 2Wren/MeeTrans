@@ -32,13 +32,12 @@ import {
 import { duplicateSelectionToolbarAction, getSelectionToolbarActions } from "@/utils/custom-actions"
 import { i18n } from "@/utils/i18n"
 import { syncLayoutSampleData } from "@/utils/layout-host/sample"
-import { customActionEditorTabAtom, selectedCustomActionIdAtom } from "../atoms"
+import { selectedCustomActionIdAtom } from "../atoms"
 import { AiConfigHelperButton as AiConfigHelperPopover } from "./ai-config-helper-button"
 import { formOpts, useAppForm } from "./form"
 import { IconField as IconFormField } from "./icon-field"
 import { LayoutField as EditableLayoutFormField, ReadOnlyLayoutField } from "./layout-field"
 import { NameField as NameFormField } from "./name-field"
-import { NotebaseConnectionField as NotebaseConnectionFormField } from "./notebase-connection-field"
 import {
   OutputSchemaField as EditableOutputSchemaFormField,
   ReadOnlyOutputSchemaField,
@@ -159,8 +158,6 @@ function useActionEditorController(
             ...latest,
             customActions: [...latest.customActions, duplicatedAction],
           }))
-          // Set in the same tick as the selection, so the copy mounts straight onto "config".
-          store.set(customActionEditorTabAtom, "config")
           await setSelectedActionId(duplicatedAction.id)
         })
       },
@@ -314,11 +311,6 @@ function ReadOnlyLayout() {
   return <ReadOnlyLayoutField action={action} customizeButton={<CustomizeButton />} />
 }
 
-function NotebaseConnectionField({ variant }: { variant?: "card" | "tab" }) {
-  const { form } = useActionEditor().state
-  return <NotebaseConnectionFormField form={form} variant={variant} />
-}
-
 function DuplicateButton() {
   const { duplicate } = useActionEditor().actions
   return (
@@ -403,7 +395,6 @@ export const ActionEditor = {
     Editable: EditableLayout,
     ReadOnly: ReadOnlyLayout,
   },
-  NotebaseConnectionField,
   CustomizeButton,
   AiConfigHelperButton,
   DuplicateButton,

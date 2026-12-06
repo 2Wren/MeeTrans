@@ -1,5 +1,4 @@
 import type { VariantProps } from "class-variance-authority"
-import type * as React from "react"
 import { cva } from "class-variance-authority"
 import { useEffect, useReducer, useRef } from "react"
 import { browser } from "#imports"
@@ -77,8 +76,6 @@ interface ProviderIconProps extends VariantProps<typeof providerIconVariants> {
   name?: string
   className?: string
   textClassName?: string
-  /** Drawn over the logo's circle, placed by its own classes against the circle. */
-  badge?: React.ReactNode
 }
 
 type ResolvedLogo = { kind: "src"; src: string } | { kind: "bitmap"; bitmap: ImageBitmap } | null
@@ -117,7 +114,6 @@ export default function ProviderIcon({
   size,
   className,
   textClassName,
-  badge,
 }: ProviderIconProps) {
   const normalizedLogo = normalizeLogoUrl(logo)
   const [resolvedLogo, setResolvedLogo] = useReducer(
@@ -214,7 +210,7 @@ export default function ProviderIcon({
 
   return (
     <div className={cn(providerIconVariants({ size }), className)}>
-      <div className={cn(iconContainerVariants({ size }), badge !== undefined && "relative")}>
+      <div className={cn(iconContainerVariants({ size }))}>
         {resolvedLogo?.kind === "src" && (
           <img
             src={resolvedLogo.src}
@@ -232,7 +228,6 @@ export default function ProviderIcon({
             aria-hidden={imgAlt ? undefined : true}
           />
         )}
-        {badge}
       </div>
       {name && <span className={cn(textVariants({ size }), textClassName)}>{name}</span>}
     </div>

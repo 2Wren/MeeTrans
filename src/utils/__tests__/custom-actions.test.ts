@@ -6,8 +6,6 @@ import {
   getBuiltInDictionaryAction,
   getSelectionToolbarActions,
   replaceSelectionToolbarAction,
-  resolveDifficultWordLookupAction,
-  resolveNoteSuggestionAction,
   resolveWordLookupAction,
 } from "@/utils/custom-actions"
 
@@ -103,7 +101,6 @@ describe("selection toolbar built-in actions", () => {
       sentenceAnalysis: {
         enabled: false,
         providerId: "openai-default",
-        notebaseConnection: undefined,
         shortcut: "Alt+Shift+G",
       },
       improveWriting: selectionToolbar.builtInActions.improveWriting,
@@ -119,17 +116,6 @@ describe("selection toolbar built-in actions", () => {
   it("persists only mutable state when replacing the built-in Dictionary", () => {
     const selectionToolbar = cloneSelectionToolbar()
     const dictionary = getBuiltInDictionaryAction(selectionToolbar)
-    const connection = {
-      notebaseId: "notebase-1",
-      notebaseNameSnapshot: "Words",
-      connectedAccount: {
-        id: "account-1",
-        name: "Reader",
-        email: "reader@example.com",
-        image: null,
-      },
-      mappings: [],
-    }
 
     const next = replaceSelectionToolbarAction(selectionToolbar, {
       ...dictionary,
@@ -137,13 +123,11 @@ describe("selection toolbar built-in actions", () => {
       prompt: "Attempted prompt edit",
       enabled: false,
       providerId: "openai-default",
-      notebaseConnection: connection,
     })
 
     expect(next.builtInActions.dictionary).toEqual({
       enabled: false,
       providerId: "openai-default",
-      notebaseConnection: connection,
       shortcut: "Alt+Shift+D",
     })
     expect(getBuiltInDictionaryAction(next)).toMatchObject({
@@ -152,7 +136,6 @@ describe("selection toolbar built-in actions", () => {
       prompt: dictionary.prompt,
       enabled: false,
       providerId: "openai-default",
-      notebaseConnection: connection,
     })
     expect(next.customActions).toEqual([])
   })
@@ -199,29 +182,11 @@ describe("selection toolbar built-in actions", () => {
     expect(duplicateSelectionToolbarAction(custom, [dictionary, custom]).layout).toBe("<p>mine</p>")
   })
 
-  it("deep-copies enabled, provider, and the full connection into an editable action", () => {
+  it("copies enabled and provider into an editable action", () => {
     const selectionToolbar = cloneSelectionToolbar()
     selectionToolbar.builtInActions.dictionary = {
       enabled: false,
       providerId: "openai-default",
-      notebaseConnection: {
-        notebaseId: "notebase-1",
-        notebaseNameSnapshot: "Words",
-        connectedAccount: {
-          id: "account-1",
-          name: "Reader",
-          email: "reader@example.com",
-          image: null,
-        },
-        mappings: [
-          {
-            id: "mapping-1",
-            localFieldId: "default-dictionary-term",
-            notebaseColumnId: "column-1",
-            notebaseColumnNameSnapshot: "Term",
-          },
-        ],
-      },
     }
     const dictionary = getBuiltInDictionaryAction(selectionToolbar)
     const duplicate = duplicateSelectionToolbarAction(dictionary, [
@@ -238,8 +203,6 @@ describe("selection toolbar built-in actions", () => {
     })
     expect(duplicate).not.toHaveProperty("shortcut")
     expect(duplicate.id).not.toBe(dictionary.id)
-    expect(duplicate.notebaseConnection).not.toBe(dictionary.notebaseConnection)
-    expect(duplicate.notebaseConnection?.mappings).not.toBe(dictionary.notebaseConnection?.mappings)
   })
 
   it("reads a built-in action's key from its state, and its default key without one", () => {
@@ -275,29 +238,6 @@ describe("selection toolbar built-in actions", () => {
     })
     expect(keyChanged.builtInActions.dictionary.shortcut).toBe("Alt+Shift+K")
   })
-
-  it("resolves the configured Note suggestion action even when it is disabled", () => {
-    const selectionToolbar = cloneSelectionToolbar()
-    const customAction = {
-      ...getBuiltInDictionaryAction(selectionToolbar),
-      id: "custom-save-action",
-      name: "Custom Save",
-      enabled: false,
-    }
-    selectionToolbar.customActions = [customAction]
-    selectionToolbar.noteSuggestion.actionId = customAction.id
-
-    expect(resolveNoteSuggestionAction(selectionToolbar)).toBe(customAction)
-  })
-
-  it("fails fast when the configured Note suggestion action violates the config invariant", () => {
-    const selectionToolbar = cloneSelectionToolbar()
-    selectionToolbar.noteSuggestion.actionId = "deleted-action"
-
-    expect(() => resolveNoteSuggestionAction(selectionToolbar)).toThrow(
-      'Note suggestion action "deleted-action" is missing from the validated configuration.',
-    )
-  })
 })
 
 describe("subtitle word lookup action", () => {
@@ -319,30 +259,5 @@ describe("subtitle word lookup action", () => {
 
     expect(resolveWordLookupAction(config).id).toBe("default-dictionary")
     expect(resolveWordLookupAction(configWith("deleted-action")).id).toBe("default-dictionary")
-  })
-})
-
-describe("difficult word lookup action", () => {
-  function configWith(lookupActionId: string) {
-    const config = structuredClone(DEFAULT_CONFIG)
-    config.difficultWords.lookupActionId = lookupActionId
-    return config
-  }
-
-  it("opens Dictionary by default", () => {
-    expect(resolveDifficultWordLookupAction(structuredClone(DEFAULT_CONFIG)).id).toBe(
-      "default-dictionary",
-    )
-  })
-
-  it("runs the picked action while it is on, and falls back to Dictionary when it is off or deleted", () => {
-    const config = configWith("default-sentence-analysis")
-    expect(resolveDifficultWordLookupAction(config).id).toBe("default-sentence-analysis")
-
-    config.selectionToolbar.builtInActions.sentenceAnalysis.enabled = false
-    expect(resolveDifficultWordLookupAction(config).id).toBe("default-dictionary")
-    expect(resolveDifficultWordLookupAction(configWith("deleted-action")).id).toBe(
-      "default-dictionary",
-    )
   })
 })

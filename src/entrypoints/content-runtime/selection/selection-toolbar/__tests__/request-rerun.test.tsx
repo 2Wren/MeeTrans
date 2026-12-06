@@ -10,15 +10,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { createStore, Provider } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { fakeBrowser } from "wxt/testing/fake-browser"
-import { customActionRequestAtom } from "@/components/custom-action/atoms"
 import { TooltipProvider } from "@/components/ui/base-ui/tooltip"
 import { isLLMProviderConfig } from "@/types/config/provider"
 import { configAtom } from "@/utils/atoms/config"
 import { CONFIG_STORAGE_KEY, DEFAULT_CONFIG } from "@/utils/constants/config"
 import { GOOGLE_TRANSLATE_PROVIDER_ID } from "@/utils/constants/providers"
 import { getBuiltInDictionaryAction } from "@/utils/custom-actions"
-import { prepareTranslationText } from "@/utils/host/translate/text-preparation"
-import { onSelectionLookup } from "../../selection-lookups"
 import { buildContextSnapshot, createRangeSnapshot, normalizeSelectedText } from "../../utils"
 import { setSelectionStateAtom } from "../atoms"
 import { SelectionCustomActionProvider } from "../custom-action-button/provider"
@@ -35,7 +32,6 @@ const getOrCreateWebPageContextMock = vi.fn<(...args: any[]) => any>().mockResol
 const getOrGenerateWebPageSummaryMock = vi.fn<(...args: any[]) => any>()
 const toastAddMock = vi.fn<(...args: any[]) => any>()
 const onMessageMock = vi.fn<(...args: any[]) => any>()
-const maybeFireNoteSuggestionMock = vi.fn<(...args: any[]) => any>()
 const originalGetSelection = window.getSelection
 const DEFAULT_DICTIONARY_ACTION = getBuiltInDictionaryAction(DEFAULT_CONFIG.selectionToolbar)
 
@@ -67,15 +63,6 @@ vi.mock("../../annotation/toolbar-slot", () => ({
     scheduleClose: vi.fn<() => void>(),
     cancelClose: vi.fn<() => void>(),
   }),
-}))
-
-vi.mock("@/utils/auth/auth-client", () => ({
-  authClient: {
-    useSession: () => ({
-      data: null,
-      isPending: false,
-    }),
-  },
 }))
 
 vi.mock("@/components/ui/selection-popover", async () => {
@@ -385,21 +372,6 @@ vi.mock("@/utils/host/translate/webpage-summary", () => ({
   getOrGenerateWebPageSummary: (...args: unknown[]) => getOrGenerateWebPageSummaryMock(...args),
 }))
 
-// The note suggestion's own request is not under test here, only what a
-// translation run hands it.
-vi.mock("../note-suggestion/use-note-suggestion", () => {
-  const noop = () => {}
-  return {
-    useNoteSuggestion: () => ({
-      suggestion: null,
-      maybeFire: (...args: unknown[]) => maybeFireNoteSuggestionMock(...args),
-      cancel: noop,
-      resetSession: noop,
-      markShownOnce: noop,
-    }),
-  }
-})
-
 vi.mock("@/components/ui/base-ui/toast", () => ({
   toastManager: {
     add: (...args: unknown[]) => toastAddMock(...args),
@@ -456,16 +428,6 @@ function setSelectionState(
     selection,
     context:
       selection.ranges.length > 0 && selection.text !== "" ? buildContextSnapshot(selection) : null,
-  })
-}
-
-// As the toolbar records a selection the ebook reader relays from a book
-// section: no ranges in this frame, only where it ended.
-function setRelayedEbookSelection(store: TestStore) {
-  store.set(setSelectionStateAtom, {
-    selection: { text: "punched", ranges: [], anchor: { x: 240, y: 138 } },
-    context: { text: "My mom punched me.", paragraphs: ["My mom punched me."] },
-    noteOrigin: null,
   })
 }
 
@@ -740,37 +702,6 @@ describe("selection toolbar requests", () => {
     })
     // Speaking the translation uses the voice for the language it is in.
     expect(screen.getByTestId("translation-language").textContent).toBe("ja")
-  })
-
-  it("asks for the Built-in AI status only once the translation popover opens", async () => {
-    translateTextCoreMock.mockResolvedValue("translated once")
-    const { sendMessage } = await import("@/utils/message")
-    const statusRequests = () =>
-      vi
-        .mocked(sendMessage)
-        .mock.calls.filter(
-          ([name, data]) =>
-            name === "backgroundFetch" &&
-            String((data as { url?: unknown } | undefined)?.url).includes("hostedAi/status"),
-        )
-
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    setSelectionState(store, { text: "Selected text" })
-    renderWithProviders(<TranslateButton />, store)
-
-    // The selection app mounts on every page and in every frame: loading a
-    // page alone must not reach the server.
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    })
-    expect(statusRequests()).toHaveLength(0)
-
-    fireEvent.click(screen.getByRole("button", { name: "action.translation" }))
-
-    await waitFor(() => {
-      expect(statusRequests().length).toBeGreaterThan(0)
-    })
   })
 
   it("renders the translation tooltip as non-interactive and closes it on hover leave", async () => {
@@ -1165,29 +1096,7 @@ describe("selection toolbar requests", () => {
   // A note keeps the selection as a custom action run keeps it. Translation
   // prepares its own copy, which drops invisible joiners such as the one that
   // holds an emoji sequence together.
-  it("hands the note suggestion the selection as a custom action run saves it", async () => {
-    translateTextCoreMock.mockResolvedValue("I am a coder.")
-    const coder = String.fromCodePoint(0x1f469, 0x200d, 0x1f4bb)
-    const selected = `I am a ${coder}.`
-    const config = cloneConfig(DEFAULT_CONFIG)
-    const store = createStore()
-    store.set(configAtom, config)
-    setSelectionState(store, { text: selected })
-    renderWithProviders(<TranslateButton />, store)
-
-    fireEvent.click(screen.getByRole("button", { name: "action.translation" }))
-
-    await waitFor(() => {
-      expect(maybeFireNoteSuggestionMock).toHaveBeenCalledTimes(1)
-    })
-    const input = maybeFireNoteSuggestionMock.mock.calls[0]![0]
-    expect(input.savedSelectionText).toBe(normalizeSelectedText(selected))
-    expect(input.savedSelectionText).toContain(coder)
-    expect(input.selectionText).toBe(prepareTranslationText(selected))
-    expect(input.selectionText).not.toContain(coder)
-  })
-
-  it("opens selection translation from the context menu and tracks the context-menu surface", async () => {
+  it("opens selection translation from the context menu", async () => {
     translateTextCoreMock.mockResolvedValue("Context menu result")
     getOrCreateWebPageContextMock.mockResolvedValue(null)
 
@@ -1225,16 +1134,6 @@ describe("selection toolbar requests", () => {
     await waitFor(() => {
       expect(screen.getByTestId("translation-result").textContent).toBe("Context menu result")
     })
-
-    const { sendMessage } = await import("@/utils/message")
-    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
-      "trackFeatureUsedEvent",
-      expect.objectContaining({
-        feature: "selection_translation",
-        surface: "context_menu",
-        outcome: "success",
-      }),
-    )
   })
 
   it("reuses the same captured session for cross-node context-menu translation", async () => {
@@ -1299,104 +1198,6 @@ describe("selection toolbar requests", () => {
     expect(toastAddMock).not.toHaveBeenCalled()
   })
 
-  it("opens a context-menu translation of a selection relayed from the ebook reader at its end", async () => {
-    translateTextCoreMock.mockResolvedValue("Ebook result")
-    getOrCreateWebPageContextMock.mockResolvedValue(null)
-
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    setRelayedEbookSelection(store)
-    renderWithProviders(<TranslateButton />, store)
-
-    // The right-click happened inside the book's iframe, so this frame saw no
-    // contextmenu event to take the anchor from.
-    const handler = getRegisteredMessageHandler("openSelectionTranslationFromContextMenu")
-
-    await act(async () => {
-      handler({ data: { selectionText: "punched", fromEbookSection: true } })
-      await Promise.resolve()
-    })
-
-    await waitFor(() => {
-      expect(translateTextCoreMock).toHaveBeenCalledTimes(1)
-    })
-
-    const content = screen.getByTestId("selection-popover-content")
-    expect(content).toHaveAttribute("data-anchor-x", "240")
-    expect(content).toHaveAttribute("data-anchor-y", "138")
-    expect(screen.getByTestId("translation-selection").textContent).toBe("punched")
-    expect(toastAddMock).not.toHaveBeenCalled()
-  })
-
-  it("ignores a right-click this frame recorded for a context menu opened in an ebook section", async () => {
-    translateTextCoreMock.mockResolvedValue("Ebook result")
-    getOrCreateWebPageContextMock.mockResolvedValue(null)
-
-    const paragraph = document.createElement("p")
-    paragraph.textContent = "Reader page header."
-    document.body.appendChild(paragraph)
-
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    setSelectionState(store, { text: "Reader page header.", range: createRangeFor(paragraph) })
-    renderWithProviders(<TranslateButton />, store)
-
-    // A right-click on this frame's own text, a moment before the book selection.
-    act(() => {
-      paragraph.dispatchEvent(
-        new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: 40, clientY: 20 }),
-      )
-    })
-    act(() => {
-      setRelayedEbookSelection(store)
-    })
-
-    await act(async () => {
-      getRegisteredMessageHandler("openSelectionTranslationFromContextMenu")({
-        data: { selectionText: "punched", fromEbookSection: true },
-      })
-      await Promise.resolve()
-    })
-
-    await waitFor(() => {
-      expect(translateTextCoreMock).toHaveBeenCalledTimes(1)
-    })
-
-    const content = screen.getByTestId("selection-popover-content")
-    expect(content).toHaveAttribute("data-anchor-x", "240")
-    expect(content).toHaveAttribute("data-anchor-y", "138")
-    expect(screen.getByTestId("translation-selection").textContent).toBe("punched")
-  })
-
-  it("translates the menu's text, not this frame's own selection, for a context menu opened in an ebook section", async () => {
-    translateTextCoreMock.mockResolvedValue("Ebook result")
-    getOrCreateWebPageContextMock.mockResolvedValue(null)
-
-    const paragraph = document.createElement("p")
-    paragraph.textContent = "Reader page header."
-    document.body.appendChild(paragraph)
-
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    // The reader cleared its relayed selection; this frame still has its own.
-    setSelectionState(store, { text: "Reader page header.", range: createRangeFor(paragraph) })
-    renderWithProviders(<TranslateButton />, store)
-
-    await act(async () => {
-      getRegisteredMessageHandler("openSelectionTranslationFromContextMenu")({
-        data: { selectionText: "punched", fromEbookSection: true },
-      })
-      await Promise.resolve()
-    })
-
-    await waitFor(() => {
-      expect(translateTextCoreMock).toHaveBeenCalledTimes(1)
-    })
-
-    expect(screen.getByTestId("translation-selection").textContent).toBe("punched")
-    expect(toastAddMock).not.toHaveBeenCalled()
-  })
-
   it("shows a toast when the context menu request cannot recover a selection snapshot", async () => {
     const store = createStore()
     store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
@@ -1415,7 +1216,7 @@ describe("selection toolbar requests", () => {
     expect(translateTextCoreMock).not.toHaveBeenCalled()
   })
 
-  it("opens selection translation from the shortcut and tracks the shortcut surface", async () => {
+  it("opens selection translation from the shortcut", async () => {
     translateTextCoreMock.mockResolvedValue("Shortcut result")
     getOrCreateWebPageContextMock.mockResolvedValue(null)
 
@@ -1442,16 +1243,6 @@ describe("selection toolbar requests", () => {
     await waitFor(() => {
       expect(screen.getByTestId("translation-result").textContent).toBe("Shortcut result")
     })
-
-    const { sendMessage } = await import("@/utils/message")
-    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
-      "trackFeatureUsedEvent",
-      expect.objectContaining({
-        feature: "selection_translation",
-        surface: "shortcut",
-        outcome: "success",
-      }),
-    )
   })
 
   it.each([
@@ -1942,10 +1733,6 @@ describe("selection toolbar requests", () => {
     streamBackgroundStructuredObjectMock
       .mockReturnValueOnce(firstRun.promise)
       .mockReturnValueOnce(secondRun.promise)
-    const lookups: unknown[] = []
-    const stopListening = onSelectionLookup((session) => {
-      lookups.push(session)
-    })
 
     const paragraph = document.createElement("p")
     paragraph.textContent = "Selected text inside a paragraph."
@@ -1980,8 +1767,7 @@ describe("selection toolbar requests", () => {
       expect(streamBackgroundStructuredObjectMock).toHaveBeenCalledTimes(1)
     })
     expect(streamBackgroundStructuredObjectMock.mock.calls[0]?.[0]).toMatchObject({
-      providerId: "read-frog-ai:claude-haiku-5-5",
-      requestId: expect.stringMatching(/^[0-9a-f-]{36}$/i),
+      providerId: action.providerId,
     })
 
     await act(async () => {
@@ -2014,9 +1800,6 @@ describe("selection toolbar requests", () => {
     await waitFor(() => {
       expect(streamBackgroundStructuredObjectMock).toHaveBeenCalledTimes(2)
     })
-    expect(streamBackgroundStructuredObjectMock.mock.calls[1]?.[0].requestId).not.toBe(
-      streamBackgroundStructuredObjectMock.mock.calls[0]?.[0].requestId,
-    )
 
     expect(screen.getByTestId("selection-popover-content")).toBe(content)
     expect(screen.getByRole("button", { name: "Unpin popover" })).toHaveAttribute(
@@ -2033,9 +1816,6 @@ describe("selection toolbar requests", () => {
     await waitFor(() => {
       expect(screen.getByText('{"summary":"Second result"}')).toBeInTheDocument()
     })
-    // Each run was a lookup, the pinned card's too.
-    expect(lookups).toHaveLength(2)
-    stopListening()
   })
 
   it("opens a custom action from the context menu with the captured selection session", async () => {
@@ -2089,138 +1869,9 @@ describe("selection toolbar requests", () => {
       "Selected text inside a paragraph.",
     )
     expect(toastAddMock).not.toHaveBeenCalled()
-
-    const { sendMessage } = await import("@/utils/message")
-    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
-      "trackFeatureUsedEvent",
-      expect.objectContaining({
-        feature: "custom_ai_action",
-        surface: "context_menu",
-        outcome: "success",
-        action_id: action.id,
-        action_name: action.name,
-      }),
-    )
   })
 
-  it("runs a context-menu action opened in an ebook section on the relayed selection", async () => {
-    streamBackgroundStructuredObjectMock.mockResolvedValue(
-      createStructuredObjectSnapshot({ summary: "Ebook result" }),
-    )
-    const paragraph = document.createElement("p")
-    paragraph.textContent = "Reader page header."
-    document.body.appendChild(paragraph)
-
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    setSelectionState(store, { text: "Reader page header.", range: createRangeFor(paragraph) })
-    renderWithProviders(<SelectionToolbarPinnedItems />, store)
-
-    // A right-click on this frame's own text, a moment before the book selection.
-    act(() => {
-      paragraph.dispatchEvent(
-        new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: 40, clientY: 20 }),
-      )
-    })
-    act(() => {
-      setRelayedEbookSelection(store)
-    })
-
-    await act(async () => {
-      getRegisteredMessageHandler("openSelectionCustomActionFromContextMenu")({
-        data: {
-          actionId: DEFAULT_DICTIONARY_ACTION.id,
-          selectionText: "punched",
-          fromEbookSection: true,
-        },
-      })
-      await Promise.resolve()
-    })
-
-    await waitFor(() => {
-      expect(streamBackgroundStructuredObjectMock).toHaveBeenCalledTimes(1)
-    })
-
-    const content = screen.getByTestId("selection-popover-content")
-    expect(content).toHaveAttribute("data-anchor-x", "240")
-    expect(content).toHaveAttribute("data-anchor-y", "138")
-    expect(screen.getByTestId("footer-paragraphs").textContent).toContain("My mom punched me.")
-    expect(toastAddMock).not.toHaveBeenCalled()
-  })
-
-  it("runs a context-menu action opened in an ebook section on the menu's text when the relay is stale", async () => {
-    streamBackgroundStructuredObjectMock.mockResolvedValue(
-      createStructuredObjectSnapshot({ summary: "Ebook result" }),
-    )
-
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    setRelayedEbookSelection(store)
-    renderWithProviders(<SelectionToolbarPinnedItems />, store)
-
-    // Extended past "punched" with the keyboard, which the reader does not relay.
-    await act(async () => {
-      getRegisteredMessageHandler("openSelectionCustomActionFromContextMenu")({
-        data: {
-          actionId: DEFAULT_DICTIONARY_ACTION.id,
-          selectionText: "punched me in the face",
-          fromEbookSection: true,
-        },
-      })
-      await Promise.resolve()
-    })
-
-    await waitFor(() => {
-      expect(streamBackgroundStructuredObjectMock).toHaveBeenCalledTimes(1)
-    })
-
-    expect(screen.getByTestId("footer-paragraphs").textContent).toBe("punched me in the face")
-    expect(toastAddMock).not.toHaveBeenCalled()
-  })
-
-  it("carries the note origin recorded with the selection into the custom action request", async () => {
-    streamBackgroundStructuredObjectMock.mockResolvedValue(
-      createStructuredObjectSnapshot({ summary: "Context menu result" }),
-    )
-    const paragraph = document.createElement("p")
-    paragraph.textContent = "Selected text inside a paragraph."
-    document.body.appendChild(paragraph)
-    const store = createStore()
-    store.set(configAtom, cloneConfig(DEFAULT_CONFIG))
-    const selection = {
-      text: "Selected text",
-      ranges: [createRangeSnapshot(createRangeFor(paragraph))],
-    }
-    const noteOrigin = {
-      kind: "ebook",
-      ebookId: "55555555-5555-4555-8555-555555555555",
-      cfi: "epubcfi(/6/2)",
-    } as const
-    store.set(setSelectionStateAtom, {
-      selection,
-      context: buildContextSnapshot(selection),
-      noteOrigin,
-    })
-    renderWithProviders(<SelectionToolbarPinnedItems />, store)
-
-    act(() => {
-      paragraph.dispatchEvent(
-        new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: 140, clientY: 180 }),
-      )
-    })
-    await act(async () => {
-      getRegisteredMessageHandler("openSelectionCustomActionFromContextMenu")({
-        data: { actionId: DEFAULT_DICTIONARY_ACTION.id, selectionText: "Selected text" },
-      })
-      await Promise.resolve()
-    })
-
-    await waitFor(() => {
-      expect(store.get(customActionRequestAtom)?.noteOrigin).toEqual(noteOrigin)
-    })
-  })
-
-  it("opens a custom action from its shortcut and tracks the shortcut surface", async () => {
+  it("opens a custom action from its shortcut", async () => {
     streamBackgroundStructuredObjectMock.mockResolvedValue(
       createStructuredObjectSnapshot({ summary: "Shortcut result" }),
     )
@@ -2234,7 +1885,6 @@ describe("selection toolbar requests", () => {
     setSelectionState(store, { text: "Selected text", range: createRangeFor(paragraph) })
     renderWithProviders(<SelectionToolbarPinnedItems />, store)
 
-    const action = DEFAULT_DICTIONARY_ACTION
     let event!: KeyboardEvent
 
     await act(async () => {
@@ -2246,17 +1896,6 @@ describe("selection toolbar requests", () => {
     await waitFor(() => {
       expect(screen.getByText('{"summary":"Shortcut result"}')).toBeInTheDocument()
     })
-
-    const { sendMessage } = await import("@/utils/message")
-    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
-      "trackFeatureUsedEvent",
-      expect.objectContaining({
-        feature: "custom_ai_action",
-        surface: "shortcut",
-        outcome: "success",
-        action_id: action.id,
-      }),
-    )
   })
 
   it("claims a key it runs ahead of the page's own handlers", () => {
@@ -2442,18 +2081,6 @@ describe("selection toolbar requests", () => {
       title: "options.selectionToolbar.errors.missingSelection",
     })
     expect(streamBackgroundStructuredObjectMock).not.toHaveBeenCalled()
-
-    const { sendMessage } = await import("@/utils/message")
-    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
-      "trackFeatureUsedEvent",
-      expect.objectContaining({
-        feature: "custom_ai_action",
-        surface: "context_menu",
-        outcome: "failure",
-        action_id: action.id,
-        action_name: action.name,
-      }),
-    )
   })
 
   it("does not rerun custom action requests on passive config refresh, but reruns when request values change", async () => {
@@ -2762,18 +2389,6 @@ describe("selection toolbar requests", () => {
     expect(alert).toHaveTextContent("options.selectionToolbar.errors.customActionFailed")
     expect(alert).toHaveTextContent("options.selectionToolbar.errors.missingSelection")
     expect(streamBackgroundStructuredObjectMock).not.toHaveBeenCalled()
-
-    const { sendMessage } = await import("@/utils/message")
-    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith(
-      "trackFeatureUsedEvent",
-      expect.objectContaining({
-        feature: "custom_ai_action",
-        surface: "selection_toolbar",
-        outcome: "failure",
-        action_id: DEFAULT_DICTIONARY_ACTION.id,
-        action_name: DEFAULT_DICTIONARY_ACTION.name,
-      }),
-    )
   })
 
   it("renders custom action errors inline and clears them after a successful rerun", async () => {

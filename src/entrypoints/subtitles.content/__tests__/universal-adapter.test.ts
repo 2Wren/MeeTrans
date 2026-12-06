@@ -1,14 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   NAVIGATION_HANDLER_DELAY,
-  SUBTITLES_SOURCE,
   TRANSLATE_BUTTON_CONTAINER_ID,
 } from "@/utils/constants/subtitles"
 import {
   NoSubtitlesError,
   OverlaySubtitlesError,
-  SubtitlesError,
-  ToastSubtitlesError,
   VideoNotFoundError,
 } from "@/utils/subtitles/errors"
 import {
@@ -16,7 +13,6 @@ import {
   currentTimeMsAtom,
   sourceTrackAtom,
   subtitlesSidebarOpenAtom,
-  subtitlesSourceAtom,
   subtitlesStore,
   translatedTrackAtom,
 } from "../atoms"
@@ -30,8 +26,6 @@ const mocks = vi.hoisted(() => ({
   fetchSubtitlesSummary: vi.fn<(...args: any[]) => any>().mockResolvedValue(undefined),
   translateSubtitles: vi.fn<(...args: any[]) => any>(),
   resolveSubtitlesProvider: vi.fn<(...args: any[]) => any>(),
-  showSubtitlesErrorToast: vi.fn<(...args: any[]) => any>(),
-  showAiSubtitlesWallToast: vi.fn<(...args: any[]) => any>(),
   waitForElement: vi.fn<(...args: any[]) => any>(),
   addToast: vi.fn<(...args: any[]) => any>(),
   removeReactShadowHost: vi.fn<(...args: any[]) => any>(),
@@ -44,12 +38,7 @@ vi.mock("@/utils/react-shadow-host/create-shadow-host", () => ({
 }))
 
 vi.mock("@/utils/subtitles/toast", () => ({
-  showSubtitlesErrorToast: mocks.showSubtitlesErrorToast,
-  showAiSubtitlesWallToast: mocks.showAiSubtitlesWallToast,
-}))
-
-vi.mock("@/utils/subtitles/ai/access-guard", () => ({
-  ensureAiSubtitlesAccess: async () => true,
+  showAnchoredSubtitlesToast: vi.fn<(...args: any[]) => any>(),
 }))
 
 vi.mock("@/utils/config/storage", async (importOriginal) => {
@@ -224,7 +213,7 @@ describe("universalVideoAdapter", () => {
       subtitlesFetcher.fetch.mockRejectedValueOnce(lookupFailure())
       setAdPlaying(adapter, true)
 
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
 
       expect(subtitlesFetcher.fetch).toHaveBeenCalledTimes(1)
       expect(scheduler.setState).toHaveBeenCalledWith("error", {
@@ -239,7 +228,7 @@ describe("universalVideoAdapter", () => {
       )
 
       // The retry is spent: a later ad break has no failed load left to retry.
-      const laterRetry = vi.spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
+      const laterRetry = vi.spyOn((adapter as any).subtitlesSwitch, "startSubtitles")
       setAdPlaying(adapter, true)
       setAdPlaying(adapter, false)
       expect(laterRetry).not.toHaveBeenCalled()
@@ -257,9 +246,7 @@ describe("universalVideoAdapter", () => {
       )
       setAdPlaying(adapter, true)
 
-      const firstLoad = (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(
-        SUBTITLES_SOURCE.NATIVE,
-      )
+      const firstLoad = (adapter as any).subtitlesSwitch.startSubtitles()
       await vi.waitFor(() => expect(subtitlesFetcher.fetch).toHaveBeenCalledTimes(1))
       setAdPlaying(adapter, false)
       failLoad(lookupFailure())
@@ -275,10 +262,10 @@ describe("universalVideoAdapter", () => {
       subtitlesFetcher.fetch.mockRejectedValueOnce(lookupFailure())
       setAdPlaying(adapter, true)
 
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
       adapter.toggleSubtitlesManually(false)
       scheduler.isActive.mockReturnValue(false)
-      const retry = vi.spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
+      const retry = vi.spyOn((adapter as any).subtitlesSwitch, "startSubtitles")
       setAdPlaying(adapter, false)
 
       expect(retry).not.toHaveBeenCalled()
@@ -290,8 +277,8 @@ describe("universalVideoAdapter", () => {
       prepareLoads(adapter)
       subtitlesFetcher.fetch.mockRejectedValueOnce(lookupFailure())
 
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
-      const retry = vi.spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
+      await (adapter as any).subtitlesSwitch.startSubtitles()
+      const retry = vi.spyOn((adapter as any).subtitlesSwitch, "startSubtitles")
       setAdPlaying(adapter, true)
       setAdPlaying(adapter, false)
 
@@ -308,8 +295,8 @@ describe("universalVideoAdapter", () => {
       )
       setAdPlaying(adapter, true)
 
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
-      const retry = vi.spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
+      await (adapter as any).subtitlesSwitch.startSubtitles()
+      const retry = vi.spyOn((adapter as any).subtitlesSwitch, "startSubtitles")
       setAdPlaying(adapter, false)
 
       expect(retry).not.toHaveBeenCalled()
@@ -331,11 +318,9 @@ describe("universalVideoAdapter", () => {
         .mockRejectedValueOnce(lookupFailure())
       setAdPlaying(adapter, true)
 
-      const olderLoad = (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(
-        SUBTITLES_SOURCE.NATIVE,
-      )
+      const olderLoad = (adapter as any).subtitlesSwitch.startSubtitles()
       await vi.waitFor(() => expect(subtitlesFetcher.fetch).toHaveBeenCalledTimes(1))
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
       failOlderLoad(lookupFailure())
       await olderLoad
       setAdPlaying(adapter, false)
@@ -416,48 +401,6 @@ describe("universalVideoAdapter", () => {
     expect(startTranslationSpy).toHaveBeenCalledTimes(1)
   })
 
-  it.each<{ reason: string; error: SubtitlesError }>([
-    {
-      reason: "a refusal",
-      error: new ToastSubtitlesError("subtitles.errors.aiSubscriptionRequired"),
-    },
-    {
-      reason: "a failure",
-      error: new OverlaySubtitlesError("subtitles.errors.aiServiceUnavailable"),
-    },
-  ])(
-    "returns to the site's subtitles when an AI track fails to reload with $reason, and tells why once",
-    async ({ error }) => {
-      const { adapter, subtitlesFetcher } = createAdapter([])
-      ;(adapter as any).subtitlesSwitch.source = SUBTITLES_SOURCE.AI
-      subtitlesFetcher.fetch.mockRejectedValue(error)
-      let active = true
-      const scheduler = Object.assign(attachScheduler(adapter, true), {
-        hide: vi.fn<() => void>(() => {
-          active = false
-        }),
-      })
-      scheduler.isActive.mockImplementation(() => active)
-      const showNativeSubtitles = vi
-        .spyOn((adapter as any).nativeCaptions, "showNativeSubtitles")
-        .mockImplementation(() => {})
-
-      // Bilibili checks the track every second.
-      await adapter.handleSourceTrackChanged()
-      await adapter.handleSourceTrackChanged()
-
-      expect(subtitlesFetcher.fetch).toHaveBeenCalledOnce()
-      expect(scheduler.hide).toHaveBeenCalled()
-      expect(mocks.showAiSubtitlesWallToast).toHaveBeenCalledOnce()
-      expect(mocks.showAiSubtitlesWallToast).toHaveBeenCalledWith(error.message, undefined)
-      expect(scheduler.setState).toHaveBeenLastCalledWith("idle")
-      expect(scheduler.setState).not.toHaveBeenCalledWith("error", expect.anything())
-      expect((adapter as any).subtitlesSwitch.source).toBe(SUBTITLES_SOURCE.NATIVE)
-      expect(subtitlesStore.get(subtitlesSourceAtom)).toBe(SUBTITLES_SOURCE.NATIVE)
-      expect(showNativeSubtitles).toHaveBeenCalled()
-    },
-  )
-
   it("ignores source track changes when translation is disabled", async () => {
     const { adapter, subtitlesFetcher } = createAdapter([{ text: "hello", start: 0, end: 500 }])
 
@@ -498,9 +441,7 @@ describe("universalVideoAdapter", () => {
       const config = mocks.getLocalConfig()
       const configRead = Promise.withResolvers<unknown>()
       mocks.getLocalConfig.mockReturnValueOnce(configRead.promise)
-      const starting = (created.adapter as any).subtitlesSwitch.switchSubtitlesFetcher(
-        SUBTITLES_SOURCE.NATIVE,
-      )
+      const starting = (created.adapter as any).subtitlesSwitch.startSubtitles()
       return { ...created, processSpy, releaseConfig: () => configRead.resolve(config), starting }
     }
 
@@ -572,7 +513,7 @@ describe("universalVideoAdapter", () => {
       const refreshSpy = vi.spyOn((adapter as any).subtitlesSwitch, "refreshSourceTrackIfNeeded")
 
       void adapter.handleSourceTrackChanged()
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
       void adapter.handleSourceTrackChanged()
 
       expect(refreshSpy).toHaveBeenCalledTimes(2)
@@ -583,11 +524,6 @@ describe("universalVideoAdapter", () => {
         what: "a newer start began while it waited",
         succeeded: true,
         overtake: (adapter: any) => adapter.lifecycle.switchGeneration.next(),
-      },
-      {
-        what: "the start it waited on fell back from AI subtitles",
-        succeeded: false,
-        overtake: (adapter: any) => adapter.subtitlesSwitch.revertToNativeSource(),
       },
     ])("stops when $what", async ({ succeeded, overtake }) => {
       const { adapter, subtitlesFetcher } = setUp()
@@ -674,10 +610,7 @@ describe("universalVideoAdapter", () => {
     subtitlesFetcher.hasAvailableSubtitles.mockReturnValue(check.promise)
     const startTranslationSpy = vi.spyOn((adapter as any).starter, "startTranslation")
 
-    const switching = (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(
-      SUBTITLES_SOURCE.NATIVE,
-      { quiet: true },
-    )
+    const switching = (adapter as any).subtitlesSwitch.startSubtitles({ quiet: true })
     adapter.notifyLeave()
     check.resolve(true)
     await switching
@@ -755,9 +688,9 @@ describe("universalVideoAdapter", () => {
       .mockReturnValueOnce(firstProvider.promise)
       .mockResolvedValueOnce(null)
 
-    const first = (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+    const first = (adapter as any).subtitlesSwitch.startSubtitles()
     await vi.waitFor(() => expect(mocks.resolveSubtitlesProvider).toHaveBeenCalledOnce())
-    await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+    await (adapter as any).subtitlesSwitch.startSubtitles()
     firstProvider.resolve(null)
     await first
 
@@ -982,85 +915,6 @@ describe("universalVideoAdapter", () => {
     await vi.waitFor(() => expect(subtitlesFetcher.fetch).toHaveBeenCalledTimes(1))
   })
 
-  // The loading state has no auto-hide of its own, so a wall that only raises a
-  // toast used to leave "Loading AI subtitles" pinned to the player forever.
-  it("clears the loading state and anchors the AI wall to its trigger", async () => {
-    const { adapter, subtitlesFetcher } = createAdapter([])
-    const action = { label: "action.upgrade", url: "https://readfrog.app/pricing" }
-    ;(adapter as any).subtitlesSwitch.source = SUBTITLES_SOURCE.AI
-    subtitlesFetcher.fetch.mockRejectedValue(
-      new ToastSubtitlesError("subtitles.errors.aiSubscriptionRequired", action),
-    )
-    const scheduler = attachScheduler(adapter, true)
-
-    await expect((adapter as any).starter.startTranslation()).resolves.toBe(false)
-
-    expect(scheduler.setState).toHaveBeenLastCalledWith("idle")
-    expect(mocks.showAiSubtitlesWallToast).toHaveBeenCalledWith(
-      "subtitles.errors.aiSubscriptionRequired",
-      action,
-    )
-  })
-
-  it("raises a toast without an action when the error carries none", async () => {
-    const { adapter, subtitlesFetcher } = createAdapter([])
-    ;(adapter as any).subtitlesSwitch.source = SUBTITLES_SOURCE.AI
-    subtitlesFetcher.fetch.mockRejectedValue(
-      new ToastSubtitlesError("subtitles.errors.aiVideoTooLong"),
-    )
-    attachScheduler(adapter, true)
-
-    await expect((adapter as any).starter.startTranslation()).resolves.toBe(false)
-
-    expect(mocks.showAiSubtitlesWallToast).toHaveBeenCalledWith(
-      "subtitles.errors.aiVideoTooLong",
-      undefined,
-    )
-  })
-
-  // A toast is page-wide, so a start that a newer one, a navigation or a leave took over says nothing.
-  it.each([
-    new ToastSubtitlesError("subtitles.errors.aiSubscriptionRequired"),
-    new OverlaySubtitlesError("subtitles.errors.aiRequestFailed"),
-  ])("says nothing when a superseded AI start fails with %s", async (error) => {
-    const { adapter, subtitlesFetcher } = createAdapter([])
-    ;(adapter as any).subtitlesSwitch.source = SUBTITLES_SOURCE.AI
-    let failFetch: (reason: Error) => void = () => {}
-    subtitlesFetcher.fetch.mockReturnValue(
-      new Promise((_, reject) => {
-        failFetch = reject
-      }),
-    )
-    const scheduler = attachScheduler(adapter, true)
-
-    const start = (adapter as any).starter.startTranslation()
-    ;(adapter as any).lifecycle.switchGeneration.next()
-    failFetch(error)
-
-    await expect(start).resolves.toBe(false)
-    expect(mocks.showAiSubtitlesWallToast).not.toHaveBeenCalled()
-    expect(scheduler.setState).not.toHaveBeenCalledWith("idle")
-    expect(scheduler.setState).not.toHaveBeenCalledWith("error", expect.anything())
-  })
-
-  // Only the AI request has a control on screen to point at. Anything else has
-  // nothing on the player that would explain a toast pinned to that button.
-  it("leaves a non-AI toast error docked in the page corner", async () => {
-    const { adapter, subtitlesFetcher } = createAdapter([])
-    subtitlesFetcher.fetch.mockRejectedValue(
-      new ToastSubtitlesError("subtitles.errors.noSubtitlesFound"),
-    )
-    attachScheduler(adapter, true)
-
-    await expect((adapter as any).starter.startTranslation()).resolves.toBe(false)
-
-    expect(mocks.showSubtitlesErrorToast).toHaveBeenCalledWith(
-      "subtitles.errors.noSubtitlesFound",
-      undefined,
-    )
-    expect(mocks.showAiSubtitlesWallToast).not.toHaveBeenCalled()
-  })
-
   // A superseded switch or a navigation rejects with DOMException("Aborted"),
   // whose message is not user copy and must never be painted on the player.
   it("stays silent when the run was aborted", async () => {
@@ -1070,8 +924,6 @@ describe("universalVideoAdapter", () => {
 
     await expect((adapter as any).starter.startTranslation()).resolves.toBe(false)
 
-    expect(mocks.showSubtitlesErrorToast).not.toHaveBeenCalled()
-    expect(mocks.showAiSubtitlesWallToast).not.toHaveBeenCalled()
     expect(scheduler.setState).not.toHaveBeenCalledWith("error", expect.anything())
   })
 
@@ -1089,112 +941,6 @@ describe("universalVideoAdapter", () => {
     expect(scheduler.setState).toHaveBeenLastCalledWith("error", {
       message: "subtitles.errors.aiRequestFailed",
     })
-    expect(mocks.showSubtitlesErrorToast).not.toHaveBeenCalled()
-    expect(mocks.showAiSubtitlesWallToast).not.toHaveBeenCalled()
-  })
-
-  it("refuses AI subtitles for live content with a toast before switching fetchers", async () => {
-    const { adapter, subtitlesFetcher } = createAdapter([])
-    ;(adapter as any).config.isLiveContent = vi.fn<() => Promise<boolean>>().mockResolvedValue(true)
-    const switchSubtitlesFetcher = vi
-      .spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
-      .mockResolvedValue(undefined)
-
-    await adapter.requestAiSubtitles()
-
-    expect(mocks.showAiSubtitlesWallToast).toHaveBeenCalledWith(
-      "subtitles.errors.aiLiveReplayUnsupported",
-    )
-    expect(switchSubtitlesFetcher).not.toHaveBeenCalled()
-    expect(subtitlesFetcher.cleanup).not.toHaveBeenCalled()
-  })
-
-  it("refuses live content with the platform's own message when it has one", async () => {
-    const { adapter } = createAdapter([])
-    ;(adapter as any).config.isLiveContent = vi.fn<() => Promise<boolean>>().mockResolvedValue(true)
-    ;(adapter as any).config.liveContentMessage = () => "replays work once the stream ends"
-    const switchSubtitlesFetcher = vi
-      .spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
-      .mockResolvedValue(undefined)
-
-    await adapter.requestAiSubtitles()
-
-    expect(mocks.showAiSubtitlesWallToast).toHaveBeenCalledWith("replays work once the stream ends")
-    expect(switchSubtitlesFetcher).not.toHaveBeenCalled()
-  })
-
-  it("switches to the AI fetcher when the video is not live content", async () => {
-    const { adapter } = createAdapter([])
-    ;(adapter as any).config.isLiveContent = vi
-      .fn<() => Promise<boolean>>()
-      .mockResolvedValue(false)
-    const switchSubtitlesFetcher = vi
-      .spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
-      .mockResolvedValue(undefined)
-
-    await adapter.requestAiSubtitles()
-
-    expect(switchSubtitlesFetcher).toHaveBeenCalledWith(SUBTITLES_SOURCE.AI)
-    expect(mocks.showAiSubtitlesWallToast).not.toHaveBeenCalled()
-  })
-
-  it("switches to the AI fetcher when the platform cannot tell live content apart", async () => {
-    const { adapter } = createAdapter([])
-    const switchSubtitlesFetcher = vi
-      .spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
-      .mockResolvedValue(undefined)
-
-    await adapter.requestAiSubtitles()
-
-    expect(switchSubtitlesFetcher).toHaveBeenCalledWith(SUBTITLES_SOURCE.AI)
-    expect(mocks.showAiSubtitlesWallToast).not.toHaveBeenCalled()
-  })
-
-  it("reverts the source back to native so a failed AI switch can be retried", () => {
-    const { adapter, subtitlesFetcher } = createAdapter([])
-    const aiFetcher = { cleanup: vi.fn<(...args: any[]) => any>() }
-    ;(adapter as any).subtitlesSwitch.fetcher = aiFetcher
-    ;(adapter as any).subtitlesSwitch.source = SUBTITLES_SOURCE.AI
-    subtitlesStore.set(subtitlesSourceAtom, SUBTITLES_SOURCE.AI)
-
-    ;(adapter as any).subtitlesSwitch.revertToNativeSource()
-
-    expect(aiFetcher.cleanup).toHaveBeenCalledTimes(1)
-    expect((adapter as any).subtitlesSwitch.source).toBe(SUBTITLES_SOURCE.NATIVE)
-    expect(subtitlesStore.get(subtitlesSourceAtom)).toBe(SUBTITLES_SOURCE.NATIVE)
-    expect((adapter as any).subtitlesSwitch.fetcher).toBe(subtitlesFetcher)
-  })
-
-  it("does not revert to native when a newer switch supersedes the in-flight one", async () => {
-    const { adapter } = createAdapter([])
-    const aiFetcher = { cleanup: vi.fn<(...args: any[]) => any>() }
-    ;(adapter as any).subtitlesSwitch.fetchers = {
-      native: (adapter as any).subtitlesSwitch.fetchers.native,
-      ai: () => aiFetcher,
-    }
-    const scheduler = attachScheduler(adapter, true)
-    ;(scheduler as any).start = vi.fn<(...args: any[]) => any>()
-    ;(scheduler as any).show = vi.fn<(...args: any[]) => any>()
-    vi.spyOn((adapter as any).nativeCaptions, "hideNativeSubtitles").mockImplementation(() => {})
-    vi.spyOn((adapter as any).nativeCaptions, "showNativeSubtitles").mockImplementation(() => {})
-
-    let resolveStart: (value: boolean) => void = () => {}
-    vi.spyOn((adapter as any).starter, "startTranslation").mockImplementation(
-      () =>
-        new Promise<boolean>((resolve) => {
-          resolveStart = resolve
-        }),
-    )
-    const revertSpy = vi
-      .spyOn((adapter as any).subtitlesSwitch, "revertToNativeSource")
-      .mockImplementation(() => {})
-
-    const pending = (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.AI)
-    ;(adapter as any).resetForNavigation()
-    resolveStart(false)
-    await pending
-
-    expect(revertSpy).not.toHaveBeenCalled()
   })
 
   it("closes an open word lookup when subtitles are turned off by shortcut", () => {
@@ -1461,7 +1207,7 @@ describe("universalVideoAdapter", () => {
       }
       ;(adapter as any).player.subtitlesScheduler = scheduler
       const autoStart = () =>
-        (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE, {
+        (adapter as any).subtitlesSwitch.startSubtitles({
           quiet: true,
         })
       return { adapter, scheduler, subtitlesFetcher, autoStart }
@@ -1520,7 +1266,7 @@ describe("universalVideoAdapter", () => {
         new OverlaySubtitlesError("video not found"),
       )
 
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
 
       expect(scheduler.setState).toHaveBeenCalledWith("error", { message: "video not found" })
     })
@@ -1545,7 +1291,7 @@ describe("universalVideoAdapter", () => {
       vi.spyOn((adapter as any).starter, "startTranslation").mockResolvedValue(true)
 
       const quietStart = autoStart()
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
       check.resolve(false)
       await quietStart
 
@@ -1571,19 +1317,19 @@ describe("universalVideoAdapter", () => {
     it("only goes quiet for an automatic start", () => {
       const { adapter } = setUpVideoWithoutSubtitles()
       const switchSpy = vi
-        .spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
+        .spyOn((adapter as any).subtitlesSwitch, "startSubtitles")
         .mockResolvedValue(undefined)
 
       ;(adapter as any).startRequests.toggleSubtitlesWithSource(true, "auto")
       adapter.toggleSubtitlesManually(true)
 
-      expect(switchSpy.mock.calls.map((call) => (call[1] as any).quiet)).toEqual([true, false])
+      expect(switchSpy.mock.calls.map((call) => (call[0] as any).quiet)).toEqual([true, false])
     })
 
     it("still tells a reader who asked that the video has none", async () => {
       const { adapter, scheduler } = setUpVideoWithoutSubtitles()
 
-      await (adapter as any).subtitlesSwitch.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE)
+      await (adapter as any).subtitlesSwitch.startSubtitles()
 
       expect(scheduler.setState).toHaveBeenCalledWith("error", {
         message: new NoSubtitlesError().message,

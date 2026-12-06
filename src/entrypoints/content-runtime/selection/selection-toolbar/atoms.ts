@@ -1,11 +1,7 @@
-import type { NoteOriginInput } from "@read-frog/definitions"
 import type { ContextSnapshot, SelectionSnapshot } from "../utils"
 import type { SelectionToolbarCustomActionRequestSlice } from "@/components/custom-action/use-custom-action-execution"
 import type { Config } from "@/types/config/config"
-import type {
-  ProviderRefForCapability,
-  SelectionTranslationProviderRef,
-} from "@/utils/providers/provider-registry"
+import type { SelectionTranslationProviderRef } from "@/utils/providers/provider-registry"
 import { dequal } from "dequal"
 import { atom } from "jotai"
 import { atomFamily } from "jotai-family"
@@ -14,7 +10,6 @@ import { configAtom } from "@/utils/atoms/config"
 import { findSelectionToolbarAction } from "@/utils/custom-actions"
 import { createLogger } from "@/utils/logging/logger"
 import { onMessage, sendMessage } from "@/utils/message"
-import { getPageNoteOrigin } from "@/utils/note-origin"
 import { resolveProviderRefForCapability } from "@/utils/providers/provider-registry"
 import { buildContextSnapshot } from "../utils"
 
@@ -25,24 +20,13 @@ export interface SelectionSession {
   createdAt: number
   selectionSnapshot: SelectionSnapshot
   contextSnapshot: ContextSnapshot
-  /**
-   * Where the selection was made, recorded with each note saved from it. Read
-   * when the selection is made, since a save can finish after the page is gone.
-   * Null when the note gets no origin.
-   */
-  noteOrigin: NoteOriginInput | null
 }
 
 let nextSelectionSessionId = 0
 
-/**
- * `noteOrigin` defaults to the page this frame shows; a selection relayed from
- * elsewhere (the ebook reader) passes its own, or null.
- */
 export function createSelectionSession(
   selection: SelectionSnapshot | null,
   context: ContextSnapshot | null,
-  noteOrigin?: NoteOriginInput | null,
 ): SelectionSession | null {
   if (!selection) {
     return null
@@ -58,7 +42,6 @@ export function createSelectionSession(
     createdAt: Date.now(),
     selectionSnapshot: selection,
     contextSnapshot: nextContext,
-    noteOrigin: noteOrigin === undefined ? getPageNoteOrigin() : noteOrigin,
   }
 }
 
@@ -83,7 +66,7 @@ export const contextAtom = atom(
     const current = get(selectionSessionAtom)
     set(
       selectionSessionAtom,
-      createSelectionSession(current?.selectionSnapshot ?? null, nextContext, current?.noteOrigin),
+      createSelectionSession(current?.selectionSnapshot ?? null, nextContext),
     )
   },
 )
@@ -123,14 +106,9 @@ export const setSelectionStateAtom = atom(
     nextState: {
       selection: SelectionSnapshot | null
       context: ContextSnapshot | null
-      /** Omitted for a selection in this frame's page. */
-      noteOrigin?: NoteOriginInput | null
     },
   ) => {
-    set(
-      selectionSessionAtom,
-      createSelectionSession(nextState.selection, nextState.context, nextState.noteOrigin),
-    )
+    set(selectionSessionAtom, createSelectionSession(nextState.selection, nextState.context))
   },
 )
 
@@ -190,25 +168,6 @@ function createSelectionToolbarCustomActionRequestSliceAtom(actionId: string) {
 
 export const selectionToolbarTranslateRequestAtom =
   createSelectionToolbarTranslateRequestSliceAtom()
-
-export type NoteSuggestionProviderRef = ProviderRefForCapability<"noteSuggestion">
-
-/**
- * Deliberately separate from the translate request slice: the translate slice's
- * JSON stringification keys translation re-runs, so folding the suggestion
- * provider in would retranslate the selection whenever only the suggestion
- * provider changes.
- */
-export const noteSuggestionProviderAtom = selectAtom(
-  configAtom,
-  (config): NoteSuggestionProviderRef | null =>
-    resolveProviderRefForCapability(
-      "noteSuggestion",
-      config.providersConfig,
-      config.selectionToolbar.noteSuggestion.providerId,
-    ),
-  dequal,
-)
 
 export const selectionToolbarCustomActionRequestAtomFamily = atomFamily((actionId: string) =>
   createSelectionToolbarCustomActionRequestSliceAtom(actionId),

@@ -1,6 +1,5 @@
 import { xcomPostVideoKey } from "@read-frog/definitions"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createXcomSubtitlesAdapter } from ".."
 import { getXcomConfig } from "../config"
 
 const STATUS_ID = "1724884212803834154"
@@ -91,9 +90,5 @@ describe("x AI subtitles", () => {
 
     mocks.video = null
     await expect(isLiveContent?.()).resolves.toBe(false)
-  })
-
-  it("supports AI subtitles on X", () => {
-    expect(createXcomSubtitlesAdapter(getXcomConfig()).supportsAiSubtitles).toBe(true)
   })
 })

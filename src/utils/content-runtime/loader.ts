@@ -67,8 +67,8 @@ export async function selectPartsToRun(
 
 /**
  * Loads the shared content runtime and runs `parts` in this document. Shared
- * by the loader content script every page gets, the subtitles loader on video
- * sites and the ebook section script.
+ * by the loader content script every page gets and the subtitles loader on video
+ * sites.
  */
 export async function runContentLoader(
   parts: readonly ContentRuntimePart[],

@@ -3,15 +3,11 @@ import type { NativeCaptions } from "./native-captions"
 import type { SourceSubtitlesCache } from "./source-subtitles-cache"
 import type { SubtitlesSession } from "./subtitles-session"
 import type { SubtitlesStarter, SubtitlesStartOptions } from "./subtitles-starter"
-import type { SubtitlesSource } from "@/utils/constants/subtitles"
 import type { SubtitlesFetcher } from "@/utils/subtitles/fetchers/types"
-import { SUBTITLES_SOURCE } from "@/utils/constants/subtitles"
-import { sourceTrackAtom, subtitlesSourceAtom, subtitlesStore, translatedTrackAtom } from "../atoms"
-import { getLoadingMessage } from "./subtitles-starter"
+import { sourceTrackAtom, subtitlesStore, translatedTrackAtom } from "../atoms"
 
 export type SubtitlesFetcherFactories = {
   native: () => SubtitlesFetcher
-  ai?: () => SubtitlesFetcher
 }
 
 type SubtitlesSwitchDeps = Pick<AdapterContext, "lifecycle" | "getScheduler"> & {
@@ -38,17 +34,12 @@ export class SubtitlesSwitch {
   private readonly session: SubtitlesSwitchDeps["session"]
   private readonly hasPendingNavigationReset: SubtitlesSwitchDeps["hasPendingNavigationReset"]
   private readonly startTranslation: SubtitlesSwitchDeps["startTranslation"]
-  source: SubtitlesSource = SUBTITLES_SOURCE.NATIVE
   fetcher: SubtitlesFetcher
   // Dropped by a newer start, a navigation reset or a leave; it may wait on a start that hangs.
   private trackChangeRefreshPromise: Promise<void> | null = null
   private pendingTranscriptLoads = 0
-  // The start a switch is running: a track check waits for its track, and X keeps its player.
+  // The start running now: a track check waits for its track.
   private pendingStart: Promise<boolean> | null = null
-
-  get supportsAiSubtitles(): boolean {
-    return !!this.fetchers.ai
-  }
 
   constructor({
     lifecycle,
@@ -69,15 +60,6 @@ export class SubtitlesSwitch {
     this.hasPendingNavigationReset = hasPendingNavigationReset
     this.startTranslation = startTranslation
     this.fetcher = fetchers.native()
-  }
-
-  // From the switch until its start settles, translation included; a refusal or turning off ends it.
-  isAwaitingAiSubtitles(): boolean {
-    return (
-      this.source === SUBTITLES_SOURCE.AI &&
-      !!this.pendingStart &&
-      !!this.getScheduler()?.isActive()
-    )
   }
 
   async handleSourceTrackChanged(): Promise<void> {
@@ -118,7 +100,7 @@ export class SubtitlesSwitch {
 
   handleToggleSubtitles(enabled: boolean, options: SubtitlesStartOptions = {}) {
     if (enabled) {
-      void this.switchSubtitlesFetcher(SUBTITLES_SOURCE.NATIVE, options)
+      void this.startSubtitles(options)
     } else {
       this.getScheduler()?.hide()
       this.nativeCaptions.showNativeSubtitles()
@@ -129,26 +111,13 @@ export class SubtitlesSwitch {
     }
   }
 
-  async switchSubtitlesFetcher(
-    next: SubtitlesSource,
-    options: SubtitlesStartOptions = {},
-  ): Promise<void> {
-    const make = this.fetchers[next]
-    if (!make || this.lifecycle.destroyed) {
+  async startSubtitles(options: SubtitlesStartOptions = {}): Promise<void> {
+    if (this.lifecycle.destroyed) {
       return
     }
 
     const operationId = this.lifecycle.switchGeneration.next()
     this.trackChangeRefreshPromise = null
-
-    if (next !== this.source) {
-      this.fetcher.cleanup()
-      this.source = next
-      subtitlesStore.set(subtitlesSourceAtom, next)
-      this.fetcher = make()
-      this.sourceCache.clearSourceCache()
-      this.session.clearRuntimeSession()
-    }
 
     // Showing first would flash the toggle ON on every captionless video.
     if (options.quiet) {
@@ -166,35 +135,10 @@ export class SubtitlesSwitch {
     this.getScheduler()?.show()
     this.nativeCaptions.hideNativeSubtitles()
 
-    const message = getLoadingMessage(next)
-    if (message) {
-      this.getScheduler()?.setState("loading", { message })
-    }
-
     const start = this.startTranslation(options)
     this.pendingStart = start
-    const succeeded = await start
+    await start
     if (this.pendingStart === start) this.pendingStart = null
-    if (!this.lifecycle.switchGeneration.isCurrent(operationId)) {
-      return
-    }
-    if (!succeeded && next !== SUBTITLES_SOURCE.NATIVE) {
-      this.revertToNativeSource()
-    }
-  }
-
-  private revertToNativeSource() {
-    // A track check that waited on the failed start would lay a session over the native captions,
-    // and an active scheduler would have the next one start that session.
-    this.lifecycle.switchGeneration.next()
-    this.getScheduler()?.hide()
-    this.fetcher.cleanup()
-    this.source = SUBTITLES_SOURCE.NATIVE
-    this.fetcher = this.fetchers.native()
-    subtitlesStore.set(subtitlesSourceAtom, SUBTITLES_SOURCE.NATIVE)
-    this.sourceCache.clearSourceCache()
-    this.session.clearRuntimeSession()
-    this.nativeCaptions.showNativeSubtitles()
   }
 
   private async refreshSourceTrackIfNeeded(): Promise<void> {
@@ -239,12 +183,7 @@ export class SubtitlesSwitch {
     scheduler.reset()
     scheduler.setState("loading")
 
-    const succeeded = await this.startTranslation()
-    // As after a switch: an AI track that fails to reload ends the AI session, or the next track
-    // check would request it again, as Bilibili's every second.
-    if (!succeeded && this.source !== SUBTITLES_SOURCE.NATIVE && !isOvertaken()) {
-      this.revertToNativeSource()
-    }
+    await this.startTranslation()
   }
 
   dropPendingStart() {
@@ -257,15 +196,11 @@ export class SubtitlesSwitch {
 
   releaseFetcher() {
     this.fetcher.cleanup()
-    this.source = SUBTITLES_SOURCE.NATIVE
-    subtitlesStore.set(subtitlesSourceAtom, SUBTITLES_SOURCE.NATIVE)
   }
 
-  resetToNativeFetcher() {
+  resetFetcher() {
     this.fetcher.cleanup()
     // A pending old fetch may still mutate its own cache after cleanup.
-    this.source = SUBTITLES_SOURCE.NATIVE
     this.fetcher = this.fetchers.native()
-    subtitlesStore.set(subtitlesSourceAtom, SUBTITLES_SOURCE.NATIVE)
   }
 }

@@ -6,20 +6,13 @@ import {
   isBuiltInAiProviderId,
 } from "@/utils/constants/provider-ids"
 import {
-  HAIKU_PROVIDER_ID,
-  LUNA_PROVIDER_ID,
-  testHostedAiModels,
-} from "@/utils/hosted-ai/__tests__/test-models"
-import { sanitizeHostedAiModels } from "@/utils/hosted-ai/models"
-import {
   doesProviderSupportsCapability,
-  getBuiltInAiSelectorItems,
   getProviderIdsForCapability,
   getSelectableProvidersForCapability,
   resolveProviderRefForCapability,
 } from "../provider-registry"
 
-const MODELS = sanitizeHostedAiModels(testHostedAiModels())!
+const LUNA_PROVIDER_ID = "read-frog-ai:gpt-6-luna"
 
 describe("Built-in AI provider ids", () => {
   it("names one provider per model", () => {
@@ -50,48 +43,10 @@ describe("Built-in AI provider ids", () => {
   })
 })
 
-describe("getBuiltInAiSelectorItems", () => {
-  it("offers every model in the server's order", () => {
-    const items = getBuiltInAiSelectorItems(MODELS)
-
-    expect(items.map((item) => [item.name, item.tier, item.available])).toEqual([
-      ["Claude Haiku 5.5", "normal", true],
-      ["GPT-6 Luna", "normal", true],
-      ["DeepSeek V4.1 Flash", "normal", true],
-      ["GPT-6.2 Sol", "advance", true],
-      ["Claude Sonnet 5.5", "advance", true],
-    ])
-  })
-
-  it("keeps a selected model the list dropped, marked unavailable", () => {
-    const items = getBuiltInAiSelectorItems(MODELS, [
-      "read-frog-ai:gpt-5-mini",
-      "openai-default",
-      LUNA_PROVIDER_ID,
-    ])
-
-    expect(items).toHaveLength(6)
-    expect(items.at(-1)).toMatchObject({
-      id: "read-frog-ai:gpt-5-mini",
-      name: "gpt-5-mini",
-      available: false,
-    })
-  })
-
-  it("offers the default model and the selected ones, availability unknown, with no list", () => {
-    const items = getBuiltInAiSelectorItems(null, ["read-frog-ai:gpt-6.2-sol"])
-
-    expect(items.map((item) => [item.id, item.available])).toEqual([
-      [HAIKU_PROVIDER_ID, undefined],
-      ["read-frog-ai:gpt-6.2-sol", undefined],
-    ])
-  })
-})
-
 describe("capabilities and resolution", () => {
   const providersConfig = DEFAULT_CONFIG.providersConfig
 
-  it("accepts any well-formed model id, listed or not, so a config never fails to parse", () => {
+  it("lets a stored Built-in AI id parse, so a config read before its migration is kept", () => {
     expect(
       doesProviderSupportsCapability("pageTranslation", providersConfig, "read-frog-ai:gpt-5-mini"),
     ).toBe(true)
@@ -100,34 +55,18 @@ describe("capabilities and resolution", () => {
     ).toBe(false)
   })
 
-  it("lists the models after the user's providers", () => {
-    const ids = getProviderIdsForCapability("customAction", [], { builtInAiModels: MODELS })
-
-    expect(ids).toEqual(MODELS.map((model) => getBuiltInAiProviderId(model.id)))
+  it("offers no Built-in AI model in any list or menu", () => {
+    expect(getProviderIdsForCapability("customAction", [])).toEqual([])
+    expect(
+      getSelectableProvidersForCapability("pageTranslation", providersConfig).every(
+        (option) => !option.id.startsWith("read-frog-ai:"),
+      ),
+    ).toBe(true)
   })
 
-  it("resolves a model with its display name when the list is at hand, by id otherwise", () => {
-    expect(
-      resolveProviderRefForCapability(
-        "selectionTranslation",
-        providersConfig,
-        "read-frog-ai:gpt-6.2-sol",
-        MODELS,
-      ),
-    ).toEqual({
-      kind: "system",
-      id: "read-frog-ai:gpt-6.2-sol",
-      name: "GPT-6.2 Sol",
-      model: "gpt-6.2-sol",
-    })
+  it("resolves no Built-in AI model to run", () => {
     expect(
       resolveProviderRefForCapability("selectionTranslation", providersConfig, LUNA_PROVIDER_ID),
-    ).toMatchObject({ name: "gpt-6-luna", model: "gpt-6-luna" })
-  })
-
-  it("puts the models in every menu that can run Built-in AI", () => {
-    const options = getSelectableProvidersForCapability("pageTranslation", providersConfig, MODELS)
-
-    expect(options.filter((option) => "kind" in option)).toHaveLength(5)
+    ).toBeNull()
   })
 })

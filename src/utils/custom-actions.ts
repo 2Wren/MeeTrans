@@ -30,7 +30,7 @@ const BUILT_IN_ACTION_DEFINITIONS: Record<BuiltInActionId, () => SelectionToolba
 }
 
 // A built-in action as it reads: its code-owned definition in the current UI
-// language, with the persisted enabled/provider/Notebase/shortcut state merged
+// language, with the persisted enabled/provider/shortcut state merged
 // on. A state without a shortcut has the action's default key.
 export function getBuiltInAction(
   selectionToolbar: SelectionToolbarConfig,
@@ -46,7 +46,6 @@ export function getBuiltInAction(
     enabled: state.enabled,
     providerId: state.providerId,
     shortcut: state.shortcut ?? BUILT_IN_ACTION_DEFAULT_SHORTCUTS[id],
-    ...(state.notebaseConnection ? { notebaseConnection: state.notebaseConnection } : {}),
   }
 }
 
@@ -86,30 +85,12 @@ export function resolveWordLookupAction(config: Config): SelectionToolbarCustomA
   return resolveLookupAction(config.selectionToolbar, config.videoSubtitles.wordLookupActionId)
 }
 
-/** The action a click on a marked difficult word runs, picked and falling back the same way. */
-export function resolveDifficultWordLookupAction(config: Config): SelectionToolbarCustomAction {
-  return resolveLookupAction(config.selectionToolbar, config.difficultWords.lookupActionId)
-}
-
 function resolveLookupAction(
   selectionToolbar: SelectionToolbarConfig,
   actionId: string,
 ): SelectionToolbarCustomAction {
   const action = findSelectionToolbarAction(selectionToolbar, actionId)
   return action && action.enabled !== false ? action : getBuiltInDictionaryAction(selectionToolbar)
-}
-
-export function resolveNoteSuggestionAction(
-  selectionToolbar: SelectionToolbarConfig,
-): SelectionToolbarCustomAction {
-  const actionId = selectionToolbar.noteSuggestion.actionId
-  const action = findSelectionToolbarAction(selectionToolbar, actionId)
-  if (!action) {
-    throw new Error(
-      `Note suggestion action "${actionId}" is missing from the validated configuration.`,
-    )
-  }
-  return action
 }
 
 // A state without a key reads as the action's default key, and is written
@@ -126,12 +107,6 @@ function toBuiltInState(
   return {
     enabled: action.enabled !== false,
     providerId: action.providerId,
-    // Written whole: an update merges into the stored connection key by key,
-    // so a list this one leaves out would outlive the Notebase it was for.
-    notebaseConnection: action.notebaseConnection && {
-      skippedFieldIds: undefined,
-      ...action.notebaseConnection,
-    },
     ...(keepsDefaultKey ? {} : { shortcut: action.shortcut }),
   }
 }
@@ -162,9 +137,7 @@ export function replaceSelectionToolbarAction(
 export function patchSelectionToolbarAction(
   selectionToolbar: SelectionToolbarConfig,
   actionId: string,
-  patch: Partial<
-    Pick<SelectionToolbarCustomAction, "enabled" | "providerId" | "notebaseConnection" | "shortcut">
-  >,
+  patch: Partial<Pick<SelectionToolbarCustomAction, "enabled" | "providerId" | "shortcut">>,
 ): SelectionToolbarConfig {
   const action = findSelectionToolbarAction(selectionToolbar, actionId)
   if (!action) {

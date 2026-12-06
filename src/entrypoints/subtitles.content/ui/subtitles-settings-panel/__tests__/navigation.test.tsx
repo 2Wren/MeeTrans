@@ -20,7 +20,6 @@ function renderPanel() {
         {
           platform: "youtube",
           embedded: false,
-          supportsAiSubtitles: false,
           supportsSidebar: false,
           getControlsConfig: () => undefined,
           toggleSubtitlesManually: vi.fn<(enabled: boolean) => void>(),

@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { NAVIGATION_HANDLER_DELAY, SUBTITLES_SOURCE } from "@/utils/constants/subtitles"
+import { NAVIGATION_HANDLER_DELAY } from "@/utils/constants/subtitles"
 import { UniversalVideoAdapter } from "../universal-adapter"
 
 const mocks = vi.hoisted(() => ({
   getLocalConfig: vi.fn<(...args: any[]) => any>(),
-  ensureAiSubtitlesAccess: vi.fn<() => Promise<boolean>>(async () => true),
 }))
 
 vi.mock("@/utils/config/storage", async (importOriginal) => {
@@ -15,15 +14,6 @@ vi.mock("@/utils/config/storage", async (importOriginal) => {
     getLocalConfig: mocks.getLocalConfig,
   }
 })
-
-vi.mock("@/utils/subtitles/ai/access-guard", () => ({
-  ensureAiSubtitlesAccess: mocks.ensureAiSubtitlesAccess,
-}))
-
-vi.mock("@/utils/subtitles/toast", () => ({
-  showSubtitlesErrorToast: vi.fn<(...args: any[]) => any>(),
-  showAiSubtitlesWallToast: vi.fn<(...args: any[]) => any>(),
-}))
 
 function createFetcher() {
   return {
@@ -58,20 +48,20 @@ async function setUpPausedEmbeddedVideo({ translationStarts = true, isLive = fal
       events: {},
       isLiveContent: () => Promise.resolve(isLive),
     },
-    fetchers: { native: createFetcher, ai: createFetcher },
+    fetchers: { native: createFetcher },
   })
   const video = document.createElement("video")
   const scheduler = createSchedulerStub(video)
   ;(adapter as any).player.subtitlesScheduler = scheduler
   vi.spyOn((adapter as any).starter, "startTranslation").mockResolvedValue(translationStarts)
-  const switchSpy = vi.spyOn((adapter as any).subtitlesSwitch, "switchSubtitlesFetcher")
+  const switchSpy = vi.spyOn((adapter as any).subtitlesSwitch, "startSubtitles")
   await (adapter as any).startRequests.tryAutoStartSubtitles()
 
   return {
     adapter,
     scheduler,
     play: () => video.dispatchEvent(new Event("playing")),
-    switchedSources: () => switchSpy.mock.calls.map(([source]) => source),
+    startCount: () => switchSpy.mock.calls.length,
   }
 }
 
@@ -86,90 +76,51 @@ describe("universalVideoAdapter before the first play of an embedded video", () 
   })
 
   it("starts subtitles once on the first play of a paused video", async () => {
-    const { play, switchedSources } = await setUpPausedEmbeddedVideo()
+    const { play, startCount } = await setUpPausedEmbeddedVideo()
 
     play()
     play()
 
-    expect(switchedSources()).toEqual([SUBTITLES_SOURCE.NATIVE])
-  })
-
-  it("keeps the AI subtitles a reader asked for before the first play", async () => {
-    const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo()
-
-    await adapter.requestAiSubtitles()
-    play()
-
-    expect(switchedSources()).toEqual([SUBTITLES_SOURCE.AI])
-  })
-
-  it("keeps subtitles off after an AI request refused before the first play", async () => {
-    const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo({
-      translationStarts: false,
-    })
-
-    await adapter.requestAiSubtitles()
-    play()
-
-    expect(switchedSources()).toEqual([SUBTITLES_SOURCE.AI])
-  })
-
-  it("keeps the first-play start after an AI request refused as live", async () => {
-    const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo({ isLive: true })
-
-    await adapter.requestAiSubtitles()
-    play()
-
-    expect(switchedSources()).toEqual([SUBTITLES_SOURCE.NATIVE])
-  })
-
-  it("keeps the first-play start after an AI request stopped by the sign-in, plan or quota wall", async () => {
-    const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo()
-    mocks.ensureAiSubtitlesAccess.mockResolvedValueOnce(false)
-
-    await adapter.requestAiSubtitles()
-    play()
-
-    expect(switchedSources()).toEqual([SUBTITLES_SOURCE.NATIVE])
+    expect(startCount()).toBe(1)
   })
 
   it.each(["toggleSubtitlesManually", "toggleSubtitlesByShortcut"] as const)(
     "keeps subtitles off when the reader turns them off before the first play (%s)",
     async (toggle) => {
-      const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo()
+      const { adapter, play, startCount } = await setUpPausedEmbeddedVideo()
 
       adapter[toggle](false)
       play()
 
-      expect(switchedSources()).toEqual([])
+      expect(startCount()).toBe(0)
     },
   )
 
   it("does not start a second time subtitles the reader turned on before the first play", async () => {
-    const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo()
+    const { adapter, play, startCount } = await setUpPausedEmbeddedVideo()
 
     adapter.toggleSubtitlesManually(true)
     play()
 
-    expect(switchedSources()).toEqual([SUBTITLES_SOURCE.NATIVE])
+    expect(startCount()).toBe(1)
   })
 
   it.each(["notifyLeave", "notifyNavigation", "destroy"] as const)(
     "drops the first-play start when the page leaves the video or the adapter is destroyed (%s)",
     async (method) => {
-      const { adapter, play, switchedSources } = await setUpPausedEmbeddedVideo()
+      const { adapter, play, startCount } = await setUpPausedEmbeddedVideo()
       // Holds back the reinit a navigation schedules.
       vi.useFakeTimers()
 
       adapter[method]()
       play()
 
-      expect(switchedSources()).toEqual([])
+      expect(startCount()).toBe(0)
     },
   )
 
   it("leaves nothing on the old video when an attach finishes during a navigation's wait", async () => {
-    const { adapter, scheduler, play, switchedSources } = await setUpPausedEmbeddedVideo()
+    const { adapter, scheduler, play, startCount } = await setUpPausedEmbeddedVideo()
     vi.useFakeTimers()
     vi.spyOn((adapter as any).player, "attachPlayer").mockResolvedValue(undefined)
 
@@ -180,6 +131,6 @@ describe("universalVideoAdapter before the first play of an embedded video", () 
     await vi.advanceTimersByTimeAsync(NAVIGATION_HANDLER_DELAY)
     play()
 
-    expect(switchedSources()).toEqual([])
+    expect(startCount()).toBe(0)
   })
 })

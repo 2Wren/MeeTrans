@@ -4,7 +4,6 @@ import { DEFAULT_PROVIDER_CONFIG } from "@/utils/constants/providers"
 
 const getLocalConfigMock = vi.fn<(...args: any[]) => any>()
 const sendMessageMock = vi.fn<(...args: any[]) => any>()
-const serializeProviderRefMock = vi.fn<(...args: any[]) => any>()
 const toastAddMock = vi.fn<(...args: any[]) => any>()
 
 vi.mock("@/utils/config/storage", () => ({
@@ -19,13 +18,6 @@ vi.mock("@/components/ui/base-ui/toast", () => ({
   toastManager: { add: (...args: unknown[]) => toastAddMock(...args) },
 }))
 
-// Only the network-touching resolve is replaced; canProviderRefGenerateText
-// must stay real, because the task gate under test is built on it.
-vi.mock("@/utils/providers/provider-ref", async () => {
-  const actual = await vi.importActual<any>("@/utils/providers/provider-ref")
-  return { ...actual, serializeProviderRef: serializeProviderRefMock }
-})
-
 const GOOGLE = DEFAULT_PROVIDER_CONFIG["google-translate"]
 
 function configWithProvider(provider: { id: string }) {
@@ -39,12 +31,6 @@ function configWithProvider(provider: { id: string }) {
 describe("subtitles task requirements", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    // The real serialize unwraps the resolved ref; the mock must too, or a
-    // LocalProviderRef would come back double-wrapped.
-    serializeProviderRefMock.mockImplementation(async (ref: { config: unknown }) => ({
-      kind: "local",
-      config: ref.config,
-    }))
   })
 
   it("resolves a translate-only provider for line translation but not for generation tasks", async () => {
@@ -83,9 +69,8 @@ describe("subtitles task requirements", () => {
     const config = configWithProvider(GOOGLE) as never
 
     await expect(resolveSubtitlesProviderRef(config, "segmentation")).resolves.toBeNull()
-    // Unlike a hosted denial (something the user was refused), an unpromptable
-    // provider is a configuration state the pre-flight UI explains; the run
-    // itself falls back without announcing.
+    // An unpromptable provider is a configuration state the pre-flight UI
+    // explains; the run itself falls back without announcing.
     expect(toastAddMock).not.toHaveBeenCalled()
     expect(sendMessageMock).not.toHaveBeenCalled()
   })
@@ -108,7 +93,6 @@ describe("subtitles task requirements", () => {
     expect(summary).toBe("a summary")
     // A re-resolve could mint a different cache identity mid-session; the
     // session's own ref must be the one that rides the message.
-    expect(serializeProviderRefMock).not.toHaveBeenCalled()
     expect(sendMessageMock).toHaveBeenCalledWith(
       "getSubtitlesSummary",
       expect.objectContaining({ providerRef: sessionRef }),
@@ -126,7 +110,6 @@ describe("subtitles task requirements", () => {
       fetchSubtitlesSummary({ videoTitle: "V", subtitlesTextContent: "text" }, config, null),
     ).resolves.toBeNull()
 
-    expect(serializeProviderRefMock).not.toHaveBeenCalled()
     expect(sendMessageMock).not.toHaveBeenCalled()
   })
 })

@@ -227,7 +227,6 @@ describe("translationMessage", () => {
   })
 
   it("stores detected language by sender tab and notifies when it is the active tab", async () => {
-    vi.stubEnv("BROWSER", "chrome")
     await setupSubject()
     tabsQueryMock.mockResolvedValue([{ id: 42 }])
 
@@ -236,7 +235,11 @@ describe("translationMessage", () => {
       sender: { tab: { id: 42 }, frameId: 0 },
     })
 
-    expect(tabsQueryMock).toHaveBeenCalledExactlyOnceWith({ active: true, currentWindow: true })
+    expect(tabsQueryMock).toHaveBeenCalledExactlyOnceWith({
+      active: true,
+      currentWindow: true,
+      url: "*://*/*",
+    })
     expect(storageSetItemMock).toHaveBeenCalledWith(getDetectedCodeStateKey(42), "zh-Hans")
     expect(sendMessageMock).toHaveBeenCalledWith("detectedPageLanguageChanged", {
       detectedCode: "zh-Hans",

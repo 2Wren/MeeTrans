@@ -25,6 +25,20 @@ vi.mock("@/utils/analytics", () => ({
 vi.mock("@/components/ui/base-ui/toast", () => ({
   toastManager: { add: vi.fn<(options: unknown) => void>() },
 }))
+// The player stands in for the page's Web Audio, forwarding to the same mock
+// so each test can script playback alongside synthesis.
+vi.mock("@/utils/tts-playback/web-audio-controller", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/utils/tts-playback/web-audio-controller")>()),
+  WebAudioPlaybackController: class {
+    prepare() {}
+    play(request: unknown) {
+      return sendMessageMock("ttsPlaybackStart", request)
+    }
+    stop(request: unknown) {
+      void Promise.resolve(sendMessageMock("ttsPlaybackStop", request)).catch(() => {})
+    }
+  },
+}))
 
 const { useTextToSpeech } = await import("../use-text-to-speech")
 

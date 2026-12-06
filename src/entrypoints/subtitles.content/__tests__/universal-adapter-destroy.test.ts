@@ -2,13 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   NAVIGATION_HANDLER_DELAY,
-  SUBTITLES_SOURCE,
   TRANSLATE_BUTTON_CONTAINER_ID,
 } from "@/utils/constants/subtitles"
 import {
   currentVideoIdAtom,
   subtitlesSettingsPanelOpenAtom,
-  subtitlesSourceAtom,
   subtitlesStore,
   subtitlesVisibleAtom,
 } from "../atoms"
@@ -26,11 +24,6 @@ vi.mock("@/utils/config/storage", async (importOriginal) => {
     getLocalConfig: mocks.getLocalConfig,
   }
 })
-
-vi.mock("@/utils/subtitles/toast", () => ({
-  showSubtitlesErrorToast: vi.fn<(...args: any[]) => any>(),
-  showAiSubtitlesWallToast: vi.fn<(...args: any[]) => any>(),
-}))
 
 vi.mock("@/utils/subtitles/processor/translator", () => ({
   buildSubtitlesSummaryContextHash: vi.fn<(...args: any[]) => any>(() => null),
@@ -99,7 +92,6 @@ describe("universalVideoAdapter destroy", () => {
     }
     ;(adapter as any).player.subtitlesScheduler = scheduler
     ;(adapter as any).navigation.setupNavigationListeners()
-    subtitlesStore.set(subtitlesSourceAtom, SUBTITLES_SOURCE.AI)
     subtitlesStore.set(subtitlesVisibleAtom, true)
     subtitlesStore.set(subtitlesSettingsPanelOpenAtom, true)
     subtitlesStore.set(currentVideoIdAtom, "video-1")
@@ -111,7 +103,6 @@ describe("universalVideoAdapter destroy", () => {
     expect(document.getElementById(TRANSLATE_BUTTON_CONTAINER_ID)).toBeNull()
     expect(fetcher.cleanup).toHaveBeenCalled()
     expect(scheduler.stop).toHaveBeenCalled()
-    expect(subtitlesStore.get(subtitlesSourceAtom)).toBe(SUBTITLES_SOURCE.NATIVE)
     expect(subtitlesStore.get(subtitlesVisibleAtom)).toBe(false)
     expect(subtitlesStore.get(subtitlesSettingsPanelOpenAtom)).toBe(false)
     expect(subtitlesStore.get(currentVideoIdAtom)).toBeNull()

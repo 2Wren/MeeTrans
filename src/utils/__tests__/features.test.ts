@@ -57,14 +57,18 @@ describe("feature tree", () => {
 
 describe("isFeatureOn", () => {
   it("is on only while its own switch and every one above it are on", () => {
-    const config = withFeatures(setFeatureOn("selectionToolbar", false))
+    const noteSuggestionOn = setFeatureOn("selectionToolbar.translate.noteSuggestion", true)
+    const config = withFeatures(noteSuggestionOn, setFeatureOn("selectionToolbar", false))
 
     expect(isFeatureSwitchOn(config, "selectionToolbar.translate.noteSuggestion")).toBe(true)
     expect(isFeatureOn(config, "selectionToolbar.translate.noteSuggestion")).toBe(false)
     expect(isFeatureOn(config, "selectionToolbar.speak")).toBe(false)
     expect(isFeatureOn(config, "contextMenu")).toBe(true)
 
-    const translateOff = withFeatures(setFeatureOn("selectionToolbar.translate", false))
+    const translateOff = withFeatures(
+      noteSuggestionOn,
+      setFeatureOn("selectionToolbar.translate", false),
+    )
     expect(isFeatureOn(translateOff, "selectionToolbar")).toBe(true)
     expect(isFeatureOn(translateOff, "selectionToolbar.translate.noteSuggestion")).toBe(false)
     expect(isFeatureOn(translateOff, "selectionToolbar.speak")).toBe(true)

@@ -34,9 +34,10 @@ describe("provider constants", () => {
     expect(PROVIDER_ITEMS["open-responses"].logo("dark")).toContain("custom-responses.svg")
   })
 
-  it("defines Azure with the LobeHub color icon and GPT shortcut defaults", () => {
-    expect(PROVIDER_ITEMS.azure.logo("light")).toContain("/light/azure-color.webp")
-    expect(PROVIDER_ITEMS.azure.logo("dark")).toContain("/dark/azure-color.webp")
+  it("defines Azure with the bundled provider icon and GPT shortcut defaults", () => {
+    // Vendor icons come with the extension rather than from the LobeHub CDN.
+    expect(PROVIDER_ITEMS.azure.logo("light")).toContain("custom-provider.svg")
+    expect(PROVIDER_ITEMS.azure.logo("dark")).toContain("custom-provider.svg")
 
     expect(DEFAULT_PROVIDER_CONFIG.azure).toEqual(
       expect.objectContaining({

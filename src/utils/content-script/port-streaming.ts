@@ -1,11 +1,9 @@
-import type { AnalyticsFailureReason } from "@/types/analytics"
 import type {
   StreamPortErrorPayload,
   StreamPortRequestMessage,
   StreamPortResponse,
   StreamPortStartMessage,
 } from "@/types/background-stream"
-import type { ErrorAction } from "@/utils/error-action"
 import { browser } from "#imports"
 import { getRandomUUID } from "@/utils/crypto-polyfill"
 
@@ -16,24 +14,11 @@ import { getRandomUUID } from "@/utils/crypto-polyfill"
  */
 export const STREAM_PORT_DISCONNECTED_MESSAGE = "Stream disconnected unexpectedly"
 
-/**
- * A failure the background reported over the port, with the call to action it
- * attached, if any. A class rather than a duck-typed `action` field so a UI
- * only ever renders buttons the extension itself built — never a URL that
- * happened to sit on some provider's error object.
- */
+/** A failure the background reported over the port. */
 export class StreamPortError extends Error {
-  readonly action?: ErrorAction
-  readonly reason?: AnalyticsFailureReason
-  /** Read through `getBuiltInAiRequestId`, like an error relayed by messaging. */
-  readonly builtInAiRequestId?: string
-
-  constructor({ message, action, reason, builtInAiRequestId }: StreamPortErrorPayload) {
+  constructor({ message }: StreamPortErrorPayload) {
     super(message)
     this.name = "StreamPortError"
-    this.action = action
-    this.reason = reason
-    this.builtInAiRequestId = builtInAiRequestId
   }
 }
 

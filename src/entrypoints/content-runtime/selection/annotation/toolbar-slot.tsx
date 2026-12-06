@@ -7,7 +7,6 @@ import {
   SelectionToolbarTooltip,
   useSelectionTooltipState,
 } from "@/components/ui/selection-popover/selection-tooltip"
-import { ANALYTICS_SURFACE } from "@/types/analytics"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { getAnnotationModeShortcut, getAnnotationShortcut } from "@/utils/constants/selection"
 import { i18n } from "@/utils/i18n"
@@ -94,7 +93,7 @@ export function AnnotateButton({ onPointerEnter }: { onPointerEnter: () => void 
   const label = i18n.t("annotation.annotate")
 
   const handleClick = useCallback(() => {
-    if (annotate(session, ANALYTICS_SURFACE.SELECTION_TOOLBAR)) {
+    if (annotate(session)) {
       handlePress()
       setIsSelectionToolbarOpen(false)
     }

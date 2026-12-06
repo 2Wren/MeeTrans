@@ -14,10 +14,7 @@ import {
   TRANSLATE_LOOK_AHEAD_MS,
 } from "@/utils/constants/subtitles"
 import { DEFAULT_BATCH_CONFIG } from "@/utils/constants/translate"
-import { getBuiltInAiRefusalKind } from "@/utils/hosted-ai/refusal"
-import { getBuiltInAiRequestId } from "@/utils/hosted-ai/request-id"
 import { createLogger } from "@/utils/logging/logger"
-import { HostedAiProviderUnavailableError } from "@/utils/providers/provider-ref"
 import { isPermanentRequestError } from "@/utils/request/retry-policy"
 import { effectiveLookAheadMs } from "@/utils/subtitles/lookahead"
 import {
@@ -46,8 +43,6 @@ export interface TranslationCoordinatorOptions {
   machinePlaceholder?: boolean
   /** Translation holds: every machine translation goes, the one on screen included. */
   onMachineTranslationsDropped?: () => void
-  /** Built-in AI refused a cue batch, a guest or a spent pool: translation holds (`hold`). */
-  onBuiltInAiRefused?: (error: unknown) => void
 }
 
 function fragmentIdentity(fragment: Pick<SubtitlesFragment, "end" | "text">): string {
@@ -68,16 +63,12 @@ function takeBatch(pending: SubtitlesFragment[], limits: BatchQueueConfig): Subt
 }
 
 /**
- * Every batch after would fail the same way: Built-in AI refused, or its status says the
- * model can't run now, or the error is one no retry gets past — an access denial, a wrong
- * key, an empty balance, no permission, a wrong model (`isPermanentRequestError`).
+ * Every batch after would fail the same way: the error is one no retry gets past — an
+ * access denial, a wrong key, an empty balance, no permission, a wrong model
+ * (`isPermanentRequestError`).
  */
 function failsEveryBatch(error: unknown): boolean {
-  return (
-    getBuiltInAiRefusalKind(error) !== null ||
-    error instanceof HostedAiProviderUnavailableError ||
-    isPermanentRequestError(error)
-  )
+  return isPermanentRequestError(error)
 }
 
 function errorMessage(error: unknown): string {
@@ -106,7 +97,6 @@ export class TranslationCoordinator {
   private lastEmittedState: SubtitlesState = "idle"
   /** The error last shown for a failed cue: another cue's error replaces it. */
   private lastEmittedMessage: string | undefined
-  private lastEmittedRequestId: string | undefined
   private videoContext: SubtitlesVideoContext = { videoTitle: "", subtitlesTextContent: "" }
   private listenersAttached = false
   /** Pending while a seek settles: see `handleSeeking`. */
@@ -121,7 +111,6 @@ export class TranslationCoordinator {
   private onTranslated: (fragments: SubtitlesFragment[]) => void
   private onStateChange: (state: SubtitlesState, data?: Omit<StateData, "state">) => void
   private onMachineTranslationsDropped: (() => void) | undefined
-  private onBuiltInAiRefused: ((error: unknown) => void) | undefined
   private batchLimits: BatchQueueConfig
   private machinePlaceholder: boolean
   private unwatchConfig: (() => void) | null = null
@@ -136,7 +125,6 @@ export class TranslationCoordinator {
     this.onTranslated = options.onTranslated
     this.onStateChange = options.onStateChange
     this.onMachineTranslationsDropped = options.onMachineTranslationsDropped
-    this.onBuiltInAiRefused = options.onBuiltInAiRefused
   }
 
   start(videoContext?: SubtitlesVideoContext) {
@@ -507,15 +495,7 @@ export class TranslationCoordinator {
     this.onMachineTranslationsDropped?.()
     this.lastEmittedState = "error"
     this.lastEmittedMessage = errorMessage(error)
-    this.lastEmittedRequestId = getBuiltInAiRequestId(error)
-    this.onStateChange("error", {
-      message: this.lastEmittedMessage,
-      requestId: this.lastEmittedRequestId,
-      persistent: true,
-    })
-    if (getBuiltInAiRefusalKind(error)) {
-      this.onBuiltInAiRefused?.(error)
-    }
+    this.onStateChange("error", { message: this.lastEmittedMessage, persistent: true })
   }
 
   /**
@@ -601,19 +581,12 @@ export class TranslationCoordinator {
       cue && !this.isCueResolved(cue.start) ? this.failedCues.get(cue.start) : undefined
     if (failure) {
       const message = errorMessage(failure.error)
-      // Each batch has an id of its own: the cue on screen shows its batch's.
-      const requestId = getBuiltInAiRequestId(failure.error)
-      if (
-        this.lastEmittedState === "error" &&
-        this.lastEmittedMessage === message &&
-        this.lastEmittedRequestId === requestId
-      ) {
+      if (this.lastEmittedState === "error" && this.lastEmittedMessage === message) {
         return
       }
       this.lastEmittedState = "error"
       this.lastEmittedMessage = message
-      this.lastEmittedRequestId = requestId
-      this.onStateChange("error", { message, requestId, persistent: true })
+      this.onStateChange("error", { message, persistent: true })
       return
     }
 

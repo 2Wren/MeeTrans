@@ -9,7 +9,6 @@ import Glossary from "./tables/glossary"
 import GlossarySyncSnapshot from "./tables/glossary-sync-snapshot"
 import GlossaryTerm from "./tables/glossary-term"
 import LogRecordEntry from "./tables/log-record"
-import PdfReaderHandoff from "./tables/pdf-reader-handoff"
 import TranslationCache from "./tables/translation-cache"
 import { moveGlossaryTermsToTags } from "./upgrades/v7-glossary-term-tags"
 
@@ -29,8 +28,6 @@ export default class AppDB extends Dexie {
   glossarySyncSnapshot!: EntityTable<GlossarySyncSnapshot, "id">
 
   logRecord!: EntityTable<LogRecordEntry, "id">
-
-  pdfReaderHandoff!: EntityTable<PdfReaderHandoff, "id">
 
   constructor() {
     super(`${upperCamelCase(APP_NAME)}DB`)
@@ -274,6 +271,8 @@ export default class AppDB extends Dexie {
         id,
         createdAt`,
     })
+    // v10 drops the PDF handoff table: this build has no PDF viewer button.
+    this.version(10).stores({ pdfReaderHandoff: null })
     this.translationCache.mapToClass(TranslationCache)
     this.batchRequestRecord.mapToClass(BatchRequestRecord)
     this.articleSummaryCache.mapToClass(ArticleSummaryCache)
@@ -282,6 +281,5 @@ export default class AppDB extends Dexie {
     this.glossaryTerm.mapToClass(GlossaryTerm)
     this.glossarySyncSnapshot.mapToClass(GlossarySyncSnapshot)
     this.logRecord.mapToClass(LogRecordEntry)
-    this.pdfReaderHandoff.mapToClass(PdfReaderHandoff)
   }
 }

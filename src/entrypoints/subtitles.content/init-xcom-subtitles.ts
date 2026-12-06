@@ -7,7 +7,6 @@ import {
   getCurrentPrimaryXcomStatusVideo,
   getCurrentXcomVideoId,
   getXcomStatusVideoContainer,
-  isXcomCandidatePlayer,
 } from "./platforms/xcom/dom"
 import {
   clearXcomOverlayEntryPoints,
@@ -33,10 +32,6 @@ function getCurrentVideoContainer(): HTMLElement | null {
   return video ? getXcomStatusVideoContainer(video) : null
 }
 
-function isPlayingIn(container: HTMLElement | null): boolean {
-  return container?.querySelector("video")?.paused === false
-}
-
 export function initXcomSubtitles(ctx: ContentScriptContext) {
   if (!isXcomHost()) {
     return
@@ -48,26 +43,15 @@ export function initXcomSubtitles(ctx: ContentScriptContext) {
   let lastVideoId: string | null = null
   let lastVideoContainer: HTMLElement | null = null
 
-  // Passing over another video keeps the AI subtitles a reader waits for; playing it instead lets go.
-  // So does a player the media view hides or slides away, whose video no longer resolves.
-  const getActiveVideoContainer = () => {
-    const current = getCurrentVideoContainer()
-    const keepsPinned =
-      adapter?.isAwaitingAiSubtitles() &&
-      isXcomCandidatePlayer(lastVideoContainer) &&
-      (isPlayingIn(lastVideoContainer) || !isPlayingIn(current))
-    return keepsPinned ? lastVideoContainer : current
-  }
-
   const remount = async (activeAdapter: NonNullable<typeof adapter>) => {
-    lastVideoContainer = getActiveVideoContainer()
+    lastVideoContainer = getCurrentVideoContainer()
     lastVideoId = getCurrentXcomVideoId()
     await mountSubtitlesUI({ adapter: activeAdapter, config })
     activeAdapter.notifyNavigation()
   }
 
   const syncEntryPoint = () => {
-    const videoContainer = getActiveVideoContainer()
+    const videoContainer = getCurrentVideoContainer()
     if (!adapter || !ensureXcomOverlayEntryPoint(videoContainer)) {
       return
     }
@@ -82,7 +66,7 @@ export function initXcomSubtitles(ctx: ContentScriptContext) {
   ctx.onInvalidated(watchXcomPlayer(syncEntryPoint))
 
   const tryInit = async () => {
-    if (!ensureXcomOverlayEntryPoint(getActiveVideoContainer())) {
+    if (!ensureXcomOverlayEntryPoint(getCurrentVideoContainer())) {
       return
     }
 
@@ -91,7 +75,7 @@ export function initXcomSubtitles(ctx: ContentScriptContext) {
     mountSubtitlesSidebar(adapter)
 
     lastVideoId = getCurrentXcomVideoId()
-    lastVideoContainer = getActiveVideoContainer()
+    lastVideoContainer = getCurrentVideoContainer()
 
     if (initialized) {
       return
@@ -106,7 +90,7 @@ export function initXcomSubtitles(ctx: ContentScriptContext) {
   void tryInit()
 
   const intervalId = setInterval(() => {
-    const videoContainer = getActiveVideoContainer()
+    const videoContainer = getCurrentVideoContainer()
     if (!videoContainer) {
       // Or the overlay's React root stays alive inside a discarded player.
       clearXcomOverlayEntryPoints()
