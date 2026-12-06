@@ -8,8 +8,6 @@
     "build": "wxt build -b safari",
     "build:safari": "wxt build -b safari",
     "build:analyze": "wxt build -b safari --analyze",
-    "dev": "node --watch-path=src --watch-path=public --watch-path=wxt.config.ts scripts/dev-safari.mjs",
-    "dev:safari": "node --watch-path=src --watch-path=public --watch-path=wxt.config.ts scripts/dev-safari.mjs",
     "fmt": "oxfmt --write .",
     "fmt:check": "oxfmt --check .",
     "lint": "oxlint --type-aware --type-check",

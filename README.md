@@ -30,18 +30,19 @@ xcrun safari-web-extension-converter .output/safari-mv3 \
   --macos-only --swift --no-prompt
 ```
 
-把 `com.example.read-frog` 换成你自己的标识。工程不复制扩展文件，而是直接引用 `.output/safari-mv3` 里的文件，所以重新构建扩展后不用再生成工程。
+把 `com.example.read-frog` 换成你自己的标识。转换器会对 manifest 提示几条针对旧版 Safari 的警告（如 `match_origin_as_fallback`、`world`），可以忽略。工程不复制扩展文件，而是直接引用 `.output/safari-mv3` 里的文件，所以重新构建扩展后不用再生成工程。
 
 在 Xcode 中：
 
 1. 在 Xcode 设置的「Accounts」里登录你的 Apple ID。
-2. 分别选中「Read Frog」和「Read Frog Extension」两个 target，在「Signing & Capabilities」里把 Team 设为你的个人团队（Personal Team）。
-3. 可选：在 Xcode 设置的「Locations」里把 Derived Data 设为「Relative」，构建缓存就会放在工程目录里，而不是 `~/Library/Developer/Xcode/DerivedData`。
+2. 分别选中「Read Frog」和「Read Frog Extension」两个 target，在「Signing & Capabilities」里勾选「Automatically manage signing」，把 Team 设为你的个人团队（Personal Team）。
+3. 检查两个 target 的 Bundle Identifier。转换器可能把 app 的标识改成别的形式（例如末尾变成 `Read-Frog`），而扩展的标识仍按你输入的生成，两者前缀不一致会导致签名出错。扩展的标识必须是 app 的标识加上 `.Extension`，例如 app 为 `com.example.read-frog`，扩展为 `com.example.read-frog.Extension`。
+4. 可选：在 Xcode 设置的「Locations」里把 Derived Data 设为「Relative」，构建缓存就会放在工程目录里，而不是 `~/Library/Developer/Xcode/DerivedData`。
 
 ## 安装到 Safari
 
 1. 在 Xcode 中选择「Product」→「Archive」，归档完成后在 Organizer 里选择「Distribute App」→「Custom」→「Copy App」，导出 app。
-2. 把导出的 `Read Frog.app` 拖进「应用程序」文件夹，打开一次。
+2. 把导出的 `Read Frog.app` 拖进「应用程序」文件夹，打开一次。打开后的窗口里有按钮可以直接跳到 Safari 的扩展设置，之后可以关掉这个窗口。
 3. 在 Safari 设置的「扩展」中勾选 Read Frog，并允许它访问网站。
 
 ## 更新
