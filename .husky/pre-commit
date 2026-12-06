@@ -1,1 +1,2 @@
+. "$(git rev-parse --show-toplevel)/scripts/hook-env.sh"
 pnpm exec lint-staged
