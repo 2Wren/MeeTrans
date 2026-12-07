@@ -1,4 +1,5 @@
 import { Icon } from "@iconify/react"
+import { useEffect } from "react"
 import { useFeatureOn } from "@/hooks/use-feature-on"
 import { i18n } from "@/utils/i18n"
 import { openOptionsPage } from "@/utils/navigation"
@@ -15,7 +16,30 @@ import TranslatePromptSelector from "./components/translate-prompt-selector"
 import { TranslationHubButton } from "./components/translation-hub-button"
 import TranslationModeSelector from "./components/translation-mode-selector"
 
+// Safari focuses the first focusable element when the popup opens, which drew a
+// focus ring (and the tooltip) on the top-left button every time. Drop that
+// automatic focus until the user does something themselves.
+function useDropInitialFocus() {
+  useEffect(() => {
+    const blur = () => {
+      const active = document.activeElement
+      if (active instanceof HTMLElement && active !== document.body) active.blur()
+    }
+    const stop = () => {
+      document.removeEventListener("focusin", blur, true)
+      window.removeEventListener("pointerdown", stop, true)
+      window.removeEventListener("keydown", stop, true)
+    }
+    blur()
+    document.addEventListener("focusin", blur, true)
+    window.addEventListener("pointerdown", stop, true)
+    window.addEventListener("keydown", stop, true)
+    return stop
+  }, [])
+}
+
 function App() {
+  useDropInitialFocus()
   const pageTranslationOn = useFeatureOn("pageTranslation")
   const translationHubOn = useFeatureOn("translationHub")
 
