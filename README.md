@@ -138,6 +138,10 @@ swiftc -module-cache-path .local-build/swift/module-cache -o .local-build/swift/
 .local-build/swift/render-icons .
 ```
 
+## 友情链接
+
+- [LINUX DO](https://linux.do) - 新的理想型社区
+
 ## 许可证
 
 MeeTrans 基于 Read Frog 修改，Read Frog 的版权归原作者所有。本项目沿用原项目的 [GPLv3 许可证](LICENSE)，修改部分同样以 GPLv3 发布。「Read Frog」「陪读蛙」及其图标是原项目的名称和标识，本项目不使用它们作为自己的名称。
