@@ -1,5 +1,5 @@
-name: 陪讀蛙
-extName: "陪讀蛙 · Safari 雙語翻譯"
+name: MeeTrans
+extName: "MeeTrans · Safari 雙語翻譯"
 extDescription: "在 Safari 翻譯網頁、選取文字與影片字幕。支援免登入翻譯、自訂 API 與本機模型。"
 dataTypes:
   string: 文字
@@ -80,21 +80,17 @@ options:
     translationHub: 翻譯中心
   apiProviders:
     title: API 提供者
-    pageDescription: 使用 Read Frog 內建模型或接入第三方 AI 服務，並為每項功能指定使用哪一個。
-    description: 使用 Read Frog 內建模型，或新增第三方提供者。已預設 20 多個常見提供者，也可以新增相容 Chat Completions 的自訂 API 和 Open Responses 自訂 API。
+    pageDescription: 接入第三方 AI 服務，並為每項功能指定使用哪一個。
+    description: 新增第三方提供者。已預設 20 多個常見提供者，也可以新增相容 Chat Completions 的自訂 API 和 Open Responses 自訂 API。
     configTitle: 提供者設定
     addProvider: 新增提供者
     thirdPartyProviders: 第三方提供者
     sponsorCta: 取得高速高性價比 AI
-    sponsorCtaJalapenoCloud: "黑色星期五，DS4.1 Flash 五折"
-    sponsorCtaIfapi: 首儲加贈 10%，優惠碼 READFROG
     setApiKeyWarning:
       message: 請在 $1 頁面設定 API 金鑰
     badges:
       featureCount: $1 個功能
       sponsor: 贊助
-      sponsorJalapenoCloud: "1$$ + 贈金 30%起"
-      sponsorIfapi: 1 折模型
     dialog:
       title: 新增提供者
       groups:
@@ -175,11 +171,7 @@ options:
         google: 具有先進推理能力的 Google 旗艦 AI 模型
         anthropic: 以安全性和推理能力著稱的 Claude 模型
         xai: 馬斯克的 AI 公司，提供具有即時資料存取能力的 Grok 模型
-        atlascloud: 統一的 OpenAI 相容模型平台，提供 DeepSeek、Kimi、Qwen、豆包、GLM 等較新模型
-        jalapenocloud: "GLM-5.3 六折"
-        ifapi: GPT、Claude、Gemini 等主流模型，最低官方價 1 折
         siliconflow: 針對中國和國際模型的高效能推理平台
-        tensdaq: 革命性競價 AI MaaS 平台，價格由市場供需決定，告別高成本固定定價
         openaiCompatible: 連接與 OpenAI Chat Completions API 相容的自訂端點
         openResponses: 連接與 Open Responses API 相容的自訂端點
         deeplx: 非官方 DeepL API
@@ -194,7 +186,6 @@ options:
         cerebras: 超快速 AI 推理，適合快速翻譯和文字分析
         replicate: 存取多樣化開源模型，適合專業翻譯任務
         perplexity: 即時知識增強 AI，提供依脈絡翻譯和閱讀輔助
-        volcengine: 字節跳動旗下雲端 AI 平台，提供適合翻譯與閱讀的豆包系列大型語言模型
         minimax: MiniMax AI 平台，提供適合文字產生的先進 MiniMax-M2 系列大型語言模型
         alibaba: 阿里雲通義千問系列模型，具備先進的推理和多語言能力
         moonshotai: 月之暗面 Kimi 系列模型，具備強大的推理和長上下文能力
@@ -251,12 +242,12 @@ options:
     unsupported: 無法比對這個位址。不支援連接埠，也不支援 http 與 https 以外的協定。
   preference:
     title: 偏好設定
-    pageDescription: 設定陪讀蛙的外觀與生效範圍，以及設定檔的同步與備份方式。
+    pageDescription: 設定 MeeTrans 的外觀與生效範圍，以及設定檔的同步與備份方式。
     appearanceAndLanguage:
       title: 外觀與語言
       theme:
         title: 主題
-        description: 為陪讀蛙選擇主題。
+        description: 為 MeeTrans 選擇主題。
         system: 依照系統設定
         light: 淺色
         dark: 深色
@@ -268,7 +259,7 @@ options:
       title: 翻譯語言
       sourceCode:
         title: 來源語言
-        description: 網頁原文的語言。選擇「自動偵測」則由陪讀蛙從頁面本身判斷。
+        description: 網頁原文的語言。選擇「自動偵測」則由 MeeTrans 從頁面本身判斷。
         auto: 自動偵測
       targetCode:
         title: 目標語言
@@ -301,7 +292,7 @@ options:
         glossaryUndone: 術語庫已還原成匯入前的樣子
         glossaryUndoUnavailable: 該復原已失效 — 之後詞彙庫已發生變化。
         glossaryMalformed: 那個檔案裡的術語庫無法讀取，本次未做任何變更。
-        glossaryVersionTooNew: 那個檔案裡的術語庫由較新版本的 Read Frog 寫入，請先更新擴充功能。
+        glossaryVersionTooNew: 那個檔案裡的術語庫由較新版本的 MeeTrans 寫入，請先更新擴充功能。
         glossaryCapExceeded: "那個檔案的術語庫資料比上限 $2 筆多出 $1 筆，本次未做任何變更。"
         exportOptions:
           title: 選擇匯出選項
@@ -931,7 +922,7 @@ options:
       importModeMerge: 附加到清單
       importModeReplace: 取代清單
       importEmpty: 該檔案中找不到術語。
-      importMissingHeader: 該檔案不是 Read Frog 的詞彙庫匯出檔。它需要這些欄位：
+      importMissingHeader: 該檔案不是 MeeTrans 的詞彙庫匯出檔。它需要這些欄位：
       importOverflow: "本次匯入會超出上限 $1 條術語，未做任何變更。"
       importSuccess: "已匯入 $1 條新術語，更新 $2 條。"
       importSkipped: "已略過 $1 列無效資料和 $2 筆重複項目。"
@@ -953,7 +944,7 @@ options:
           description: "全部 $1 筆術語將被永久刪除。此操作無法復原。"
   contextMenu:
     title: 右鍵選單
-    pageDescription: 控制瀏覽器右鍵選單裡的 Read Frog 選項。
+    pageDescription: 控制瀏覽器右鍵選單裡的 MeeTrans 選項。
     demoImageAlt: 右鍵選單示範
   translation:
     title: 網頁翻譯
@@ -1174,9 +1165,9 @@ options:
       noVoicesFound: 找不到語音
       language:
         title: 語言語音
-        description: 先選擇一種語言，再挑選朗讀它時使用的語音。重設會換回陪讀蛙為該語言選定的語音。
+        description: 先選擇一種語言，再挑選朗讀它時使用的語音。重設會換回 MeeTrans 為該語言選定的語音。
         reset: 重設
-        previewSample: 陪讀蛙向你問好！這是朗讀功能的語音。
+        previewSample: MeeTrans 向你問好！這是朗讀功能的語音。
       fallback:
         title: 備用語音
         description: 你還沒有單獨指定語音的語言，都用這個語音朗讀。
@@ -1332,7 +1323,7 @@ options:
         description: "在任何輸入欄位中快速連按 3 次空白鍵（或按你設定的快速鍵），即可翻譯你輸入的內容"
       floatingButton:
         title: "懸浮按鈕"
-        description: "在網頁上顯示懸浮按鈕，快速存取陪讀蛙功能"
+        description: "在網頁上顯示懸浮按鈕，快速存取 MeeTrans 功能"
       selectionToolbar:
         title: "選取工具列"
         description: "在網頁上選取文字時顯示工具列，快速翻譯、朗讀和使用 AI 指令"
@@ -1350,7 +1341,7 @@ options:
           description: "在工具列中顯示朗讀按鈕，用於朗讀選取的文字"
       contextMenu:
         title: "右鍵選單"
-        description: "瀏覽器右鍵選單裡的陪讀蛙選項"
+        description: "瀏覽器右鍵選單裡的 MeeTrans 選項"
       translationHub:
         title: "翻譯中心"
         description: "一次使用多個翻譯模型翻譯文字"
@@ -1358,7 +1349,7 @@ options:
         title: "術語庫"
         description: "讓你在意的詞語按你定的譯法翻譯"
   configMigration:
-    versionTooNew: 匯入的設定版本較新，請將陪讀蛙升級到最新版本
+    versionTooNew: 匯入的設定版本較新，請將 MeeTrans 升級到最新版本
     validationError: 設定驗證失敗
 side:
   sourceLang: 來源語言
@@ -1483,7 +1474,7 @@ subtitles:
     downloadTranslatedComplete: 翻譯字幕已下載
     downloadSource: 下載原始字幕
   state:
-    loading: 陪讀蛙字幕載入中
+    loading: MeeTrans 字幕載入中
     translating: 翻譯中…
     error: 發生錯誤
   errors:

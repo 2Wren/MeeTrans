@@ -1,5 +1,5 @@
-name: Read Frog
-extName: "Read Frog for Safari"
+name: MeeTrans
+extName: "MeeTrans for Safari"
 extDescription: "Veb-səhifələr və YouTube, Netflix, X altyazıları üçün Sİ ilə ikidilli tərcümə."
 dataTypes:
   string: Mətn
@@ -80,21 +80,17 @@ options:
     translationHub: Tərcümə mərkəzi
   apiProviders:
     title: API provayderləri
-    pageDescription: Read Frog-un daxili modellərindən istifadə edin və ya üçüncü tərəf süni intellekt xidmətlərini qoşun, sonra hər funksiyanı hansı seçimin icra edəcəyini təyin edin.
-    description: Read Frog-un daxili modellərindən istifadə edin və ya üçüncü tərəf provayderlər əlavə edin. 20-dən çox hazır provayder, həmçinin Chat Completions ilə uyğun API-lər və Open Responses API-ləri üçün fərdi qoşulma dəstəyi var.
+    pageDescription: Üçüncü tərəf süni intellekt xidmətlərini qoşun, sonra hər funksiyanı hansı seçimin icra edəcəyini təyin edin.
+    description: Üçüncü tərəf provayderlər əlavə edin. 20-dən çox hazır provayder, həmçinin Chat Completions ilə uyğun API-lər və Open Responses API-ləri üçün fərdi qoşulma dəstəyi var.
     configTitle: Provayder konfiqurasiyası
     addProvider: Provayder əlavə et
     thirdPartyProviders: Üçüncü tərəf provayderləri
     sponsorCta: Sürətli və sərfəli süni intellekt əldə et
-    sponsorCtaJalapenoCloud: "Qara cümə, DS4.1 Flash 50% endirim"
-    sponsorCtaIfapi: READFROG kodu ilə +10% balans
     setApiKeyWarning:
       message: API açarını $1 səhifəsində təyin edin
     badges:
       featureCount: $1 funksiya
       sponsor: Dəstəkçi
-      sponsorJalapenoCloud: "1$$ + 60%"
-      sponsorIfapi: Modellər -90%
     dialog:
       title: Yeni provayder əlavə et
       groups:
@@ -175,11 +171,7 @@ options:
         google: Təkmil mühakimə imkanlarına malik aparıcı Google süni intellekt modelləri
         anthropic: Təhlükəsizliyi və güclü mühakimə qabiliyyəti ilə tanınan Claude modelləri
         xai: Real vaxt məlumatlarına çıxışı olan Grok modellərini təqdim edən, Elon Musk tərəfindən qurulmuş süni intellekt şirkəti
-        atlascloud: Yeni DeepSeek, Kimi, Qwen, Doubao, GLM və digər modellərə OpenAI ilə uyğun vahid çıxış
-        jalapenocloud: "GLM-5.3 40% endirim"
-        ifapi: GPT, Claude, Gemini və digərləri, rəsmi qiymətin 10%-indən başlayaraq
         siliconflow: Çin və beynəlxalq modellər üçün yüksək məhsuldarlıqlı model icrası platforması
-        tensdaq: Bazar əsasında qiymət qoyan, baha sabit tarifləri aradan qaldıran yenilikçi hərrac əsaslı süni intellekt MaaS platforması
         openaiCompatible: OpenAI Chat Completions API ilə uyğun fərdi xidmət ünvanına qoşulun
         openResponses: Open Responses API ilə uyğun fərdi xidmət ünvanına qoşulun
         deeplx: Qeyri-rəsmi DeepL API
@@ -194,7 +186,6 @@ options:
         cerebras: Sürətli tərcümə və mətn təhlili üçün son dərəcə sürətli süni intellekt icrası
         replicate: Xüsusi tərcümə tapşırıqları üçün müxtəlif açıq mənbəli modellərə çıxış
         perplexity: Kontekstə uyğun tərcümə və oxu dəstəyi üçün real vaxt bilikləri ilə zənginləşdirilmiş süni intellekt
-        volcengine: Tərcümə və oxu üçün Doubao modellərini təqdim edən ByteDance bulud süni intellekt platforması
         minimax: Mətn yaratmaq üçün təkmil MiniMax-M2 modellərini təqdim edən MiniMax süni intellekt platforması
         alibaba: Təkmil mühakimə və çoxdilli imkanları olan Alibaba Cloud Qwen model seriyası
         moonshotai: Güclü mühakimə və uzun kontekst imkanları olan Moonshot AI Kimi model seriyası
@@ -248,15 +239,15 @@ options:
   patterns:
     duplicate: Bu şablon artıq siyahıdadır
     gluedWildcard: '"*" ünvanın bütöv bir hissəsini əvəz etməlidir, məsələn *.example.com və ya example.*'
-    unsupported: Read Frog bu ünvanı uyğunlaşdıra bilmir. Portlar və http ilə https xaricindəki sxemlər dəstəklənmir.
+    unsupported: MeeTrans bu ünvanı uyğunlaşdıra bilmir. Portlar və http ilə https xaricindəki sxemlər dəstəklənmir.
   preference:
     title: Ümumi parametrlər
-    pageDescription: Read Frog genişlənməsinin görünüşünü, harada işləyəcəyini, konfiqurasiyanın necə sinxronlaşdırılacağını və ehtiyat nüsxəsinin necə yaradılacağını təyin edin.
+    pageDescription: MeeTrans genişlənməsinin görünüşünü, harada işləyəcəyini, konfiqurasiyanın necə sinxronlaşdırılacağını və ehtiyat nüsxəsinin necə yaradılacağını təyin edin.
     appearanceAndLanguage:
       title: Görünüş və dil
       theme:
         title: Mövzu
-        description: Read Frog üçün mövzu seçin.
+        description: MeeTrans üçün mövzu seçin.
         system: Sistem
         light: Açıq
         dark: Tünd
@@ -275,7 +266,7 @@ options:
         description: Səhifələrin tərcümə edildiyi dil.
     extensionActivation:
       title: Genişlənmənin aktivliyi
-      description: Read Frog genişlənməsinin sadaladığınız saytlardan başqa hər yerdə, yoxsa yalnız sadaladığınız saytlarda işləyəcəyini seçin
+      description: MeeTrans genişlənməsinin sadaladığınız saytlardan başqa hər yerdə, yoxsa yalnız sadaladığınız saytlarda işləyəcəyini seçin
       manageSites: Saytları idarə et
       mode:
         title: Aktivləşdirmə rejimi
@@ -301,7 +292,7 @@ options:
         glossaryUndone: Lüğətləriniz idxaldan əvvəlki halına qaytarıldı
         glossaryUndoUnavailable: Bu geri alma artıq mümkün deyil — lüğətləriniz o vaxtdan bəri dəyişib.
         glossaryMalformed: Həmin fayldakı lüğətlər oxuna bilmədi. Heç nə dəyişmədi.
-        glossaryVersionTooNew: Həmin fayldakı lüğətləri Read Frog-un daha yeni versiyası yazıb. Əvvəlcə genişlənməni yeniləyin.
+        glossaryVersionTooNew: Həmin fayldakı lüğətləri MeeTrans-un daha yeni versiyası yazıb. Əvvəlcə genişlənməni yeniləyin.
         glossaryCapExceeded: "Həmin faylda $2 limitindən $1 çox lüğət sətri var. Heç nə dəyişmədi."
         exportOptions:
           title: İxrac seçimlərini təyin edin
@@ -926,7 +917,7 @@ options:
       importModeMerge: Siyahıya əlavə et
       importModeReplace: Siyahını əvəz et
       importEmpty: Bu faylda termin tapılmadı.
-      importMissingHeader: "Bu fayl Read Frog lüğət ixracı deyil. Bu sütunlar tələb olunur:"
+      importMissingHeader: "Bu fayl MeeTrans lüğət ixracı deyil. Bu sütunlar tələb olunur:"
       importOverflow: "Bu idxal limiti $1 termin aşacaq. Heç nə dəyişdirilmədi."
       importSuccess: "$1 yeni termin idxal edildi, $2 termin yeniləndi."
       importSkipped: "$1 yanlış sətir və $2 təkrar buraxıldı."
@@ -948,7 +939,7 @@ options:
           description: "Bütün $1 termin həmişəlik silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil."
   contextMenu:
     title: Kontekst menyusu
-    pageDescription: Brauzerin sağ klik menyusundakı Read Frog elementlərini idarə edin.
+    pageDescription: Brauzerin sağ klik menyusundakı MeeTrans elementlərini idarə edin.
     demoImageAlt: Kontekst menyusu nümunəsi
   translation:
     title: Səhifə tərcüməsi
@@ -1169,9 +1160,9 @@ options:
       noVoicesFound: Səs tapılmadı
       language:
         title: Dil üçün səs
-        description: Əvvəl dili, sonra onu səsləndirəcək səsi seçin. Sıfırlama Read Frog genişlənməsinin həmin dil üçün seçdiyi səsi bərpa edir.
+        description: Əvvəl dili, sonra onu səsləndirəcək səsi seçin. Sıfırlama MeeTrans genişlənməsinin həmin dil üçün seçdiyi səsi bərpa edir.
         reset: Sıfırla
-        previewSample: Read Frog sizə salam deyir! Ucadan oxuyarkən səsim belə olacaq.
+        previewSample: MeeTrans sizə salam deyir! Ucadan oxuyarkən səsim belə olacaq.
       fallback:
         title: Ehtiyat səs
         description: Ayrıca səs təyin etmədiyiniz dillər üçün istifadə olunan səs.
@@ -1327,7 +1318,7 @@ options:
         description: "İstənilən mətn sahəsində yazdığınızı tərcümə etmək üçün boşluq düyməsini sürətlə üç dəfə və ya təyin etdiyiniz qısayolu basın"
       floatingButton:
         title: "Üzən düymə"
-        description: "Read Frog funksiyalarına sürətli çıxış üçün veb səhifələrdə üzən düyməni göstərin"
+        description: "MeeTrans funksiyalarına sürətli çıxış üçün veb səhifələrdə üzən düyməni göstərin"
       selectionToolbar:
         title: "Seçim alətlər paneli"
         description: "Sürətli tərcümə, səsləndirmə və süni intellekt əməliyyatları üçün veb səhifələrdə mətn seçərkən alətlər panelini göstərin"
@@ -1345,7 +1336,7 @@ options:
           description: "Seçilmiş mətni ucadan oxuyan səsləndirmə düyməsini göstərin"
       contextMenu:
         title: "Kontekst menyusu"
-        description: "Brauzerin sağ klik menyusundakı Read Frog elementləri"
+        description: "Brauzerin sağ klik menyusundakı MeeTrans elementləri"
       translationHub:
         title: "Tərcümə mərkəzi"
         description: "Mətni eyni anda bir neçə modellə tərcümə edin"
@@ -1353,7 +1344,7 @@ options:
         title: "Terminlər lüğəti"
         description: "Sizin üçün vacib olan sözləri seçdiyiniz kimi tərcümə edir"
   configMigration:
-    versionTooNew: İdxal edilən konfiqurasiyanın versiyası daha yenidir, Read Frog genişlənməsini son versiyaya yeniləyin
+    versionTooNew: İdxal edilən konfiqurasiyanın versiyası daha yenidir, MeeTrans genişlənməsini son versiyaya yeniləyin
     validationError: Konfiqurasiyanın yoxlanması alınmadı
 side:
   sourceLang: Mənbə dili
@@ -1471,7 +1462,7 @@ subtitles:
     downloadTranslatedComplete: Tərcümə edilmiş subtitrlər endirildi
     downloadSource: Orijinal subtitrləri endir
   state:
-    loading: Read Frog subtitrləri yükləyir
+    loading: MeeTrans subtitrləri yükləyir
     translating: Tərcümə edilir…
     error: Xəta baş verdi
   errors:

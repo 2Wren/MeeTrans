@@ -28,7 +28,7 @@ function createAction(): SelectionToolbarCustomAction {
     id: "mapped-action",
     name: "Vocabulary",
     icon: "tabler:book",
-    providerId: "openai-default",
+    providerId: "deepseek-default",
     systemPrompt: "Explain the selected text.",
     prompt: "{{selection}}",
     outputSchema: ["meaning", "example"].map((id) => ({

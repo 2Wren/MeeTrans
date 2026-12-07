@@ -9,16 +9,11 @@ import type {
   ProviderSponsorConfig,
 } from "@/types/config/provider"
 import type { Theme } from "@/types/config/theme"
-import { APP_NAME } from "@read-frog/definitions"
 import { camelCase } from "case-anything"
 import customProviderLogo from "@/assets/providers/custom-provider.svg?url&no-inline"
 import customResponsesLogo from "@/assets/providers/custom-responses.svg?url&no-inline"
 import deeplxLogoDark from "@/assets/providers/deeplx-dark.svg?url&no-inline"
 import deeplxLogoLight from "@/assets/providers/deeplx-light.svg?url&no-inline"
-import ifapiLogoDark from "@/assets/providers/ifapi-dark.svg?url&no-inline"
-import ifapiLogoLight from "@/assets/providers/ifapi-light.svg?url&no-inline"
-import jalapenoCloudLogo from "@/assets/providers/jalapeno-cloud.png?url&no-inline"
-import tensdaqLogoColor from "@/assets/providers/tensdaq-color.svg?url&no-inline"
 import { env } from "@/env"
 import {
   API_PROVIDER_TYPES,
@@ -33,26 +28,12 @@ import {
   isCustomModelOnlyProvider,
 } from "@/types/config/provider"
 import { omit, pick } from "@/types/utils"
+import { PRODUCT_NAME, PROJECT_URL } from "@/utils/constants/product"
 import { i18n } from "@/utils/i18n"
 
 export const DEFAULT_LLM_PROVIDER_MODELS: LLMProviderModels = {
   openrouter: {
     model: "google/gemma-4-31b-it:free",
-    isCustomModel: false,
-    customModel: null,
-  },
-  jalapenocloud: {
-    model: "GLM-5.3",
-    isCustomModel: false,
-    customModel: null,
-  },
-  ifapi: {
-    model: "gpt-6-luna",
-    isCustomModel: false,
-    customModel: null,
-  },
-  atlascloud: {
-    model: "deepseek-ai/deepseek-v4-flash",
     isCustomModel: false,
     customModel: null,
   },
@@ -156,16 +137,6 @@ export const DEFAULT_LLM_PROVIDER_MODELS: LLMProviderModels = {
     isCustomModel: true,
     customModel: null,
   },
-  tensdaq: {
-    model: "Qwen3-30B-A3B-Instruct-2507",
-    isCustomModel: true,
-    customModel: null,
-  },
-  volcengine: {
-    model: "doubao-seed-1-6-flash-250828",
-    isCustomModel: true,
-    customModel: null,
-  },
   minimax: {
     model: "MiniMax-M2.7",
     isCustomModel: false,
@@ -222,39 +193,6 @@ export const PROVIDER_ITEMS: Record<
     logo: (theme: Theme) => (theme === "light" ? deeplxLogoLight : deeplxLogoDark),
     name: "DeepL",
     website: "https://www.deepl.com/pro-api",
-  },
-  jalapenocloud: {
-    logo: () => jalapenoCloudLogo,
-    name: "Jalapeno Cloud",
-    website: "https://www.jalapeno-cloud.ai/readfrog",
-    apiKeyUrl: "https://www.jalapeno-cloud.ai/readfrog",
-    sponsor: {
-      sponsoring: true,
-      referUrl: "https://www.jalapeno-cloud.ai/readfrog",
-      // Both default to the generic sponsor wording; Jalapeno names its actual offer instead.
-      badgeI18nKey: "options.apiProviders.badges.sponsorJalapenoCloud",
-      ctaI18nKey: "options.apiProviders.sponsorCtaJalapenoCloud",
-    },
-  },
-  ifapi: {
-    logo: (theme: Theme) => (theme === "light" ? ifapiLogoLight : ifapiLogoDark),
-    name: "IF API",
-    website: "https://ifapi.org/?aff=readfrog&utm_source=readfrog&utm_medium=app",
-    // The sign-up page sends someone already signed in straight to their console, so one link
-    // serves both new and returning users.
-    apiKeyUrl: "https://ifapi.org/sign-up?aff=readfrog&utm_source=readfrog&utm_medium=app",
-    sponsor: {
-      sponsoring: true,
-      referUrl: "https://ifapi.org/sign-up?aff=readfrog&utm_source=readfrog&utm_medium=app",
-      badgeI18nKey: "options.apiProviders.badges.sponsorIfapi",
-      ctaI18nKey: "options.apiProviders.sponsorCtaIfapi",
-    },
-  },
-  atlascloud: {
-    logo: () => customProviderLogo,
-    name: "Atlas Cloud",
-    website: "https://readfrog.s.gy/altas",
-    apiKeyUrl: "https://readfrog.s.gy/altas",
   },
   "openai-compatible": {
     logo: () => customProviderLogo,
@@ -361,20 +299,10 @@ export const PROVIDER_ITEMS: Record<
     name: "Perplexity",
     website: "https://perplexity.ai",
   },
-  tensdaq: {
-    logo: () => tensdaqLogoColor,
-    name: "Tensdaq",
-    website: "https://dashboard.x-aio.com/zh/register?ref=c356c1daba9a4641a18e",
-  },
   ollama: {
     logo: () => customProviderLogo,
     name: "Ollama",
     website: "https://ollama.ai",
-  },
-  volcengine: {
-    logo: () => customProviderLogo,
-    name: "Volcengine",
-    website: "https://www.volcengine.com/product/doubao",
   },
   alibaba: {
     logo: () => customProviderLogo,
@@ -406,47 +334,6 @@ export const DEFAULT_PROVIDER_CONFIG = {
     enabled: true,
     provider: "microsoft-translate",
   },
-  jalapenocloud: {
-    id: "jalapenocloud-default",
-    name: PROVIDER_ITEMS.jalapenocloud.name,
-    enabled: true,
-    provider: "jalapenocloud",
-    baseURL: "https://api.jalapeno-cloud.ai/v1",
-    model: DEFAULT_LLM_PROVIDER_MODELS.jalapenocloud,
-    // Attribution headers are not here on purpose: they are ours to send, not the user's to
-    // configure, so they live in FORCED_PROVIDER_HEADERS and never enter stored config.
-    // Every Jalapeno model is a thinking model. Translation gains nothing from the reasoning
-    // pass and pays for it in latency and output tokens, so it starts off — and unlike the
-    // headers this is a preference, so it is written in where the user can change it.
-    providerOptions: {
-      chat_template_kwargs: {
-        thinking: false,
-      },
-    },
-  },
-  ifapi: {
-    id: "ifapi-default",
-    name: PROVIDER_ITEMS.ifapi.name,
-    enabled: true,
-    provider: "ifapi",
-    // The mainland China route. ifapi.org/v1 serves the same accounts and keys for anyone it
-    // is slow for.
-    baseURL: "https://cn.ifapi.org/v1",
-    model: DEFAULT_LLM_PROVIDER_MODELS.ifapi,
-    // The GPT-6 models reason before answering unless told not to. Translation gains nothing
-    // from it, so it starts off; written into config, like Jalapeno's, so the user can undo it.
-    providerOptions: {
-      reasoning_effort: "none",
-    },
-  },
-  atlascloud: {
-    id: "atlascloud-default",
-    name: PROVIDER_ITEMS.atlascloud.name,
-    enabled: true,
-    provider: "atlascloud",
-    baseURL: "https://api.atlascloud.ai/v1",
-    model: DEFAULT_LLM_PROVIDER_MODELS.atlascloud,
-  },
   siliconflow: {
     id: "siliconflow-default",
     name: PROVIDER_ITEMS.siliconflow.name,
@@ -454,14 +341,6 @@ export const DEFAULT_PROVIDER_CONFIG = {
     provider: "siliconflow",
     baseURL: "https://api.siliconflow.cn/v1",
     model: DEFAULT_LLM_PROVIDER_MODELS.siliconflow,
-  },
-  tensdaq: {
-    id: "tensdaq-default",
-    name: PROVIDER_ITEMS.tensdaq.name,
-    enabled: true,
-    provider: "tensdaq",
-    baseURL: "https://tensdaq-api.x-aio.com/v1",
-    model: DEFAULT_LLM_PROVIDER_MODELS.tensdaq,
   },
   "openai-compatible": {
     id: "openai-compatible-default",
@@ -632,14 +511,6 @@ export const DEFAULT_PROVIDER_CONFIG = {
     provider: "ollama",
     model: DEFAULT_LLM_PROVIDER_MODELS.ollama,
   },
-  volcengine: {
-    id: "volcengine-default",
-    name: PROVIDER_ITEMS.volcengine.name,
-    enabled: true,
-    provider: "volcengine",
-    baseURL: "https://ark.cn-beijing.volces.com/api/v3",
-    model: DEFAULT_LLM_PROVIDER_MODELS.volcengine,
-  },
   minimax: {
     id: "minimax-default",
     name: PROVIDER_ITEMS.minimax.name,
@@ -683,13 +554,9 @@ export const MICROSOFT_TRANSLATE_PROVIDER_ID = DEFAULT_PROVIDER_CONFIG["microsof
  * owns it.
  */
 export const FORCED_PROVIDER_HEADERS: Partial<Record<LLMProviderTypes, Record<string, string>>> = {
-  jalapenocloud: {
-    "HTTP-Referer": env.WXT_WEBSITE_URL,
-    "X-Jalapeno-Title": APP_NAME,
-  },
   openrouter: {
-    "HTTP-Referer": env.WXT_WEBSITE_URL,
-    "X-OpenRouter-Title": APP_NAME,
+    "HTTP-Referer": PROJECT_URL,
+    "X-OpenRouter-Title": PRODUCT_NAME,
   },
   // Anthropic's API refuses direct browser calls without this, so it is not a default the user
   // can outgrow — it used to sit with the editable ones, where adding any header of your own
@@ -700,11 +567,7 @@ export const FORCED_PROVIDER_HEADERS: Partial<Record<LLMProviderTypes, Record<st
 }
 
 export const PROVIDER_URL_PLACEHOLDERS: Partial<Record<APIProviderTypes, string>> = {
-  jalapenocloud: DEFAULT_PROVIDER_CONFIG.jalapenocloud.baseURL,
-  ifapi: DEFAULT_PROVIDER_CONFIG.ifapi.baseURL,
-  atlascloud: DEFAULT_PROVIDER_CONFIG.atlascloud.baseURL,
   siliconflow: DEFAULT_PROVIDER_CONFIG.siliconflow.baseURL,
-  tensdaq: DEFAULT_PROVIDER_CONFIG.tensdaq.baseURL,
   "openai-compatible": DEFAULT_PROVIDER_CONFIG["openai-compatible"].baseURL,
   "open-responses": DEFAULT_PROVIDER_CONFIG["open-responses"].url,
   openai: "https://api.openai.com/v1",
@@ -726,7 +589,6 @@ export const PROVIDER_URL_PLACEHOLDERS: Partial<Record<APIProviderTypes, string>
   perplexity: "https://api.perplexity.ai",
   openrouter: "https://openrouter.ai/api/v1",
   ollama: "http://127.0.0.1:11434/",
-  volcengine: DEFAULT_PROVIDER_CONFIG.volcengine.baseURL,
   minimax: DEFAULT_PROVIDER_CONFIG.minimax.baseURL,
   alibaba: DEFAULT_PROVIDER_CONFIG.alibaba.baseURL,
   moonshotai: "https://api.moonshot.ai/v1",
@@ -736,10 +598,8 @@ export const PROVIDER_URL_PLACEHOLDERS: Partial<Record<APIProviderTypes, string>
 export const DEFAULT_PROVIDER_CONFIG_LIST: ProvidersConfig = [
   DEFAULT_PROVIDER_CONFIG["google-translate"],
   DEFAULT_PROVIDER_CONFIG["microsoft-translate"],
-  DEFAULT_PROVIDER_CONFIG.openai,
-  DEFAULT_PROVIDER_CONFIG.jalapenocloud,
-  DEFAULT_PROVIDER_CONFIG.ifapi,
   DEFAULT_PROVIDER_CONFIG.deepseek,
+  DEFAULT_PROVIDER_CONFIG["openai-compatible"],
 ]
 
 /** Resolve a provider's default description in the active interface language. */

@@ -896,7 +896,7 @@ describe("selection toolbar requests", () => {
     renderWithProviders(<TranslateButton />, store)
 
     const updatedConfig = cloneConfig(store.get(configAtom))
-    setSelectionToolbarTranslateProvider(updatedConfig, "openai-default")
+    setSelectionToolbarTranslateProvider(updatedConfig, "deepseek-default")
     act(() => {
       store.set(configAtom, updatedConfig)
     })
@@ -938,7 +938,7 @@ describe("selection toolbar requests", () => {
 
     const store = createStore()
     const updatedConfig = cloneConfig(DEFAULT_CONFIG)
-    setSelectionToolbarTranslateProvider(updatedConfig, "openai-default")
+    setSelectionToolbarTranslateProvider(updatedConfig, "deepseek-default")
     store.set(configAtom, updatedConfig)
     setSelectionState(store, { text: "Selected text" })
     renderWithProviders(<TranslateButton />, store)

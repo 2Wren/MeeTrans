@@ -3,7 +3,7 @@ import { IconLock, IconLockOpen, IconSettings, IconX } from "@tabler/icons-react
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useRef, useState } from "react"
 import { browser } from "#imports"
-import readFrogLogo from "@/assets/icons/read-frog.png?url&no-inline"
+import appLogo from "@/assets/icons/logo.png?url&no-inline"
 import { addSitePattern, HideMenuItems } from "@/components/hide-menu-items"
 import {
   DropdownMenu,
@@ -13,7 +13,7 @@ import {
 import { anchoredToastManager } from "@/components/ui/base-ui/toast"
 import { useIsFullscreen } from "@/hooks/use-is-fullscreen"
 import { configAtom, configFieldsAtomMap } from "@/utils/atoms/config"
-import { APP_NAME } from "@/utils/constants/app"
+import { PRODUCT_NAME } from "@/utils/constants/product"
 import { isFeatureOn } from "@/utils/features"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
@@ -29,7 +29,7 @@ import { shadowWrapper } from "../../main"
 import HiddenButton from "./components/hidden-button"
 import TranslateButton from "./translate-button"
 
-const readFrogLogoUrl = new URL(readFrogLogo, browser.runtime.getURL("/")).href
+const appLogoUrl = new URL(appLogo, browser.runtime.getURL("/")).href
 const LONG_PRESS_DELAY_MS = 350
 const DRAG_START_DISTANCE_PX = 6
 const MIN_FLOATING_CONTAINER_TOP_PX = 30
@@ -408,8 +408,8 @@ export default function FloatingButton() {
           onMouseEnter={handleMouseEnter}
         >
           <img
-            src={readFrogLogoUrl}
-            alt={APP_NAME}
+            src={appLogoUrl}
+            alt={PRODUCT_NAME}
             className={cn(
               "h-8 w-8 rounded-full",
               !isDraggingButton && (floatingButtonSide === "right" ? "ml-1" : "mr-1"),

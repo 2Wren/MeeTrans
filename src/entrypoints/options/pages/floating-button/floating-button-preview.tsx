@@ -1,7 +1,7 @@
 import { RiTranslate } from "@remixicon/react"
 import { IconCheck, IconLock, IconLockOpen, IconSettings, IconX } from "@tabler/icons-react"
 import { useAtomValue } from "jotai"
-import readFrogLogo from "@/assets/icons/read-frog.png"
+import appLogo from "@/assets/icons/logo.png"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { i18n } from "@/utils/i18n"
 import { cn } from "@/utils/styles/utils"
@@ -56,7 +56,7 @@ export function FloatingButtonPreview() {
                 )}
               >
                 <img
-                  src={readFrogLogo}
+                  src={appLogo}
                   alt=""
                   className={cn("h-8 w-8 rounded-full", onRight ? "ml-1" : "mr-1")}
                 />

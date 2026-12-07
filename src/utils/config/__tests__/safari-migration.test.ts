@@ -5,7 +5,7 @@ import { migrate } from "../migration-scripts/v140-to-v141"
 
 it("preserves custom provider keys and maps a hosted translation to a free translator", () => {
   const config = buildFreshDefaultConfig()
-  const local = config.providersConfig.find((p) => p.provider === "openai")!
+  const local = config.providersConfig.find((p) => p.provider === "deepseek")!
   Object.assign(local, { id: "my-provider", apiKey: "example-key" })
   config.pageTranslation.providerId = "read-frog-ai:legacy"
   for (const action of Object.values(config.selectionToolbar.builtInActions)) {

@@ -369,7 +369,7 @@ describe("translate-text", () => {
         ...DEFAULT_CONFIG,
         pageTranslation: {
           ...DEFAULT_CONFIG.pageTranslation,
-          providerId: "openai-default",
+          providerId: "deepseek-default",
           enableAIContentAware: false,
         },
       }
@@ -403,7 +403,7 @@ describe("translate-text", () => {
         ...DEFAULT_CONFIG,
         pageTranslation: {
           ...DEFAULT_CONFIG.pageTranslation,
-          providerId: "openai-default",
+          providerId: "deepseek-default",
           enableAIContentAware: true,
         },
       }
@@ -437,7 +437,7 @@ describe("translate-text", () => {
         ...DEFAULT_CONFIG,
         pageTranslation: {
           ...DEFAULT_CONFIG.pageTranslation,
-          providerId: "openai-default",
+          providerId: "deepseek-default",
           enableAIContentAware: false,
         },
       }
@@ -493,7 +493,7 @@ describe("translate-text", () => {
         },
         inputTranslation: {
           ...DEFAULT_CONFIG.inputTranslation,
-          providerId: "openai-default",
+          providerId: "deepseek-default",
         },
       }
 

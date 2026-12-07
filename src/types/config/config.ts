@@ -1,5 +1,6 @@
 import { langLevel } from "@read-frog/definitions"
 import { z } from "zod"
+import { migrate as dropRemovedProviders } from "@/utils/config/migration-scripts/v141-to-v142"
 import {
   BUILT_IN_ACTION_IDS,
   BUILT_IN_ACTION_KEYS,
@@ -266,7 +267,7 @@ const uiLanguageSchema = z
 export type UiLanguage = z.infer<typeof uiLanguageSchema>
 
 // Complete config schema
-export const configSchema = z
+const configObjectSchema = z
   .object({
     language: languageSchema,
     providersConfig: providersConfigSchema,
@@ -373,5 +374,18 @@ export const configSchema = z
       }
     })
   })
+
+/**
+ * A config stored before v142 can still list the model platforms MeeTrans
+ * removed, and a UI context can read it before the background's v141 → v142
+ * migration runs. A config that fails to parse there falls back to
+ * DEFAULT_CONFIG, which the next write saves over the user's settings, so read
+ * it as that migration writes it.
+ */
+export const configSchema = z.preprocess<
+  unknown,
+  typeof configObjectSchema,
+  z.input<typeof configObjectSchema>
+>(dropRemovedProviders, configObjectSchema)
 
 export type Config = z.infer<typeof configSchema>

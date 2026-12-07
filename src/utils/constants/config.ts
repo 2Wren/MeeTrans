@@ -77,7 +77,7 @@ export { CONFIG_STORAGE_KEY } from "./config-storage-key"
 
 export const THEME_STORAGE_KEY = "theme"
 export const DEFAULT_DETECTED_CODE = "en" as const
-export const CONFIG_SCHEMA_VERSION = 141
+export const CONFIG_SCHEMA_VERSION = 142
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -108,7 +108,7 @@ const getBuiltInImproveWritingLayout = memoizeBuiltInLayout(buildImproveWritingA
  * (never persisted), so it always follows the current locale's field names.
  */
 export function createDefaultDictionaryAction(): SelectionToolbarCustomAction {
-  const action = createDictionaryDefinition(DEFAULT_PROVIDER_CONFIG.openai.id)
+  const action = createDictionaryDefinition(DEFAULT_PROVIDER_CONFIG.deepseek.id)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: field.id.startsWith("dictionary-")
@@ -132,7 +132,7 @@ export function createDefaultDictionaryAction(): SelectionToolbarCustomAction {
  * enabled/provider/shortcut state persisted.
  */
 export function createDefaultSentenceAnalysisAction(): SelectionToolbarCustomAction {
-  const action = createSentenceAnalysisDefinition(DEFAULT_PROVIDER_CONFIG.openai.id)
+  const action = createSentenceAnalysisDefinition(DEFAULT_PROVIDER_CONFIG.deepseek.id)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: `default-${field.id}`,
@@ -152,7 +152,7 @@ export function createDefaultSentenceAnalysisAction(): SelectionToolbarCustomAct
  * config without its state reads it as off, as the schema does.
  */
 export function createDefaultImproveWritingAction(): SelectionToolbarCustomAction {
-  const action = createImproveWritingDefinition(DEFAULT_PROVIDER_CONFIG.openai.id)
+  const action = createImproveWritingDefinition(DEFAULT_PROVIDER_CONFIG.deepseek.id)
   const outputSchema = action.outputSchema.map((field) => ({
     ...field,
     id: `default-${field.id}`,
@@ -255,17 +255,17 @@ export const DEFAULT_CONFIG: Config = {
     builtInActions: {
       dictionary: {
         enabled: true,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_DICTIONARY_ACTION_ID],
       },
       sentenceAnalysis: {
         enabled: true,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_SENTENCE_ANALYSIS_ACTION_ID],
       },
       improveWriting: {
         enabled: true,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_IMPROVE_WRITING_ACTION_ID],
       },
     },
@@ -275,10 +275,9 @@ export const DEFAULT_CONFIG: Config = {
     noteSuggestion: {
       enabled: false,
       actionId: BUILT_IN_DICTIONARY_ACTION_ID,
-      // Fresh installs always carry the OpenAI default provider; suggestions
-      // start working the moment the user adds their key, with no hosted plan
-      // requirement attached.
-      providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+      // Fresh installs always carry the DeepSeek default provider; suggestions
+      // start working the moment the user adds their key.
+      providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
     },
   },
   sideContent: {

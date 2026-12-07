@@ -1,5 +1,5 @@
-name: 陪读蛙
-extName: "陪读蛙 · Safari 双语翻译"
+name: MeeTrans
+extName: "MeeTrans · Safari 双语翻译"
 extDescription: "在 Safari 中翻译网页、选区和视频字幕。支持免登录翻译、自定义 API 和本地模型。"
 dataTypes:
   string: 文本
@@ -80,21 +80,17 @@ options:
     translationHub: 翻译中心
   apiProviders:
     title: API 提供商
-    pageDescription: 使用 Read Frog 内置模型或接入第三方 AI 服务，并为每项功能指定使用哪一个。
-    description: 使用 Read Frog 内置模型，或添加第三方提供商。已预置 20 多个常见提供商，也可以添加兼容 Chat Completions 的自定义 API 和 Open Responses 自定义 API。
+    pageDescription: 接入第三方 AI 服务，并为每项功能指定使用哪一个。
+    description: 添加第三方提供商。已预置 20 多个常见提供商，也可以添加兼容 Chat Completions 的自定义 API 和 Open Responses 自定义 API。
     configTitle: 提供商配置
     addProvider: 添加提供商
     thirdPartyProviders: 第三方提供商
     sponsorCta: 获取高速性价比 AI
-    sponsorCtaJalapenoCloud: "黑色星期五，DS4.1 Flash 五折"
-    sponsorCtaIfapi: 首充加赠 10%，优惠码 READFROG
     setApiKeyWarning:
       message: 请在 $1 页面设置 API Key
     badges:
       featureCount: $1 个功能
       sponsor: 赞助
-      sponsorJalapenoCloud: "1$$ + 赠金 30%起"
-      sponsorIfapi: 1 折模型
     dialog:
       title: 添加新提供商
       groups:
@@ -175,11 +171,7 @@ options:
         google: 具有先进推理能力的谷歌旗舰 AI 模型
         anthropic: 以安全性和推理能力著称的 Claude 模型
         xai: 马斯克的 AI 公司，提供具有实时数据访问能力的 Grok 模型
-        atlascloud: 统一的 OpenAI 兼容模型平台，提供 DeepSeek、Kimi、Qwen、豆包、GLM 等较新模型
-        jalapenocloud: "GLM-5.3 六折"
-        ifapi: GPT、Claude、Gemini 等主流模型，低至官方价 1 折，国内专线直连
         siliconflow: 面向中国和国际模型的高性能推理平台
-        tensdaq: 革命性竞价 AI MaaS 平台，价格由市场供需决定，告别高成本固定定价
         openaiCompatible: 连接兼容 OpenAI Chat Completions API 的自定义端点
         openResponses: 连接兼容 Open Responses API 的自定义端点
         deeplx: 非官方 DeepL API
@@ -194,7 +186,6 @@ options:
         cerebras: 超快速 AI 推理，适合快速翻译和文本分析
         replicate: 访问多样化开源模型，适合专业翻译任务
         perplexity: 实时知识增强 AI，提供语境化翻译和阅读辅助
-        volcengine: 字节跳动旗下云平台，提供豆包系列大模型
         minimax: MiniMax AI平台，提供先进的MiniMax-M2系列大模型
         alibaba: 阿里云通义千问系列模型，具备先进的推理和多语言能力
         moonshotai: 月之暗面Kimi系列模型，具备强大的推理和长上下文能力
@@ -251,12 +242,12 @@ options:
     unsupported: 无法匹配这个地址。不支持端口，也不支持 http 和 https 以外的协议。
   preference:
     title: 偏好设置
-    pageDescription: 设置陪读蛙的外观与生效范围，以及配置的同步与备份方式。
+    pageDescription: 设置 MeeTrans 的外观与生效范围，以及配置的同步与备份方式。
     appearanceAndLanguage:
       title: 外观与语言
       theme:
         title: 主题
-        description: 为陪读蛙选择主题。
+        description: 为 MeeTrans 选择主题。
         system: 跟随系统
         light: 浅色
         dark: 深色
@@ -268,7 +259,7 @@ options:
       title: 翻译语言
       sourceCode:
         title: 源语言
-        description: 网页原文的语言。选择“自动检测”则由陪读蛙从页面本身判断。
+        description: 网页原文的语言。选择“自动检测”则由 MeeTrans 从页面本身判断。
         auto: 自动检测
       targetCode:
         title: 目标语言
@@ -301,7 +292,7 @@ options:
         glossaryUndone: 术语库已恢复到导入前的样子
         glossaryUndoUnavailable: 该撤销已失效 — 之后术语库已发生变化。
         glossaryMalformed: 那个文件里的术语库无法读取，本次未做任何改动。
-        glossaryVersionTooNew: 那个文件里的术语库由更新版本的 Read Frog 写入，请先升级扩展。
+        glossaryVersionTooNew: 那个文件里的术语库由更新版本的 MeeTrans 写入，请先升级扩展。
         glossaryCapExceeded: "那个文件的术语库数据比上限 $2 条多出 $1 条，本次未做任何改动。"
         exportOptions:
           title: 选择导出选项
@@ -931,7 +922,7 @@ options:
       importModeMerge: 追加到列表
       importModeReplace: 替换列表
       importEmpty: 该文件中没有找到术语。
-      importMissingHeader: 该文件不是 Read Frog 的术语库导出文件。它需要这些列：
+      importMissingHeader: 该文件不是 MeeTrans 的术语库导出文件。它需要这些列：
       importOverflow: "本次导入会超出上限 $1 条术语，未做任何更改。"
       importSuccess: "已导入 $1 条新术语，更新 $2 条。"
       importSkipped: "已跳过 $1 行无效数据和 $2 条重复项。"
@@ -953,7 +944,7 @@ options:
           description: "全部 $1 条术语将被永久删除。此操作无法撤销。"
   contextMenu:
     title: 右键菜单
-    pageDescription: 控制浏览器右键菜单里的 Read Frog 选项。
+    pageDescription: 控制浏览器右键菜单里的 MeeTrans 选项。
     demoImageAlt: 右键菜单演示
   translation:
     title: 网页翻译
@@ -1174,9 +1165,9 @@ options:
       noVoicesFound: 未找到语音
       language:
         title: 语言语音
-        description: 先选择一种语言，再挑选朗读它时使用的语音。重置会换回陪读蛙为该语言选定的语音。
+        description: 先选择一种语言，再挑选朗读它时使用的语音。重置会换回 MeeTrans 为该语言选定的语音。
         reset: 重置
-        previewSample: 来自 Read Frog 的问候！这是我朗读时的声音。
+        previewSample: 来自 MeeTrans 的问候！这是我朗读时的声音。
       fallback:
         title: 兜底语音
         description: 你还没有单独指定语音的语言，都用这个语音朗读。
@@ -1332,7 +1323,7 @@ options:
         description: "在任意输入框中快速连按 3 次空格键（或按你设置的快捷键），即可翻译你输入的内容"
       floatingButton:
         title: "悬浮按钮"
-        description: "在网页上显示悬浮按钮，快速访问陪读蛙功能"
+        description: "在网页上显示悬浮按钮，快速访问 MeeTrans 功能"
       selectionToolbar:
         title: "选择工具栏"
         description: "在网页上选择文本时显示工具栏，快速翻译、朗读和使用 AI 指令"
@@ -1350,7 +1341,7 @@ options:
           description: "在工具栏中显示朗读按钮，用于朗读选中的文本"
       contextMenu:
         title: "右键菜单"
-        description: "浏览器右键菜单里的陪读蛙选项"
+        description: "浏览器右键菜单里的 MeeTrans 选项"
       translationHub:
         title: "翻译中心"
         description: "一次性调用多个翻译模型翻译文本"
@@ -1358,7 +1349,7 @@ options:
         title: "术语库"
         description: "让你在意的词按你定的译法翻译"
   configMigration:
-    versionTooNew: 导入的配置版本较新，请升级 Read Frog 到最新版本
+    versionTooNew: 导入的配置版本较新，请升级 MeeTrans 到最新版本
     validationError: 配置验证失败
 side:
   sourceLang: 来源语言
@@ -1483,7 +1474,7 @@ subtitles:
     downloadTranslatedComplete: 翻译字幕已下载
     downloadSource: 下载原字幕
   state:
-    loading: Read Frog 字幕加载中
+    loading: MeeTrans 字幕加载中
     translating: 翻译中…
     error: 发生错误
   errors:

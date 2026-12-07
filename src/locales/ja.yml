@@ -1,5 +1,5 @@
-name: Read Frog
-extName: "Read Frog for Safari"
+name: MeeTrans
+extName: "MeeTrans for Safari"
 extDescription: "ウェブページと YouTube・Netflix・X の動画字幕を AI で対訳翻訳。"
 dataTypes:
   string: テキスト
@@ -80,21 +80,17 @@ options:
     translationHub: 翻訳ハブ
   apiProviders:
     title: APIプロバイダー
-    pageDescription: Read Frog の組み込みモデルを使うかサードパーティの AI サービスを接続し、各機能で使うものを選びます。
-    description: Read Frog の組み込みモデルを使うか、サードパーティのプロバイダーを追加します。20 以上のプリセットプロバイダーに加え、Chat Completions 互換 API と Open Responses API をカスタム追加できます。
+    pageDescription: サードパーティの AI サービスを接続し、各機能で使うものを選びます。
+    description: サードパーティのプロバイダーを追加します。20 以上のプリセットプロバイダーに加え、Chat Completions 互換 API と Open Responses API をカスタム追加できます。
     configTitle: プロバイダー設定
     addProvider: プロバイダーを追加
     thirdPartyProviders: サードパーティのプロバイダー
     sponsorCta: 高速で高コスパのAIを入手
-    sponsorCtaJalapenoCloud: "ブラックフライデー、DS4.1 Flash 50% オフ"
-    sponsorCtaIfapi: 初回チャージ +10%・コード READFROG
     setApiKeyWarning:
       message: API キーは $1 ページで設定してください
     badges:
       featureCount: $1 件の機能
       sponsor: スポンサー
-      sponsorJalapenoCloud: "1$$ + 60%増"
-      sponsorIfapi: モデル 90% オフ
     dialog:
       title: 新しいプロバイダーを追加
       groups:
@@ -174,11 +170,7 @@ options:
         google: 高度な推論能力を持つGoogleの主力AIモデル
         anthropic: 安全性と推論能力に優れたClaudeモデル
         xai: リアルタイムデータアクセス可能なGrokモデルを提供するイーロン・マスクのAI企業
-        atlascloud: DeepSeek、Kimi、Qwen、Doubao、GLMなどの新しめのモデルにOpenAI互換でアクセスできる統合プラットフォーム
-        jalapenocloud: "GLM-5.3 40% オフ"
-        ifapi: GPT・Claude・Gemini など主要モデルを公式価格の最大 90% オフで
         siliconflow: 中国および国際モデル向けの高性能推論プラットフォーム
-        tensdaq: 革命的入札型AI MaaSプラットフォーム、市場の需給で価格が決まり高コスト固定料金を排除
         openaiCompatible: OpenAI Chat Completions API 互換のカスタムエンドポイントに接続
         openResponses: Open Responses API 互換のカスタムエンドポイントに接続
         deeplx: 非公式 DeepL API
@@ -193,7 +185,6 @@ options:
         cerebras: 高速翻訳とテキスト分析に最適な超高速AI推論
         replicate: 専門的な翻訳タスクのための多様なオープンソースモデルへのアクセス
         perplexity: 文脈的翻訳と読解支援のためのリアルタイム知識強化AI
-        volcengine: ByteDanceのクラウドAIプラットフォーム、Doubaoモデルを提供
         minimax: MiniMax AIプラットフォーム、先進的なMiniMax-M2モデルを提供
         alibaba: アリババクラウドのQwenモデルシリーズ、高度な推論と多言語機能を備える
         moonshotai: Moonshot AIのKimiモデルシリーズ、優れた推論と長コンテキスト能力
@@ -250,12 +241,12 @@ options:
     unsupported: このアドレスは照合できません。ポート指定と、http・https 以外のスキームには対応していません。
   preference:
     title: 環境設定
-    pageDescription: Read Frog の外観、動作する範囲、設定の同期とバックアップ方法を指定します。
+    pageDescription: MeeTrans の外観、動作する範囲、設定の同期とバックアップ方法を指定します。
     appearanceAndLanguage:
       title: 外観と言語
       theme:
         title: テーマ
-        description: Read Frog のテーマを選択します。
+        description: MeeTrans のテーマを選択します。
         system: システム
         light: ライト
         dark: ダーク
@@ -300,7 +291,7 @@ options:
         glossaryUndone: 用語集をインポート前の状態に戻しました
         glossaryUndoUnavailable: この操作は取り消せなくなりました — その後に用語集が変更されています。
         glossaryMalformed: そのファイルの用語集を読み取れませんでした。何も変更していません。
-        glossaryVersionTooNew: そのファイルの用語集は新しいバージョンの Read Frog で書かれています。先に拡張機能を更新してください。
+        glossaryVersionTooNew: そのファイルの用語集は新しいバージョンの MeeTrans で書かれています。先に拡張機能を更新してください。
         glossaryCapExceeded: "そのファイルの用語集データは上限 $2 件を $1 件超えています。何も変更していません。"
         exportOptions:
           title: エクスポートオプションを選択
@@ -921,7 +912,7 @@ options:
       importModeMerge: リストに追加
       importModeReplace: リストを置き換え
       importEmpty: そのファイルに用語が見つかりませんでした。
-      importMissingHeader: "このファイルは Read Frog の用語集エクスポートではありません。次の列が必要です:"
+      importMissingHeader: "このファイルは MeeTrans の用語集エクスポートではありません。次の列が必要です:"
       importOverflow: "このインポートは上限を $1 件超えます。変更は行われていません。"
       importSuccess: "$1 件を新規にインポートし、$2 件を更新しました。"
       importSkipped: "無効な行 $1 件と重複 $2 件をスキップしました。"
@@ -943,7 +934,7 @@ options:
           description: "$1 件の用語がすべて完全に削除されます。この操作は元に戻せません。"
   contextMenu:
     title: コンテキストメニュー
-    pageDescription: ブラウザーの右クリックメニューに表示される Read Frog の項目を設定します。
+    pageDescription: ブラウザーの右クリックメニューに表示される MeeTrans の項目を設定します。
     demoImageAlt: コンテキストメニューデモ
   translation:
     title: ページ翻訳
@@ -1164,9 +1155,9 @@ options:
       noVoicesFound: ボイスが見つかりません
       language:
         title: 言語別ボイス
-        description: 言語を選び、その言語を読み上げるボイスを指定します。リセットすると Read Frog がその言語に選ぶボイスに戻ります。
+        description: 言語を選び、その言語を読み上げるボイスを指定します。リセットすると MeeTrans がその言語に選ぶボイスに戻ります。
         reset: リセット
-        previewSample: Read Frog からこんにちは！朗読するときはこのように聞こえます。
+        previewSample: MeeTrans からこんにちは！朗読するときはこのように聞こえます。
       fallback:
         title: フォールバックボイス
         description: 個別にボイスを指定していない言語は、このボイスで読み上げます。
@@ -1322,7 +1313,7 @@ options:
         description: "任意の入力欄でスペースキーを素早く3回押す（または設定したショートカットを押す）と、入力した内容を翻訳します"
       floatingButton:
         title: "フローティングボタン"
-        description: "ウェブページにフローティングボタンを表示し、Read Frog機能に素早くアクセス"
+        description: "ウェブページにフローティングボタンを表示し、MeeTrans機能に素早くアクセス"
       selectionToolbar:
         title: "選択ツールバー"
         description: "ウェブページでテキストを選択したときにツールバーを表示し、すばやく翻訳・読み上げ・AIアクションを実行します"
@@ -1340,7 +1331,7 @@ options:
           description: "選択したテキストを読み上げる読み上げボタンをツールバーに表示します"
       contextMenu:
         title: "コンテキストメニュー"
-        description: "ブラウザーの右クリックメニューに表示される Read Frog の項目"
+        description: "ブラウザーの右クリックメニューに表示される MeeTrans の項目"
       translationHub:
         title: "翻訳ハブ"
         description: "複数の翻訳モデルで同時にテキストを翻訳"
@@ -1348,7 +1339,7 @@ options:
         title: "用語集"
         description: "大切な言葉を、決めた訳語で翻訳します"
   configMigration:
-    versionTooNew: インポートされた設定のバージョンが新しいため、Read Frogを最新バージョンにアップグレードしてください
+    versionTooNew: インポートされた設定のバージョンが新しいため、MeeTransを最新バージョンにアップグレードしてください
     validationError: 設定の検証に失敗しました
 side:
   sourceLang: ソース言語
@@ -1473,7 +1464,7 @@ subtitles:
     downloadTranslatedComplete: 翻訳字幕をダウンロードしました
     downloadSource: 元字幕をダウンロード
   state:
-    loading: Read Frog 字幕読み込み中
+    loading: MeeTrans 字幕読み込み中
     translating: 翻訳中…
     error: エラーが発生しました
   errors:

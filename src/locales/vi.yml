@@ -1,5 +1,5 @@
-name: Read Frog
-extName: "Read Frog for Safari"
+name: MeeTrans
+extName: "MeeTrans for Safari"
 extDescription: "Dịch song ngữ bằng AI cho trang web và phụ đề YouTube, Netflix, X."
 dataTypes:
   string: Văn bản
@@ -80,21 +80,17 @@ options:
     translationHub: Trung tâm Dịch thuật
   apiProviders:
     title: Nhà cung cấp API
-    pageDescription: Dùng các mô hình tích hợp của Read Frog hoặc kết nối dịch vụ AI bên thứ ba, rồi chọn dịch vụ cho từng tính năng.
-    description: Dùng các mô hình tích hợp của Read Frog hoặc thêm nhà cung cấp bên thứ ba. Hơn 20 nhà cung cấp đã được cấu hình sẵn; bạn cũng có thể thêm API tùy chỉnh tương thích Chat Completions và API Open Responses.
+    pageDescription: Kết nối dịch vụ AI bên thứ ba, rồi chọn dịch vụ cho từng tính năng.
+    description: Thêm nhà cung cấp bên thứ ba. Hơn 20 nhà cung cấp đã được cấu hình sẵn; bạn cũng có thể thêm API tùy chỉnh tương thích Chat Completions và API Open Responses.
     configTitle: Cấu hình nhà cung cấp
     addProvider: Thêm nhà cung cấp
     thirdPartyProviders: Nhà cung cấp bên thứ ba
     sponsorCta: Nhận AI nhanh, tiết kiệm chi phí
-    sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash giảm 50%"
-    sponsorCtaIfapi: Tặng thêm 10% với mã READFROG
     setApiKeyWarning:
       message: Hãy đặt API Key ở trang $1
     badges:
       featureCount: $1 tính năng
       sponsor: Tài trợ
-      sponsorJalapenoCloud: "1$$ + tặng 60%"
-      sponsorIfapi: Mô hình -90%
     dialog:
       title: Thêm nhà cung cấp mới
       groups:
@@ -174,11 +170,7 @@ options:
         google: Các mô hình AI hàng đầu của Google với khả năng suy luận tiên tiến
         anthropic: Các mô hình Claude nổi tiếng về độ an toàn và khả năng suy luận xuất sắc
         xai: Công ty AI của Elon Musk cung cấp các mô hình Grok với truy cập dữ liệu thời gian thực
-        atlascloud: Nền tảng hợp nhất tương thích OpenAI cho các mô hình mới như DeepSeek, Kimi, Qwen, Doubao và GLM
-        jalapenocloud: "GLM-5.3 giảm 40%"
-        ifapi: GPT, Claude, Gemini và nhiều mô hình khác, chỉ từ 10% giá chính thức
         siliconflow: Nền tảng suy luận hiệu suất cao cho các mô hình Trung Quốc và quốc tế
-        tensdaq: Nền tảng MaaS đấu giá AI cách mạng với giá thị trường, loại bỏ giá cố định cao
         openaiCompatible: Kết nối với endpoint tùy chỉnh tương thích với OpenAI Chat Completions API
         openResponses: Kết nối với endpoint tùy chỉnh tương thích với Open Responses API
         deeplx: API DeepL không chính thức
@@ -193,7 +185,6 @@ options:
         cerebras: Suy luận AI siêu nhanh cho dịch thuật và phân tích văn bản nhanh
         replicate: Truy cập các mô hình mã nguồn mở đa dạng cho các tác vụ dịch thuật chuyên biệt
         perplexity: AI nâng cao kiến thức thời gian thực cho bản dịch ngữ cảnh và hỗ trợ đọc
-        volcengine: Nền tảng AI đám mây của ByteDance cung cấp các mô hình Doubao cho dịch và đọc
         minimax: Nền tảng AI MiniMax cung cấp các mô hình MiniMax-M2 tiên tiến
         alibaba: Dòng mô hình Qwen của Alibaba Cloud với khả năng suy luận và đa ngôn ngữ tiên tiến
         moonshotai: Dòng mô hình Kimi của Moonshot AI với khả năng suy luận mạnh mẽ và ngữ cảnh dài
@@ -247,15 +238,15 @@ options:
   patterns:
     duplicate: Mẫu này đã có trong danh sách
     gluedWildcard: Dấu "*" phải thay cho trọn một phần của địa chỉ, ví dụ *.example.com hoặc example.*
-    unsupported: Read Frog không khớp được địa chỉ này. Cổng và các giao thức ngoài http, https đều không được hỗ trợ.
+    unsupported: MeeTrans không khớp được địa chỉ này. Cổng và các giao thức ngoài http, https đều không được hỗ trợ.
   preference:
     title: Tùy chọn
-    pageDescription: Đặt giao diện của Read Frog, nơi tiện ích hoạt động và cách cấu hình được đồng bộ, sao lưu.
+    pageDescription: Đặt giao diện của MeeTrans, nơi tiện ích hoạt động và cách cấu hình được đồng bộ, sao lưu.
     appearanceAndLanguage:
       title: Giao diện & ngôn ngữ
       theme:
         title: Chủ đề
-        description: Chọn chủ đề cho Read Frog.
+        description: Chọn chủ đề cho MeeTrans.
         system: Hệ thống
         light: Sáng
         dark: Tối
@@ -300,7 +291,7 @@ options:
         glossaryUndone: Bảng thuật ngữ đã trở lại như trước khi nhập
         glossaryUndoUnavailable: Không thể hoàn tác nữa — bộ thuật ngữ của bạn đã thay đổi kể từ đó.
         glossaryMalformed: Không đọc được bảng thuật ngữ trong tệp đó. Không có gì thay đổi.
-        glossaryVersionTooNew: Bảng thuật ngữ trong tệp đó do một phiên bản Read Frog mới hơn ghi. Hãy cập nhật tiện ích trước.
+        glossaryVersionTooNew: Bảng thuật ngữ trong tệp đó do một phiên bản MeeTrans mới hơn ghi. Hãy cập nhật tiện ích trước.
         glossaryCapExceeded: "Tệp đó có nhiều hơn giới hạn $2 dòng bảng thuật ngữ $1 dòng. Không có gì thay đổi."
         exportOptions:
           title: Chọn tùy chọn xuất
@@ -921,7 +912,7 @@ options:
       importModeMerge: Thêm vào danh sách
       importModeReplace: Thay thế danh sách
       importEmpty: Không tìm thấy thuật ngữ nào trong tệp đó.
-      importMissingHeader: "Tệp đó không phải là tệp xuất bộ thuật ngữ của Read Frog. Nó cần các cột sau:"
+      importMissingHeader: "Tệp đó không phải là tệp xuất bộ thuật ngữ của MeeTrans. Nó cần các cột sau:"
       importOverflow: "Lần nhập này sẽ vượt giới hạn $1 thuật ngữ. Không có gì thay đổi."
       importSuccess: "Đã nhập $1 thuật ngữ mới và cập nhật $2 thuật ngữ."
       importSkipped: "Đã bỏ qua $1 dòng không hợp lệ và $2 mục trùng lặp."
@@ -943,7 +934,7 @@ options:
           description: "Toàn bộ $1 thuật ngữ sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác."
   contextMenu:
     title: Menu ngữ cảnh
-    pageDescription: Kiểm soát các mục Read Frog trong menu chuột phải của trình duyệt.
+    pageDescription: Kiểm soát các mục MeeTrans trong menu chuột phải của trình duyệt.
     demoImageAlt: Demo menu ngữ cảnh
   translation:
     title: Dịch trang
@@ -1164,9 +1155,9 @@ options:
       noVoicesFound: Không tìm thấy giọng nói
       language:
         title: Giọng nói theo ngôn ngữ
-        description: Chọn một ngôn ngữ, rồi chọn giọng đọc ngôn ngữ đó. Đặt lại sẽ trả về giọng mà Read Frog chọn cho ngôn ngữ này.
+        description: Chọn một ngôn ngữ, rồi chọn giọng đọc ngôn ngữ đó. Đặt lại sẽ trả về giọng mà MeeTrans chọn cho ngôn ngữ này.
         reset: Đặt lại
-        previewSample: Xin chào từ Read Frog! Đây là cách tôi sẽ phát âm khi đọc to.
+        previewSample: Xin chào từ MeeTrans! Đây là cách tôi sẽ phát âm khi đọc to.
       fallback:
         title: Giọng dự phòng
         description: Ngôn ngữ nào bạn chưa gán giọng riêng sẽ được đọc bằng giọng này.
@@ -1322,7 +1313,7 @@ options:
         description: "Nhấn phím cách nhanh ba lần, hoặc phím tắt bạn đã đặt, trong bất kỳ ô nhập nào để dịch nội dung bạn vừa gõ"
       floatingButton:
         title: "Nút nổi"
-        description: "Hiển thị nút nổi trên các trang web để truy cập nhanh các tính năng Read Frog"
+        description: "Hiển thị nút nổi trên các trang web để truy cập nhanh các tính năng MeeTrans"
       selectionToolbar:
         title: "Thanh công cụ chọn"
         description: "Hiển thị thanh công cụ khi chọn văn bản trên trang web để dịch nhanh, đọc to và dùng các hành động AI"
@@ -1340,7 +1331,7 @@ options:
           description: "Hiển thị nút đọc, dùng để đọc to văn bản đã chọn"
       contextMenu:
         title: "Menu ngữ cảnh"
-        description: "Các mục Read Frog trong menu chuột phải của trình duyệt"
+        description: "Các mục MeeTrans trong menu chuột phải của trình duyệt"
       translationHub:
         title: "Trung tâm Dịch thuật"
         description: "Dịch văn bản với nhiều mô hình đồng thời"
@@ -1348,7 +1339,7 @@ options:
         title: "Bảng thuật ngữ"
         description: "Dịch những từ quan trọng với bạn theo cách bạn đã chọn"
   configMigration:
-    versionTooNew: Phiên bản cấu hình đã nhập mới hơn, vui lòng nâng cấp Read Frog lên phiên bản mới nhất
+    versionTooNew: Phiên bản cấu hình đã nhập mới hơn, vui lòng nâng cấp MeeTrans lên phiên bản mới nhất
     validationError: Xác thực cấu hình thất bại
 side:
   sourceLang: Ngôn ngữ nguồn
@@ -1473,7 +1464,7 @@ subtitles:
     downloadTranslatedComplete: Đã tải phụ đề đã dịch
     downloadSource: Tải phụ đề gốc
   state:
-    loading: Read Frog đang tải phụ đề
+    loading: MeeTrans đang tải phụ đề
     translating: Đang dịch…
     error: Đã xảy ra lỗi
   errors:

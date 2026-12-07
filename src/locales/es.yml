@@ -1,5 +1,5 @@
-name: Read Frog
-extName: "Read Frog for Safari"
+name: MeeTrans
+extName: "MeeTrans for Safari"
 extDescription: "Traducción bilingüe con IA para webs y subtítulos de YouTube, Netflix y X."
 dataTypes:
   string: Texto
@@ -80,21 +80,17 @@ options:
     translationHub: Centro de traducción
   apiProviders:
     title: Proveedores de API
-    pageDescription: Usa los modelos integrados de Read Frog o conecta servicios de IA de terceros y elige cuál se encarga de cada función.
-    description: Usa los modelos integrados de Read Frog o añade proveedores de terceros. Más de 20 proveedores vienen preconfigurados, y puedes añadir API personalizadas compatibles con Chat Completions u Open Responses.
+    pageDescription: Conecta servicios de IA de terceros y elige cuál se encarga de cada función.
+    description: Añade proveedores de terceros. Más de 20 proveedores vienen preconfigurados, y puedes añadir API personalizadas compatibles con Chat Completions u Open Responses.
     configTitle: Configuración de proveedores
     addProvider: Añadir proveedor
     thirdPartyProviders: Proveedores de terceros
     sponsorCta: Obtén IA rápida y rentable
-    sponsorCtaJalapenoCloud: "Black Friday, DS4.1 Flash al 50 %"
-    sponsorCtaIfapi: "+10 % de saldo con el código READFROG"
     setApiKeyWarning:
       message: Configura tu clave de API en la página $1
     badges:
       featureCount: $1 funciones
       sponsor: Patrocinador
-      sponsorJalapenoCloud: "1$$ + 60% más"
-      sponsorIfapi: Modelos -90 %
     dialog:
       title: Añadir nuevo proveedor
       groups:
@@ -175,11 +171,7 @@ options:
         google: Modelos AI principales de Google con capacidades avanzadas de razonamiento
         anthropic: Modelos Claude conocidos por su seguridad y excelente razonamiento
         xai: Empresa de AI de Elon Musk que ofrece modelos Grok con acceso a datos en tiempo real
-        atlascloud: Plataforma unificada compatible con OpenAI para modelos recientes como DeepSeek, Kimi, Qwen, Doubao y GLM
-        jalapenocloud: "GLM-5.3 con 40 % de descuento"
-        ifapi: GPT, Claude, Gemini y más, desde el 10 % del precio oficial
         siliconflow: Plataforma de inferencia de alto rendimiento para modelos chinos e internacionales
-        tensdaq: Plataforma revolucionaria de pujas AI MaaS con precios impulsados por el mercado, que elimina los altos precios fijos
         openaiCompatible: Conecta un endpoint personalizado compatible con la API Chat Completions de OpenAI
         openResponses: Conecta un endpoint personalizado compatible con la API Open Responses
         deeplx: API de DeepL no oficial
@@ -194,7 +186,6 @@ options:
         cerebras: Inferencia AI ultrarrápida para traducción y análisis de texto rápidos
         replicate: Acceso a diversos modelos de código abierto para tareas de traducción especializadas
         perplexity: AI mejorada con conocimiento en tiempo real para traducciones contextuales y asistencia de lectura
-        volcengine: Plataforma cloud AI de ByteDance que ofrece modelos Doubao para traducción y lectura
         minimax: Plataforma MiniMax AI que ofrece modelos avanzados MiniMax-M2 para generación de texto
         alibaba: Serie de modelos Qwen de Alibaba Cloud con razonamiento avanzado y capacidades multilingües
         moonshotai: Serie de modelos Kimi de Moonshot AI con razonamiento sólido y capacidades de contexto largo
@@ -248,15 +239,15 @@ options:
   patterns:
     duplicate: Este patrón ya está en la lista
     gluedWildcard: Un "*" debe sustituir una parte completa de la dirección, como *.example.com o example.*
-    unsupported: Read Frog no puede hacer coincidir esta dirección. No se admiten los puertos ni los esquemas distintos de http y https.
+    unsupported: MeeTrans no puede hacer coincidir esta dirección. No se admiten los puertos ni los esquemas distintos de http y https.
   preference:
     title: Preferencias
-    pageDescription: Define la apariencia de Read Frog, dónde se ejecuta y cómo se sincroniza y respalda tu configuración.
+    pageDescription: Define la apariencia de MeeTrans, dónde se ejecuta y cómo se sincroniza y respalda tu configuración.
     appearanceAndLanguage:
       title: Apariencia e idioma
       theme:
         title: Tema
-        description: Elige un tema para Read Frog.
+        description: Elige un tema para MeeTrans.
         system: Sistema
         light: Claro
         dark: Oscuro
@@ -275,7 +266,7 @@ options:
         description: El idioma al que se traducen las páginas.
     extensionActivation:
       title: Activación de la extensión
-      description: Si Read Frog se ejecuta en todas partes salvo en los sitios que indiques, o solo en los sitios que indiques
+      description: Si MeeTrans se ejecuta en todas partes salvo en los sitios que indiques, o solo en los sitios que indiques
       manageSites: Gestionar sitios
       mode:
         title: Modo de activación
@@ -301,7 +292,7 @@ options:
         glossaryUndone: Tus glosarios volvieron a como estaban antes de la importación
         glossaryUndoUnavailable: "Esa acción ya no se puede deshacer: tus glosarios han cambiado desde entonces."
         glossaryMalformed: No se pudieron leer los glosarios de ese archivo. No se cambió nada.
-        glossaryVersionTooNew: Los glosarios de ese archivo los escribió una versión más reciente de Read Frog. Actualiza la extensión primero.
+        glossaryVersionTooNew: Los glosarios de ese archivo los escribió una versión más reciente de MeeTrans. Actualiza la extensión primero.
         glossaryCapExceeded: "Ese archivo tiene $1 filas de glosario más que el límite de $2. No se cambió nada."
         exportOptions:
           title: Seleccionar opciones de exportación
@@ -926,7 +917,7 @@ options:
       importModeMerge: Añadir a la lista
       importModeReplace: Reemplazar la lista
       importEmpty: No se encontraron términos en ese archivo.
-      importMissingHeader: "Ese archivo no es una exportación de glosario de Read Frog. Necesita estas columnas:"
+      importMissingHeader: "Ese archivo no es una exportación de glosario de MeeTrans. Necesita estas columnas:"
       importOverflow: "Esa importación superaría el límite en $1 términos. No se ha cambiado nada."
       importSuccess: "Se han importado $1 términos nuevos y actualizado $2."
       importSkipped: "Se han omitido $1 filas no válidas y $2 duplicados."
@@ -948,7 +939,7 @@ options:
           description: "Se eliminarán permanentemente los $1 términos. Esta acción no se puede deshacer."
   contextMenu:
     title: Menú contextual
-    pageDescription: Controla las opciones de Read Frog en el menú contextual del navegador.
+    pageDescription: Controla las opciones de MeeTrans en el menú contextual del navegador.
     demoImageAlt: Demostración del menú contextual
   translation:
     title: Traducción de páginas
@@ -1169,9 +1160,9 @@ options:
       noVoicesFound: No se encontraron voces
       language:
         title: Voz por idioma
-        description: Elige un idioma y luego la voz que lo lee en voz alta. Restablecer devuelve la voz que Read Frog elige para ese idioma.
+        description: Elige un idioma y luego la voz que lo lee en voz alta. Restablecer devuelve la voz que MeeTrans elige para ese idioma.
         reset: Restablecer
-        previewSample: ¡Hola desde Read Frog! Así sonaré al leer en voz alta.
+        previewSample: ¡Hola desde MeeTrans! Así sonaré al leer en voz alta.
       fallback:
         title: Voz alternativa
         description: La voz para cualquier idioma al que no le hayas asignado una propia.
@@ -1327,7 +1318,7 @@ options:
         description: "Pulsa la barra espaciadora tres veces seguidas, o el atajo que hayas configurado, en cualquier campo de entrada para traducir lo que has escrito"
       floatingButton:
         title: "Botón flotante"
-        description: "Muestra el botón flotante en páginas web para acceder rápidamente a las funciones de Read Frog"
+        description: "Muestra el botón flotante en páginas web para acceder rápidamente a las funciones de MeeTrans"
       selectionToolbar:
         title: "Barra de selección"
         description: "Muestra la barra de herramientas al seleccionar texto en páginas web para traducción rápida, voz y acciones AI"
@@ -1345,7 +1336,7 @@ options:
           description: "Muestra el botón de voz, que lee en voz alta el texto seleccionado"
       contextMenu:
         title: "Menú contextual"
-        description: "Las opciones de Read Frog en el menú contextual del navegador"
+        description: "Las opciones de MeeTrans en el menú contextual del navegador"
       translationHub:
         title: "Centro de traducción"
         description: "Traduce texto con varios modelos al mismo tiempo"
@@ -1353,7 +1344,7 @@ options:
         title: "Glosario"
         description: "Traduce las palabras que te importan como tú decidiste"
   configMigration:
-    versionTooNew: La versión de configuración importada es más reciente; actualiza Read Frog a la última versión
+    versionTooNew: La versión de configuración importada es más reciente; actualiza MeeTrans a la última versión
     validationError: Error de validación de configuración
 side:
   sourceLang: Idioma de origen
@@ -1478,7 +1469,7 @@ subtitles:
     downloadTranslatedComplete: Subtítulos traducidos descargados
     downloadSource: Descargar subtítulos de origen
   state:
-    loading: Read Frog está cargando subtítulos
+    loading: MeeTrans está cargando subtítulos
     translating: Traduciendo…
     error: Se produjo un error
   errors:

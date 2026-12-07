@@ -42,7 +42,7 @@ describe("subtitles translator", () => {
       },
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: "openai-default",
+        providerId: "deepseek-default",
       },
     })
 
@@ -137,7 +137,7 @@ describe("subtitles translator", () => {
     getLocalConfigMock.mockResolvedValueOnce({
       ...DEFAULT_CONFIG,
       pageTranslation: { ...DEFAULT_CONFIG.pageTranslation, enableAIContentAware: false },
-      videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "openai-default" },
+      videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "deepseek-default" },
     })
     await translateSubtitles(fragments, videoContext)
 
@@ -149,7 +149,7 @@ describe("subtitles translator", () => {
     const aiContentAwareOff = {
       ...DEFAULT_CONFIG,
       pageTranslation: { ...DEFAULT_CONFIG.pageTranslation, enableAIContentAware: false },
-      videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "openai-default" },
+      videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "deepseek-default" },
     }
     getLocalConfigMock.mockResolvedValue(aiContentAwareOff)
     const { translateSubtitles } = await import("../translator")
@@ -224,13 +224,13 @@ describe("subtitles translator", () => {
     expect(error).toBeInstanceOf(Error)
     // An empty balance is a 429 too, but keeps the provider's words: no wait refills it.
     expect(error.message).toBe(
-      "OpenAI: You exceeded your current quota, please check your plan and billing details.",
+      "DeepSeek: You exceeded your current quota, please check your plan and billing details.",
     )
     expect(error.cause).toBe(quota)
 
     // A message of our own for the error gets the name too.
     const noResponse = await failedBatchError(new Error("No Response from model"))
-    expect(noResponse.message).toBe("OpenAI: subtitles.errors.aiNoResponse")
+    expect(noResponse.message).toBe("DeepSeek: subtitles.errors.aiNoResponse")
   })
 
   it.each([
@@ -245,7 +245,7 @@ describe("subtitles translator", () => {
       relayedApiError(statusCode, "Incorrect API key provided: sk-…. You can find your API key…"),
     )
 
-    expect(error.message).toBe(`OpenAI: ${key}`)
+    expect(error.message).toBe(`DeepSeek: ${key}`)
   })
 
   it("keeps the provider's words for a status we have none for", async () => {
@@ -254,7 +254,7 @@ describe("subtitles translator", () => {
     )
 
     expect(error.message).toBe(
-      "OpenAI: The model `gpt-9` does not exist or you do not have access to it.",
+      "DeepSeek: The model `gpt-9` does not exist or you do not have access to it.",
     )
   })
 
@@ -263,7 +263,7 @@ describe("subtitles translator", () => {
       new Error("Request failed", { cause: relayedApiError(401, "Incorrect API key provided") }),
     )
 
-    expect(error.message).toBe("OpenAI: subtitles.errors.aiAuthFailed")
+    expect(error.message).toBe("DeepSeek: subtitles.errors.aiAuthFailed")
   })
 
   it("says which lines failed while the rest came back, and still gives them back blank", async () => {
@@ -293,7 +293,7 @@ describe("subtitles translator", () => {
     const [lines, error] = onLinesFailed.mock.calls[0]!
     expect(lines).toEqual([fragments[1]])
     // The error a batch every line of which failed is thrown with.
-    expect(error.message).toBe("OpenAI: subtitles.errors.aiServiceUnavailable")
+    expect(error.message).toBe("DeepSeek: subtitles.errors.aiServiceUnavailable")
     expect(error.cause).toBe(serverError)
   })
 
@@ -314,7 +314,7 @@ describe("subtitles translator", () => {
         subtitlesContext: "subtitle transcript",
         providerRef: expect.objectContaining({
           kind: "local",
-          config: expect.objectContaining({ id: "openai-default" }),
+          config: expect.objectContaining({ id: "deepseek-default" }),
         }),
       }),
     )
@@ -339,7 +339,7 @@ describe("subtitles translator", () => {
       },
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: "openai-default",
+        providerId: "deepseek-default",
       },
     })
 
@@ -374,7 +374,7 @@ describe("subtitles translator", () => {
       },
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: "openai-default",
+        providerId: "deepseek-default",
       },
     })
     const { translateSubtitles } = await import("../translator")
@@ -404,7 +404,7 @@ describe("subtitles translator", () => {
     const configSnapshot = {
       ...DEFAULT_CONFIG,
       pageTranslation: { ...DEFAULT_CONFIG.pageTranslation, enableAIContentAware: true },
-      videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "openai-default" },
+      videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "deepseek-default" },
     }
     const videoContext = { videoTitle: "Video title", subtitlesTextContent: "subtitle transcript" }
 
@@ -435,7 +435,7 @@ describe("subtitles translator", () => {
     const baseProviderRef: SerializableProviderRef = {
       kind: "local",
       config: {
-        id: "openai-default",
+        id: "deepseek-default",
         name: "OpenAI",
         provider: "openai",
         enabled: true,
@@ -480,7 +480,7 @@ describe("subtitles translator", () => {
     const baseProviderRef: SerializableProviderRef = {
       kind: "local",
       config: {
-        id: "openai-default",
+        id: "deepseek-default",
         name: "OpenAI",
         provider: "openai",
         enabled: true,
@@ -517,7 +517,7 @@ describe("subtitles translator", () => {
 describe("Microsoft stand-ins for subtitles", () => {
   const aiSubtitles = {
     ...DEFAULT_CONFIG,
-    videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "openai-default" },
+    videoSubtitles: { ...DEFAULT_CONFIG.videoSubtitles, providerId: "deepseek-default" },
   }
 
   function withMicrosoft(state: "on" | "off" | "deleted") {

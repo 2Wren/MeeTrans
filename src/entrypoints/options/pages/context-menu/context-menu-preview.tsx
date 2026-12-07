@@ -1,7 +1,7 @@
 import { IconChevronRight } from "@tabler/icons-react"
 import { useAtomValue } from "jotai"
 import { browser } from "#imports"
-import readFrogLogo from "@/assets/icons/read-frog.png"
+import appLogo from "@/assets/icons/logo.png"
 import { configAtom } from "@/utils/atoms/config"
 import { getSelectionContextMenuItems } from "@/utils/context-menu"
 import { i18n } from "@/utils/i18n"
@@ -82,7 +82,7 @@ export function ContextMenuPreview() {
                       <MenuSeparator />
                       <span className={cn(ITEM_CLASS_NAME, HIGHLIGHTED_ITEM_CLASS_NAME)}>
                         <img
-                          src={readFrogLogo}
+                          src={appLogo}
                           alt=""
                           className="absolute top-[3px] left-[7px] size-4"
                         />

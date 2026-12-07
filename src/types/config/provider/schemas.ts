@@ -79,28 +79,8 @@ const topLevelReasoningConfigSchema = {
 
 const llmProviderConfigSchemaList = [
   baseOpenAICompatibleLLMProviderConfigSchema.extend({
-    provider: z.literal("atlascloud"),
-    model: createProviderModelSchema<"atlascloud">("atlascloud"),
-  }),
-  baseOpenAICompatibleLLMProviderConfigSchema.extend({
-    provider: z.literal("jalapenocloud"),
-    model: createProviderModelSchema<"jalapenocloud">("jalapenocloud"),
-  }),
-  baseOpenAICompatibleLLMProviderConfigSchema.extend({
-    provider: z.literal("ifapi"),
-    model: createProviderModelSchema<"ifapi">("ifapi"),
-  }),
-  baseOpenAICompatibleLLMProviderConfigSchema.extend({
     provider: z.literal("siliconflow"),
     model: createProviderModelSchema<"siliconflow">("siliconflow"),
-  }),
-  baseOpenAICompatibleLLMProviderConfigSchema.extend({
-    provider: z.literal("tensdaq"),
-    model: createProviderModelSchema<"tensdaq">("tensdaq"),
-  }),
-  baseOpenAICompatibleLLMProviderConfigSchema.extend({
-    provider: z.literal("volcengine"),
-    model: createProviderModelSchema<"volcengine">("volcengine"),
   }),
   baseOpenAICompatibleLLMProviderConfigSchema.extend({
     provider: z.literal("openai-compatible"),

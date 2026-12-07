@@ -382,7 +382,7 @@ describe("translation coordinator loading state", () => {
       ...DEFAULT_CONFIG,
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         batchQueueConfig: { maxItemsPerBatch: 6, maxCharactersPerBatch: 1000 },
       },
     })
@@ -689,7 +689,7 @@ describe("translation coordinator when batches fail", () => {
       ...DEFAULT_CONFIG,
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
       },
     })
 
@@ -1542,7 +1542,7 @@ describe("translation coordinator machine translations", () => {
       },
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
       },
     }
     expect(configSchema.safeParse(microsoftOff).success).toBe(true)
@@ -1582,7 +1582,7 @@ describe("translation coordinator machine translations", () => {
       ...DEFAULT_CONFIG,
       videoSubtitles: {
         ...DEFAULT_CONFIG.videoSubtitles,
-        providerId: DEFAULT_PROVIDER_CONFIG.openai.id,
+        providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
       },
     })
     coordinator.start()

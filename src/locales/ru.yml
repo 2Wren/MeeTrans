@@ -1,5 +1,5 @@
-name: Read Frog
-extName: "Read Frog for Safari"
+name: MeeTrans
+extName: "MeeTrans for Safari"
 extDescription: "Двуязычный ИИ-перевод веб-страниц и субтитров YouTube, Netflix и X."
 dataTypes:
   string: Текст
@@ -80,21 +80,17 @@ options:
     translationHub: Центр переводов
   apiProviders:
     title: API-провайдеры
-    pageDescription: Используйте встроенные модели Read Frog или подключите сторонние ИИ-сервисы и выберите провайдера для каждой функции.
-    description: Используйте встроенные модели Read Frog или добавляйте сторонних провайдеров. Более 20 провайдеров предустановлено; также можно добавить пользовательские API, совместимые с Chat Completions, и API Open Responses.
+    pageDescription: Подключите сторонние ИИ-сервисы и выберите провайдера для каждой функции.
+    description: Добавляйте сторонних провайдеров. Более 20 провайдеров предустановлено; также можно добавить пользовательские API, совместимые с Chat Completions, и API Open Responses.
     configTitle: Настройка провайдеров
     addProvider: Добавить провайдера
     thirdPartyProviders: Сторонние провайдеры
     sponsorCta: Получить быстрый и выгодный ИИ
-    sponsorCtaJalapenoCloud: "Чёрная пятница, DS4.1 Flash −50%"
-    sponsorCtaIfapi: "+10% к балансу с кодом READFROG"
     setApiKeyWarning:
       message: Укажите API-ключ на странице $1
     badges:
       featureCount: $1 функций
       sponsor: Спонсор
-      sponsorJalapenoCloud: "1$$ + ещё 60%"
-      sponsorIfapi: Модели -90%
     dialog:
       title: Добавить нового провайдера
       groups:
@@ -174,11 +170,7 @@ options:
         google: Флагманские ИИ-модели Google с продвинутыми возможностями рассуждения
         anthropic: Модели Claude, известные своей безопасностью и превосходными рассуждениями
         xai: ИИ-компания Илона Маска, предлагающая модели Grok с доступом к данным в реальном времени
-        atlascloud: Единая OpenAI-совместимая платформа для новых моделей DeepSeek, Kimi, Qwen, Doubao, GLM и других
-        jalapenocloud: "Скидка 40% на GLM-5.3"
-        ifapi: GPT, Claude, Gemini и другие модели от 10% официальной цены
         siliconflow: Высокопроизводительная платформа вывода для китайских и международных моделей
-        tensdaq: Революционная MaaS-платформа с рыночным ценообразованием, устраняющая высокие фиксированные цены
         openaiCompatible: Подключение к пользовательской конечной точке, совместимой с OpenAI Chat Completions API
         openResponses: Подключение к пользовательской конечной точке, совместимой с Open Responses API
         deeplx: Неофициальный DeepL API
@@ -193,7 +185,6 @@ options:
         cerebras: Сверхбыстрый ИИ-вывод для быстрого перевода и анализа текста
         replicate: Доступ к разнообразным моделям с открытым исходным кодом для специализированных задач перевода
         perplexity: ИИ с улучшенными знаниями в реальном времени для контекстных переводов и помощи в чтении
-        volcengine: Облачная ИИ-платформа ByteDance, предлагающая модели Doubao для перевода и чтения
         minimax: ИИ-платформа MiniMax, предлагающая передовые модели MiniMax-M2
         alibaba: Серия моделей Qwen от Alibaba Cloud с продвинутыми возможностями рассуждения и многоязычности
         moonshotai: Серия моделей Kimi от Moonshot AI с мощными возможностями рассуждения и длинного контекста
@@ -247,15 +238,15 @@ options:
   patterns:
     duplicate: Этот шаблон уже в списке
     gluedWildcard: «*» должна заменять часть адреса целиком, например *.example.com или example.*
-    unsupported: Read Frog не может сопоставить этот адрес. Порты и схемы, кроме http и https, не поддерживаются.
+    unsupported: MeeTrans не может сопоставить этот адрес. Порты и схемы, кроме http и https, не поддерживаются.
   preference:
     title: Предпочтения
-    pageDescription: Задайте внешний вид Read Frog, места его работы, а также синхронизацию и резервное копирование конфигурации.
+    pageDescription: Задайте внешний вид MeeTrans, места его работы, а также синхронизацию и резервное копирование конфигурации.
     appearanceAndLanguage:
       title: Оформление и язык
       theme:
         title: Тема
-        description: Выберите тему для Read Frog.
+        description: Выберите тему для MeeTrans.
         system: Системная
         light: Светлая
         dark: Тёмная
@@ -300,7 +291,7 @@ options:
         glossaryUndone: Глоссарии восстановлены в состояние до импорта
         glossaryUndoUnavailable: Отмена больше недоступна — глоссарии успели измениться.
         glossaryMalformed: Глоссарии из этого файла не удалось прочитать. Ничего не изменено.
-        glossaryVersionTooNew: Глоссарии в этом файле записаны более новой версией Read Frog. Сначала обновите расширение.
+        glossaryVersionTooNew: Глоссарии в этом файле записаны более новой версией MeeTrans. Сначала обновите расширение.
         glossaryCapExceeded: "В этом файле на $1 строк глоссария больше лимита в $2. Ничего не изменено."
         exportOptions:
           title: Выберите параметры экспорта
@@ -921,7 +912,7 @@ options:
       importModeMerge: Добавить к списку
       importModeReplace: Заменить список
       importEmpty: В этом файле не найдено терминов.
-      importMissingHeader: "Это не файл экспорта глоссария Read Frog. В нём должны быть эти столбцы:"
+      importMissingHeader: "Это не файл экспорта глоссария MeeTrans. В нём должны быть эти столбцы:"
       importOverflow: "Этот импорт превысит лимит на $1 терминов. Ничего не изменено."
       importSuccess: "Импортировано новых терминов: $1, обновлено: $2."
       importSkipped: "Пропущено неверных строк: $1, дубликатов: $2."
@@ -943,7 +934,7 @@ options:
           description: "Все термины будут удалены безвозвратно. Всего: $1. Это действие нельзя отменить."
   contextMenu:
     title: Контекстное меню
-    pageDescription: Управляйте пунктами Read Frog в контекстном меню браузера.
+    pageDescription: Управляйте пунктами MeeTrans в контекстном меню браузера.
     demoImageAlt: Демо контекстного меню
   translation:
     title: Перевод страниц
@@ -1164,9 +1155,9 @@ options:
       noVoicesFound: Голоса не найдены
       language:
         title: Голос для языка
-        description: Выберите язык, а затем голос, которым он будет читаться. Сброс вернёт голос, который Read Frog подбирает для этого языка.
+        description: Выберите язык, а затем голос, которым он будет читаться. Сброс вернёт голос, который MeeTrans подбирает для этого языка.
         reset: Сброс
-        previewSample: Привет от Read Frog! Так я буду звучать при чтении вслух.
+        previewSample: Привет от MeeTrans! Так я буду звучать при чтении вслух.
       fallback:
         title: Резервный голос
         description: Голос для языков, которым вы не назначили собственный.
@@ -1322,7 +1313,7 @@ options:
         description: "Быстро нажмите пробел три раза или заданную горячую клавишу в любом поле ввода, чтобы перевести набранный текст"
       floatingButton:
         title: "Плавающая кнопка"
-        description: "Отображать плавающую кнопку на веб-страницах для быстрого доступа к функциям Read Frog"
+        description: "Отображать плавающую кнопку на веб-страницах для быстрого доступа к функциям MeeTrans"
       selectionToolbar:
         title: "Панель выделения"
         description: "Показывать панель при выделении текста на веб-страницах для быстрого перевода, озвучивания и AI-действий"
@@ -1340,7 +1331,7 @@ options:
           description: "Показывать кнопку озвучивания, которая читает выделенный текст вслух"
       contextMenu:
         title: "Контекстное меню"
-        description: "Пункты Read Frog в контекстном меню браузера"
+        description: "Пункты MeeTrans в контекстном меню браузера"
       translationHub:
         title: "Центр переводов"
         description: "Переводите текст несколькими моделями одновременно"
@@ -1348,7 +1339,7 @@ options:
         title: "Глоссарий"
         description: "Переводит важные для вас слова так, как вы задали"
   configMigration:
-    versionTooNew: Версия импортированной конфигурации новее, пожалуйста, обновите Read Frog до последней версии
+    versionTooNew: Версия импортированной конфигурации новее, пожалуйста, обновите MeeTrans до последней версии
     validationError: Ошибка валидации конфигурации
 side:
   sourceLang: Исходный язык
@@ -1473,7 +1464,7 @@ subtitles:
     downloadTranslatedComplete: Переведённые субтитры скачаны
     downloadSource: Скачать исходные субтитры
   state:
-    loading: Read Frog загрузка субтитров
+    loading: MeeTrans загрузка субтитров
     translating: Перевод…
     error: Произошла ошибка
   errors:
