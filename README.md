@@ -2,6 +2,32 @@
 
 这个 fork 将陪读蛙打包成 macOS app，用个人 Apple ID 免费签名后作为 Safari 扩展使用：不需要开启「允许未签名的扩展」，退出 Safari 后扩展也不会消失。默认通过 Microsoft Translator 翻译网页、选区、输入和已有的视频字幕。模型功能可在设置的 API 服务页面配置自己的密钥或本地模型。设置和词表保存在设备上，可通过文件导入导出。
 
+## 让 AI agent 帮你安装
+
+可以把构建、生成工程、签名和安装都交给能在终端里执行命令的 AI agent（如 Claude Code、Codex）。你只需要先做两件 agent 做不了的事：
+
+1. 从 App Store 安装 Xcode，打开一次并同意许可协议。
+2. 在 Xcode 设置的「Accounts」里登录你的 Apple ID。
+
+然后在你想放代码的文件夹里打开 agent，把下面这段话发给它。已经装过的话，发同一段话就是更新。
+
+```text
+请帮我把 Read Frog for Mac Safari 安装（或更新）到这台 Mac 的 Safari 里。
+仓库是 https://github.com/2Wren/read-frog ，安装说明在它的 README.md 里，请先完整读一遍再动手。
+
+1. 当前目录下没有 read-frog 仓库就 clone 下来，有就 git pull 更新。
+2. 按 README「构建扩展」一节的命令构建。所有下载和缓存都放在项目的 .local-build 里，不要写到我的用户目录。
+3. 仓库旁边还没有 ../Read Frog 工程的话，按「生成 Xcode 工程」一节生成。Bundle identifier 先问我，不要用 com.example。
+   生成后直接修改工程设置，不需要打开 Xcode 界面：两个 target 都用自动签名，Team 设为我的个人团队
+   （Team ID 是钥匙串里「Apple Development」证书的 OU 字段），扩展的 bundle identifier 必须是 app 的加上 .Extension。
+4. 按「安装到 Safari」一节里的命令行方式构建，并把 Read Frog.app 覆盖安装到 /Applications，然后打开它。
+5. 最后告诉我还需要手动做什么。
+
+遇到需要我登录、输入密码或做选择的地方，停下来问我，不要自己猜。
+```
+
+agent 完成后，你还需要在 Safari 设置的「扩展」中勾选 Read Frog，并允许它访问网站。
+
 ## 构建扩展
 
 在仓库根目录运行以下命令。Corepack 使用项目固定的 pnpm，pnpm 按锁文件下载 Node。以下设置仅在子 shell 内生效，下载和缓存都在项目的 `.local-build` 里。
@@ -45,6 +71,17 @@ xcrun safari-web-extension-converter .output/safari-mv3 \
 2. 选择「Product」→「Show Build Folder in Finder」，打开 `Products/Debug`，把里面的 `Read Frog.app` 复制到「应用程序」文件夹。放在「应用程序」里，清理 Xcode 缓存时就不会把它一起删掉。
 3. 打开「应用程序」里的 Read Frog。打开后的窗口里有按钮可以直接跳到 Safari 的扩展设置，之后可以关掉这个窗口。
 4. 在 Safari 设置的「扩展」中勾选 Read Frog，并允许它访问网站。按 ⌘Q 完全退出 Safari 再打开，扩展仍然是启用状态。
+
+也可以不打开 Xcode，在仓库根目录用命令行完成第 1 到 3 步。构建缓存放在工程的 `DerivedData` 文件夹里：
+
+```sh
+xcodebuild -project "../Read Frog/Read Frog.xcodeproj" -scheme "Read Frog" \
+  -configuration Debug -derivedDataPath "../Read Frog/DerivedData" \
+  -allowProvisioningUpdates build
+rm -rf "/Applications/Read Frog.app"
+cp -R "../Read Frog/DerivedData/Build/Products/Debug/Read Frog.app" /Applications/
+open "/Applications/Read Frog.app"
+```
 
 ## 更新
 
