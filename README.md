@@ -30,9 +30,10 @@ MeeTrans 是基于 [Read Frog（陪读蛙）](https://github.com/mengxi-ream/rea
 
 ```text
 请帮我把 MeeTrans 安装（或更新）到这台 Mac 的 Safari 里。
-仓库是 https://github.com/2Wren/read-frog ，安装说明在它的 README.md 里，请先完整读一遍再动手。
+仓库是 https://github.com/2Wren/MeeTrans ，安装说明在它的 README.md 里，请先完整读一遍再动手。
 
-1. 当前目录下没有 read-frog 仓库就 clone 下来，有就 git pull 更新。
+1. 当前目录下已经有这个仓库（git remote 指向 2Wren/MeeTrans）就在里面 git pull 更新；没有就
+   git clone https://github.com/2Wren/MeeTrans.git meetrans-src。不要用默认的 MeeTrans 文件夹名，那个名字留给 Xcode 工程。
 2. 按 README「构建扩展」一节的命令构建。所有下载和缓存都放在项目的 .local-build 里，不要写到我的用户目录。
 3. 仓库旁边还没有 ../MeeTrans 工程的话，按「生成 Xcode 工程」一节生成，并换上仓库里的图标。Bundle identifier 先问我，不要用 com.example。
    生成后直接修改工程设置，不需要打开 Xcode 界面：两个 target 都用自动签名，Team 设为我的个人团队
@@ -46,6 +47,13 @@ MeeTrans 是基于 [Read Frog（陪读蛙）](https://github.com/mengxi-ream/rea
 agent 完成后，你还需要在 Safari 设置的「扩展」中勾选 MeeTrans，并允许它访问网站。
 
 ## 构建扩展
+
+先把仓库 clone 到一个不叫 `MeeTrans` 的文件夹，因为后面生成的 Xcode 工程会放在仓库旁边的 `MeeTrans` 文件夹里：
+
+```sh
+git clone https://github.com/2Wren/MeeTrans.git meetrans-src
+cd meetrans-src
+```
 
 在仓库根目录运行以下命令。Corepack 使用项目固定的 pnpm，pnpm 按锁文件下载 Node。以下设置仅在子 shell 内生效，下载和缓存都在项目的 `.local-build` 里。
 

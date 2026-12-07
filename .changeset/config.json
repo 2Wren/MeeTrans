@@ -3,7 +3,7 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "2Wren/read-frog"
+      "repo": "2Wren/MeeTrans"
     }
   ],
   "commit": false,

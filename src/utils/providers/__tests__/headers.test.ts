@@ -27,7 +27,7 @@ describe("provider headers", () => {
 
   describe("forced headers", () => {
     const openrouter = {
-      "HTTP-Referer": "https://github.com/2Wren/read-frog",
+      "HTTP-Referer": "https://github.com/2Wren/MeeTrans",
       "X-OpenRouter-Title": "MeeTrans",
     }
 
